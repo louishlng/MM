@@ -4,7 +4,7 @@
 <header class="topbar">
   <div><div class="eyebrow">Risk analytics / Portfolio workspace</div><div class="page-heading"><h1>Portfolio Risk</h1><span class="version-badge">MM 1.2.0</span></div>
     <p class="subtitle">Portfolio aggregation, market risk, counterparty exposure, valuation adjustments and margin.</p></div>
-  <div class="top-actions"><div class="engine-pill"><i class="dot"></i> PORTFOLIO ANALYTICS PLANNED</div><a class="btn btn-secondary" href="{{ url_for('index') }}">Trade Valuation →</a></div>
+  <div class="top-actions"><div class="engine-pill"><i class="dot"></i> ADVANCED RISK ANALYTICS PLANNED</div><a class="btn btn-secondary" href="{{ url_for('index') }}">Trade Valuation →</a></div>
 </header>
 <div class="risk-overview">
   <div class="kpi violet"><div class="kpi-label">Portfolio NPV</div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting portfolio input</div></div>
@@ -15,7 +15,8 @@
 <section class="panel" style="margin-bottom:14px">
   <div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Portfolio setup</div><span class="panel-meta">PLANNED WORKSPACE</span></div>
   <div class="panel-body">
-    <div class="message">Portfolio calculation is not enabled in v1.2.0. The MM trade valuation page supports single-deal analysis. Portfolio results will appear after portfolio input and the required risk configurations have been implemented.</div>
+    <div class="message">Portfolio valuation and NPV aggregation are available in the Trade Blotter. Advanced risk calculations remain planned and require dedicated risk configurations.</div>
+    <div class="market-toolbar"><a class="btn btn-primary" href="{{ url_for('trade_blotter') }}">Open portfolio valuation &amp; analytics →</a></div>
     <div class="form-grid" style="margin-top:12px">
       <div class="field"><label>PORTFOLIO</label><input disabled value="Not loaded"></div>
       <div class="field"><label>VALUATION DATE</label><input disabled value="—"></div>
