@@ -1,0 +1,253 @@
+{
+  "defaultPortfolios": {
+    "equity": "EQ_1",
+    "fx": "FX_1",
+    "rates": "IR_1",
+    "structured": "STRUCT_1"
+  },
+  "portfolios": [
+    "EQ_1",
+    "FX_1",
+    "IR_1",
+    "STRUCT_1"
+  ],
+  "revision": 1,
+  "run": {
+    "baseCurrency": "USD",
+    "completedAt": "2026-12-13T16:58:37.799111+00:00",
+    "elapsedMs": 4642,
+    "marketOverrideCount": 0,
+    "portfolio": null,
+    "reportRowCounts": {
+      "additional_results": 971,
+      "additional_results_path_level": 0,
+      "assetmodel_calibration": 0,
+      "assetmodel_calibration_detail": 0,
+      "cashflow": 62,
+      "counterparties": 1,
+      "dividends": 0,
+      "fixings": 3496,
+      "market_objects": 8,
+      "marketdata": 51299,
+      "netting_sets": 1,
+      "npv": 7,
+      "pricingstats": 7,
+      "risk_factors": 8,
+      "runtimes": 4,
+      "swap_indices": 0,
+      "todaysmarketcalibration": 21336,
+      "todaysmarketcalibration_cashflows": 18466,
+      "trade_types": 7,
+      "tradewise_market_objects": 58,
+      "tradewise_risk_factors": 35,
+      "underlying_indices": 2
+    },
+    "revision": 1,
+    "runId": "1035981c-983a-460b-bb01-38b5423fc9d7",
+    "stale": false,
+    "tradeCount": 7,
+    "valuationDate": "2025-02-10",
+    "valuedCount": 7
+  },
+  "trades": [
+    {
+      "assetClass": "equity",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "counterparty": "CPTY",
+      "createdAt": "2026-12-13T16:58:30.562473+00:00",
+      "fields": {},
+      "label": "Option European",
+      "nettingSet": "NS",
+      "portfolio": "EQ_1",
+      "sampleId": "Equity_Option_European:0",
+      "tradeId": "MM-EQ-001",
+      "tradeType": "EquityOption",
+      "updatedAt": "2026-12-13T16:58:30.562473+00:00",
+      "valuation": {
+        "baseCurrency": "USD",
+        "cashflowRows": 1,
+        "maturity": "2025-02-20",
+        "notional": 2170000.0,
+        "notionalBase": 2170000.0,
+        "notionalCurrency": "USD",
+        "npvBase": 2528489.110691427,
+        "npvCurrency": "USD",
+        "npvLocal": 2528489.110691427,
+        "riskFactorRows": 4
+      }
+    },
+    {
+      "assetClass": "equity",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "counterparty": "CPTY",
+      "createdAt": "2026-12-13T16:58:30.562473+00:00",
+      "fields": {},
+      "label": "Forward",
+      "nettingSet": "NS",
+      "portfolio": "EQ_1",
+      "sampleId": "Equity_Forward:0",
+      "tradeId": "MM-EQ-002",
+      "tradeType": "EquityForward",
+      "updatedAt": "2026-12-13T16:58:30.562473+00:00",
+      "valuation": {
+        "baseCurrency": "USD",
+        "cashflowRows": 0,
+        "maturity": "2025-02-20",
+        "notional": 2170000.0,
+        "notionalBase": 2170000.0,
+        "notionalCurrency": "USD",
+        "npvBase": 2528450.3803392206,
+        "npvCurrency": "USD",
+        "npvLocal": 2528450.3803392206,
+        "riskFactorRows": 3
+      }
+    },
+    {
+      "assetClass": "fx",
+      "contractCurrencies": [
+        "USD",
+        "EUR"
+      ],
+      "counterparty": "CPTY",
+      "createdAt": "2026-12-13T16:58:30.562473+00:00",
+      "fields": {},
+      "label": "Forward",
+      "nettingSet": "NS",
+      "portfolio": "FX_1",
+      "sampleId": "FX_Forward:0",
+      "tradeId": "MM-FX-001",
+      "tradeType": "FxForward",
+      "updatedAt": "2026-12-13T16:58:30.562473+00:00",
+      "valuation": {
+        "baseCurrency": "USD",
+        "cashflowRows": 2,
+        "maturity": "2033-02-24",
+        "notional": 1100000.0,
+        "notionalBase": 1100000.0,
+        "notionalCurrency": "USD",
+        "npvBase": 75278.05374881814,
+        "npvCurrency": "USD",
+        "npvLocal": 75278.05374881814,
+        "riskFactorRows": 3
+      }
+    },
+    {
+      "assetClass": "fx",
+      "contractCurrencies": [
+        "EUR",
+        "USD"
+      ],
+      "counterparty": "CPTY",
+      "createdAt": "2026-12-13T16:58:30.562473+00:00",
+      "fields": {},
+      "label": "Option European",
+      "nettingSet": "NS",
+      "portfolio": "FX_1",
+      "sampleId": "FX_Option_European:0",
+      "tradeId": "MM-FX-002",
+      "tradeType": "FxOption",
+      "updatedAt": "2026-12-13T16:58:30.562473+00:00",
+      "valuation": {
+        "baseCurrency": "USD",
+        "cashflowRows": 2,
+        "maturity": "2033-02-20",
+        "notional": 1100000.0,
+        "notionalBase": 1100000.0,
+        "notionalCurrency": "USD",
+        "npvBase": 117307.05290569772,
+        "npvCurrency": "USD",
+        "npvLocal": 117307.05290569772,
+        "riskFactorRows": 4
+      }
+    },
+    {
+      "assetClass": "rates",
+      "contractCurrencies": [
+        "EUR"
+      ],
+      "counterparty": "CPTY",
+      "createdAt": "2026-12-13T16:58:30.562473+00:00",
+      "fields": {},
+      "label": "Swap Vanilla",
+      "nettingSet": "NS",
+      "portfolio": "IR_1",
+      "sampleId": "IR_Swap_Vanilla:0",
+      "tradeId": "MM-IR-001",
+      "tradeType": "Swap",
+      "updatedAt": "2026-12-13T16:58:30.562473+00:00",
+      "valuation": {
+        "baseCurrency": "USD",
+        "cashflowRows": 56,
+        "maturity": "2043-02-23",
+        "notional": 10000000.0,
+        "notionalBase": 10317233.97271,
+        "notionalCurrency": "EUR",
+        "npvBase": -243954.86588339752,
+        "npvCurrency": "EUR",
+        "npvLocal": -236453.7496471242,
+        "riskFactorRows": 4
+      }
+    },
+    {
+      "assetClass": "rates",
+      "contractCurrencies": [
+        "EUR"
+      ],
+      "counterparty": "CPTY",
+      "createdAt": "2026-12-13T16:58:30.562473+00:00",
+      "fields": {},
+      "label": "FRA",
+      "nettingSet": "NS",
+      "portfolio": "IR_1",
+      "sampleId": "IR_FRA:0",
+      "tradeId": "MM-IR-002",
+      "tradeType": "ForwardRateAgreement",
+      "updatedAt": "2026-12-13T16:58:30.562473+00:00",
+      "valuation": {
+        "baseCurrency": "USD",
+        "cashflowRows": 1,
+        "maturity": "2027-04-20",
+        "notional": 100000000.0,
+        "notionalBase": 103172339.7271,
+        "notionalCurrency": "EUR",
+        "npvBase": 773627.0117282439,
+        "npvCurrency": "EUR",
+        "npvLocal": 749839.5536774256,
+        "riskFactorRows": 4
+      }
+    },
+    {
+      "assetClass": "structured",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "counterparty": "CPTY",
+      "createdAt": "2026-12-13T16:58:30.562473+00:00",
+      "fields": {},
+      "label": "BasketOption",
+      "nettingSet": "NS",
+      "portfolio": "STRUCT_1",
+      "sampleId": "Scripted_BasketOption:0",
+      "tradeId": "MM-STRUCT-001",
+      "tradeType": "ScriptedTrade",
+      "updatedAt": "2026-12-13T16:58:30.562473+00:00",
+      "valuation": {
+        "baseCurrency": "USD",
+        "cashflowRows": 0,
+        "maturity": "2025-09-05",
+        "notional": 5000.0,
+        "notionalBase": 5000.0,
+        "notionalCurrency": "USD",
+        "npvBase": 6010.739221750462,
+        "npvCurrency": "USD",
+        "npvLocal": 6010.739221750462,
+        "riskFactorRows": 13
+      }
+    }
+  ],
+  "valuationDate": "2025-02-10"
+}
