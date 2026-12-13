@@ -1,6 +1,14 @@
-# Pricer v1.1.0 - multi-asset sample workbench
+# MM v1.2.0 - derivatives analytics workbench
 
-Local ORE-backed single-deal valuation with a dark trading-terminal UI. The catalogue is generated from the existing `Examples/Products/Example_Trades` XML files. It does not synthesize instrument prices.
+MM is the user-facing product brand; the valuation backend continues to use the ORE Python bindings. Version 1.2.0 starts from the fixed v1.1.0 sample workbench commit `1dfcd0090911c1f3b6462a4e4100736703d470cc`.
+
+## What's new in v1.2.0
+
+- Shared MM icon, dark theme and sidebar across separate pages.
+- Trade Valuation: /, retaining the sample catalogue and valuation reports.
+- Market Data Explorer: /market-data, with asset-class subpages (rates, fx, equity, bonds, credit, commodity, inflation, cross and fixings), quote coverage charts, selectable market series and paginated quote tables.
+- Market quotes retain native units. Rates and volatility values are not mixed with prices in a single series. Historical fixings are read-only. Quote overrides are shared with the pricer through browser-tab session storage. Market data CSV export includes all filtered observations, not just the visible page.
+- Portfolio Risk: /portfolio-risk, a separate planned analytics workspace. No risk values are synthesized.
 
 ## Run
 
@@ -10,7 +18,7 @@ From the repository root with Python 3.14 and the ORE Python package installed:
 .\.venv314\Scripts\python.exe .\FrontEnd\TradeWorkbench\workbench_server.py
 ```
 
-Open http://127.0.0.1:8765/. The catalogue and historical market snapshot load automatically. Choose an asset class and instrument, edit the trade fields if needed, select reporting currency, and run the valuation. Use the Market Data family selector, search box and pagination to find quotes; edits affect the next run only. Quote values are displayed in native ORE units (rates are decimals unless the quote specifies another convention).
+Open http://127.0.0.1:8765/. The catalogue and historical market snapshot load automatically. Navigate to Market Data for the full explorer and Portfolio Risk for the separate risk workspace. Choose an asset class and instrument, edit the trade fields if needed, select reporting currency, and run the valuation. Use the Market Data family selector, search box and pagination to find quotes; edits affect the next run only. Quote values are displayed in native ORE units (rates are decimals unless the quote specifies another convention).
 
 ## Sample coverage
 
@@ -45,6 +53,7 @@ All 118 sample variants are available for examination and valuation attempts. On
 - GET /api/instruments/<sample-id>: original trade and editable leaf fields
 - GET /api/product-market: historical snapshot and quote family counts
 - POST /api/price-product: selected sample, field edits, market quote overrides and reporting currency
+- GET /api/product-fixings: historical fixing observations
 - GET /api/health: binding availability
 
 The original single-swap API remains available for existing clients. The sample pricer uses the Products example configuration independently of the original API example.
