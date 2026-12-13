@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}MM | Portfolio Risk{% endblock %}
+{% block content %}
+<header class="topbar">
+  <div><div class="eyebrow">Risk analytics / Portfolio workspace</div><div class="page-heading"><h1>Portfolio Risk</h1><span class="version-badge">MM 1.2.0</span></div>
+    <p class="subtitle">Portfolio aggregation, market risk, counterparty exposure, valuation adjustments and margin.</p></div>
+  <div class="top-actions"><div class="engine-pill"><i class="dot"></i> PORTFOLIO ANALYTICS PLANNED</div><a class="btn btn-secondary" href="{{ url_for('index') }}">Trade Valuation →</a></div>
+</header>
+<div class="risk-overview">
+  <div class="kpi violet"><div class="kpi-label">Portfolio NPV</div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting portfolio input</div></div>
+  <div class="kpi teal"><div class="kpi-label">Portfolio trades</div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting portfolio input</div></div>
+  <div class="kpi"><div class="kpi-label">Market risk</div><div class="kpi-value">—</div><div class="kpi-foot">Analytics planned</div></div>
+  <div class="kpi"><div class="kpi-label">Counterparty risk</div><div class="kpi-value">—</div><div class="kpi-foot">Analytics planned</div></div>
+</div>
+<section class="panel" style="margin-bottom:14px">
+  <div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Portfolio setup</div><span class="panel-meta">PLANNED WORKSPACE</span></div>
+  <div class="panel-body">
+    <div class="message">Portfolio calculation is not enabled in v1.2.0. The MM trade valuation page supports single-deal analysis. Portfolio results will appear after portfolio input and the required risk configurations have been implemented.</div>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>PORTFOLIO</label><input disabled value="Not loaded"></div>
+      <div class="field"><label>VALUATION DATE</label><input disabled value="—"></div>
+      <div class="field"><label>REPORTING CCY</label><input disabled value="—"></div>
+      <div class="field"><label>SCENARIO SET</label><input disabled value="Not configured"></div>
+      <div class="field"><label>NETTING SET</label><input disabled value="Not configured"></div>
+      <div class="field"><label>RESULT STATUS</label><input disabled value="Not calculated"></div>
+    </div>
+  </div>
+</section>
+<div class="section-head"><h2>Portfolio analytics modules</h2><span>Capability placeholders</span></div>
+<div class="risk-module-grid">
+  <article class="risk-module"><span class="badge">Planned</span><h3>Portfolio valuation &amp; aggregation</h3><p>Net and gross NPV, trade counts and valuation composition.</p><ul><li>Asset class, currency and desk breakdown</li><li>Counterparty and netting set hierarchy</li><li>Trade-level drill-down</li></ul></article>
+  <article class="risk-module"><span class="badge">Planned</span><h3>Sensitivities</h3><p>Trade and portfolio risk factor sensitivities.</p><ul><li>IR DV01 and curve buckets</li><li>FX/equity delta, gamma and vega</li><li>Risk factor and currency aggregation</li></ul></article>
+  <article class="risk-module"><span class="badge">Planned</span><h3>Stress &amp; scenarios</h3><p>Historical and hypothetical market scenarios.</p><ul><li>Shock scenario selection</li><li>Stressed NPV and scenario P&amp;L</li><li>Scenario contributions by trade</li></ul></article>
+  <article class="risk-module"><span class="badge">Planned</span><h3>VaR &amp; expected shortfall</h3><p>Market risk measures and loss distributions.</p><ul><li>Confidence level and holding period</li><li>Historical or parametric risk measures</li><li>Tail risk analysis</li></ul></article>
+  <article class="risk-module"><span class="badge">Planned</span><h3>Exposure &amp; XVA</h3><p>Counterparty exposure and valuation adjustments.</p><ul><li>Expected exposure and PFE profiles</li><li>CVA, DVA and FVA</li><li>Collateral and netting</li></ul></article>
+  <article class="risk-module"><span class="badge">Planned</span><h3>Margin &amp; capital</h3><p>Initial margin and capital measures.</p><ul><li>SIMM and margin decomposition</li><li>Credit and market risk capital</li><li>Portfolio reporting</li></ul></article>
+</div>
+{% endblock %}
