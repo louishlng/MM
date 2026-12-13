@@ -114,7 +114,7 @@ function overrides(){try{const v=JSON.parse(sessionStorage.getItem(STORAGE)||"{}
 async function api(url,opts){const r=await fetch(url,opts);const data=await r.json();if(!r.ok)throw Error(data.error||"Request failed");return data;}
 function groupLabel(row,k){const v=row[k];if(k==="assetClass")return names[v]||v||"Unspecified";return String(v||"Unspecified");}
 function grouped(rows,k){const result=new Map();rows.forEach(r=>{const key=groupLabel(r,k);if(!result.has(key))result.set(key,[]);result.get(key).push(r)});return [...result.entries()].sort((a,b)=>a[0].localeCompare(b[0]));}
-function matching(mode){const d=saved[mode];if(!d||d.stale||d.revision!==book.revision||String(d.portfolio||"")!==$("riskScope").value||d.baseCurrency!==$("riskCurrency").value)return null;return d;}
+function matching(mode){const d=saved[mode];if(!d||d.stale||d.revision!==book.revision||String(d.portfolio||"")!==$("riskScope").value||d.baseCurrency!==$("riskCurrency").value)return null;const current=overrides(),prior=d.marketEdits||{};if(Object.keys(current).length!==Object.keys(prior).length||Object.keys(current).some(k=>!Object.hasOwn(prior,k)||Number(current[k])!==Number(prior[k])))return null;return d;}
 function initialRows(){
   const scope=$("riskScope").value,ccy=$("riskCurrency").value,valid=book.run&&!book.run.stale&&book.run.baseCurrency===ccy;
   return book.trades.filter(r=>!scope||r.portfolio===scope).map(r=>({...r,baseNpv:valid?r.valuation?.npvBase??null:null,npvCurrency:valid?r.valuation?.npvCurrency:null}));
