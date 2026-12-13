@@ -1,0 +1,221 @@
+{
+  "mode": "overview",
+  "runId": "check-overview",
+  "revision": 1,
+  "portfolio": null,
+  "baseCurrency": "USD",
+  "valuationDate": "2025-02-10",
+  "completedAt": "2026-12-13T17:24:12.139126+00:00",
+  "marketSignature": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "marketOverrideCount": 0,
+  "settings": {},
+  "diagnostics": [
+    {
+      "step": "equityUp",
+      "label": "Equity +1%",
+      "quoteCount": 130,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "equityDown",
+      "label": "Equity -1%",
+      "quoteCount": 130,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "dv01",
+      "label": "Rates +1bp",
+      "quoteCount": 524,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "cs01",
+      "label": "CDS spreads +1bp",
+      "quoteCount": 1645,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "fxa",
+      "label": "USD strength +1%",
+      "quoteCount": 247,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "vega",
+      "label": "Lognormal vol +1 point",
+      "quoteCount": 16905,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "normalVega",
+      "label": "Normal vol +1bp",
+      "quoteCount": 5291,
+      "status": "ok",
+      "valuedTrades": 7
+    }
+  ],
+  "trades": [
+    {
+      "tradeId": "MM-EQ-001",
+      "portfolio": "EQ_1",
+      "assetClass": "equity",
+      "tradeType": "EquityOption",
+      "label": "Option European",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "baseNpv": 2528489.110691427,
+      "npvCurrency": "USD",
+      "delta": 46958.071716645034,
+      "gamma": -0.01182164205238223,
+      "theta": null,
+      "dv01": -7.01712493551895,
+      "cs01": 0.0,
+      "fxa": 0.0,
+      "vega": 0.0,
+      "normalVega": 0.0
+    },
+    {
+      "tradeId": "MM-EQ-002",
+      "portfolio": "EQ_1",
+      "assetClass": "equity",
+      "tradeType": "EquityForward",
+      "label": "Forward",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "baseNpv": 2528450.3803392206,
+      "npvCurrency": "USD",
+      "delta": 46958.072522801114,
+      "gamma": -4.656612873077393e-10,
+      "theta": null,
+      "dv01": -7.01712513435632,
+      "cs01": 0.0,
+      "fxa": 0.0,
+      "vega": 0.0,
+      "normalVega": 0.0
+    },
+    {
+      "tradeId": "MM-FX-001",
+      "portfolio": "FX_1",
+      "assetClass": "fx",
+      "tradeType": "FxForward",
+      "label": "Forward",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "USD",
+        "EUR"
+      ],
+      "baseNpv": 75278.05374881814,
+      "npvCurrency": "USD",
+      "delta": 0.0,
+      "gamma": 0.0,
+      "theta": null,
+      "dv01": -72.86820479696325,
+      "cs01": 0.0,
+      "fxa": -8552.351458812438,
+      "vega": 0.0,
+      "normalVega": 0.0
+    },
+    {
+      "tradeId": "MM-FX-002",
+      "portfolio": "FX_1",
+      "assetClass": "fx",
+      "tradeType": "FxOption",
+      "label": "Option European",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "EUR",
+        "USD"
+      ],
+      "baseNpv": 117307.05290569772,
+      "npvCurrency": "USD",
+      "delta": 0.0,
+      "gamma": 0.0,
+      "theta": null,
+      "dv01": -110.95341159454256,
+      "cs01": 0.0,
+      "fxa": -6210.834323947318,
+      "vega": 10202.614135387485,
+      "normalVega": 0.0
+    },
+    {
+      "tradeId": "MM-IR-001",
+      "portfolio": "IR_1",
+      "assetClass": "rates",
+      "tradeType": "Swap",
+      "label": "Swap Vanilla",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "EUR"
+      ],
+      "baseNpv": -243954.86588339752,
+      "npvCurrency": "EUR",
+      "delta": 0.0,
+      "gamma": 0.0,
+      "theta": null,
+      "dv01": -15263.30614067812,
+      "cs01": 0.0,
+      "fxa": 2415.3947117168573,
+      "vega": 0.0,
+      "normalVega": 0.0
+    },
+    {
+      "tradeId": "MM-IR-002",
+      "portfolio": "IR_1",
+      "assetClass": "rates",
+      "tradeType": "ForwardRateAgreement",
+      "label": "FRA",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "EUR"
+      ],
+      "baseNpv": 773627.0117282439,
+      "npvCurrency": "EUR",
+      "delta": 0.0,
+      "gamma": 0.0,
+      "theta": null,
+      "dv01": 7696.24948123598,
+      "cs01": 0.0,
+      "fxa": -7659.6733834481565,
+      "vega": 0.0,
+      "normalVega": 0.0
+    },
+    {
+      "tradeId": "MM-STRUCT-001",
+      "portfolio": "STRUCT_1",
+      "assetClass": "structured",
+      "tradeType": "ScriptedTrade",
+      "label": "BasketOption",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "baseNpv": 6010.739221750462,
+      "npvCurrency": "USD",
+      "delta": 31.217048180870734,
+      "gamma": -0.3432452507367998,
+      "theta": null,
+      "dv01": -0.33943418366197875,
+      "cs01": 0.0,
+      "fxa": 0.0,
+      "vega": 0.010222863066701393,
+      "normalVega": 0.0
+    }
+  ]
+}
