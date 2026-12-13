@@ -131,6 +131,38 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
 @media(max-width:1320px){.layout{grid-template-columns:60px minmax(0,1fr)}.sidebar{padding:17px 6px;gap:22px}.brand{justify-content:center;padding:0}.brand-copy,.nav-label,.nav-item .nav-text,.sidebar-note,.sidebar-foot{display:none}.nav-item{justify-content:center;padding:10px 6px}}
 @media(max-width:930px){.workbench{grid-template-columns:1fr}.result-placeholder{min-height:250px}.topbar{align-items:flex-start}}
 @media(max-width:620px){.layout{grid-template-columns:47px minmax(0,1fr)}.sidebar{padding:14px 5px}.brandmark{width:30px;height:30px}.nav-item{padding:9px 4px}main{padding:15px 10px}.topbar{display:block;margin-bottom:14px}.top-actions{margin-top:11px}h1{font-size:22px}.panel-head,.panel-body,.result-content{padding:11px}.panel-title{font-size:12px}.section-head span{font-size:9px}.form-grid .field,.compact-grid .field{grid-template-columns:94px minmax(0,1fr)}.market-grid-wrap{height:215px}}
+
+.sample-layout{display:grid;gap:8px}
+.sample-section{background:#101819;border:1px solid var(--line);border-radius:8px;margin:8px 0;overflow:hidden}
+.sample-section summary{cursor:pointer;padding:8px 10px;color:#c5dcdb;font-size:11px;font-weight:650;background:#182425}
+.sample-section .form-grid{padding:10px}
+.sample-path{font-size:10px;color:#8fa8a9;overflow-wrap:anywhere}
+.sample-status{font-size:11px;color:#a7bebe;margin:8px 0}
+.market-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin:7px 0}
+.market-tools input,.market-tools select{max-width:none}
+.market-pagination{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:9px 0;font-size:10px}
+.market-pagination .btn{padding:5px 9px}
+.market-table td:last-child{text-align:right}
+.market-table .mkt-edit{min-width:105px;max-width:150px;text-align:right}
+.market-table .mkt-date{white-space:nowrap}
+.market-table .mkt-label{overflow-wrap:anywhere;min-width:150px}
+.quote-changed{color:#f6d48f!important;border-color:#8f6e34!important}
+.xml-preview{max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:10px/1.5 Consolas,monospace;padding:10px;color:#b7d1d1}
+.model-summary{font-size:11px;padding:10px;color:#b1c7c7;line-height:1.55}
+.model-summary strong{color:#d4ebeb}
+.risk-panel{margin-top:14px}
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:13px}
+.risk-card{border:1px solid var(--line);background:linear-gradient(140deg,#162425,#101718);border-radius:9px;padding:13px}
+.risk-card h3{font-size:12px;margin:0 0 6px;color:#d7e8e7}
+.risk-card p{font-size:11px;color:#a2b9b9;margin:8px 0 0}
+.risk-card .badge{display:inline-block;border:1px solid #415154;padding:3px 7px;border-radius:5px;font:10px/1.2 inherit;color:#a6babe}
+.nav-item[href]{text-decoration:none}
+.result-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.result-toolbar select{flex:1;min-width:130px}
+.report-count{font-size:10px;color:var(--muted);margin:8px 0}
+.data-table td.numeric{text-align:right}
+.currency-select{max-width:120px}
+@container(max-width:335px){.market-tools{grid-template-columns:1fr}.market-pagination{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -139,265 +171,218 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
     <div class="brand"><div class="brandmark">ORE</div><div class="brand-copy">PRICER<small>ORE ANALYTICS</small></div></div>
     <div>
       <div class="nav-label">Workspace</div>
-      <div class="nav-item active"><span class="ico">▦</span><span class="nav-text">Trade Valuation</span></div>
-      <div class="nav-item"><span class="ico">⌁</span><span class="nav-text">Market Data</span></div>
-      <div class="nav-item"><span class="ico">◷</span><span class="nav-text">Run History</span></div>
-      <div class="nav-label" style="margin-top:24px">Analytics</div>
-      <div class="nav-item"><span class="ico">⌗</span><span class="nav-text">Sensitivities</span></div>
-      <div class="nav-item"><span class="ico">▥</span><span class="nav-text">Cashflows</span></div>
+      <a class="nav-item active" href="#valuation"><span class="ico">▦</span><span class="nav-text">Trade Valuation</span></a>
+      <a class="nav-item" href="#market"><span class="ico">⌁</span><span class="nav-text">Market Data</span></a>
+      <a class="nav-item" href="#results-panel"><span class="ico">▥</span><span class="nav-text">Deal Reports</span></a>
+      <div class="nav-label" style="margin-top:24px">Risk analytics</div>
+      <a class="nav-item" href="#portfolio-risk"><span class="ico">⌗</span><span class="nav-text">Portfolio Risk</span></a>
     </div>
-    <div class="sidebar-note"><b>Single deal mode</b>Book one trade, select its market snapshot, and inspect ORE reports.</div>
+    <div class="sidebar-note"><b>Sample pricing</b>Historical ORE market and instrument examples. Edit trade inputs and run a single deal.</div>
     <div class="sidebar-foot">PRICER · V1.1.0 · LOCAL</div>
   </aside>
   <main>
-    <header class="topbar">
-      <div>
-        <div class="eyebrow">Risk analytics / Trade workbench</div>
-        <h1>Trade valuation</h1>
-        <p class="subtitle">Book a derivative, load its market snapshot, and review deal-level results from ORE.</p>
-      </div>
+    <header class="topbar" id="valuation">
+      <div><div class="eyebrow">Risk analytics / Trade workbench</div><h1>Multi-asset Pricer</h1>
+        <p class="subtitle">Sample booking, market data, model configuration and deal-level ORE reports.</p></div>
       <div class="top-actions">
         <div class="engine-pill"><i id="engineDot" class="dot"></i><span id="engineLabel">Checking ORE engine</span></div>
-        <div class="date-pill">VALUATION <strong id="headerDate">2016-02-05</strong></div>
+        <div class="date-pill">VALUATION <strong id="headerDate">2025-02-10</strong></div>
       </div>
     </header>
     <div class="workbench">
       <section class="panel">
-        <div class="panel-head">
-          <div class="panel-title"><span class="mark">✎</span> Trade &amp; market inputs</div>
-          <span class="panel-meta">INPUT · ORE XML + MARKET DATA</span>
-        </div>
+        <div class="panel-head"><div class="panel-title"><span class="mark">✎</span> Trade &amp; market inputs</div><span class="panel-meta">SAMPLE BOOKING</span></div>
         <div class="panel-body">
-          <div class="section-head"><h2>Asset class &amp; product</h2><span>v1.1.0 catalogue</span></div>
+          <div class="section-head"><h2>Instrument</h2><span id="sampleCount">Loading catalogue</span></div>
           <div class="product-toolbar">
-            <div class="field"><label for="assetClass">ASSET CLASS</label><select id="assetClass"><option value="rates">Interest rates</option><option value="fx">Foreign exchange</option><option value="equity">Equity</option><option value="bonds">Bonds</option><option value="credit">Credit</option><option value="commodities">Commodities</option><option value="inflation">Inflation</option><option value="structured">Structured products</option></select></div>
-            <div class="field"><label for="productType">PRODUCT</label><select id="productType"><option value="Swap">Vanilla interest rate swap · ready</option><option disabled>FRA · planned</option><option disabled>Cap / floor · planned</option><option disabled>FX forward / option · planned</option><option disabled>Equity option · planned</option><option disabled>Bond / repo · planned</option><option disabled>CDS · planned</option><option disabled>Commodity swap / option · planned</option><option disabled>Inflation swap · planned</option></select></div>
-            <button class="btn btn-primary" id="runOre">Run in ORE →</button>
+            <div class="field"><label for="assetClass">ASSET CLASS</label><select id="assetClass"><option value="rates">Interest rates</option><option value="fx">Foreign exchange</option><option value="equity">Equity</option><option value="structured">Structured products</option></select></div>
+            <div class="field"><label for="productType">SAMPLE TRADE</label><select id="productType"></select></div>
+            <button class="btn btn-primary" id="runOre" disabled>Run in ORE →</button>
           </div>
-          <div class="message" id="capabilityMessage">Rates · Vanilla fixed-versus-floating swap is currently connected to the ORE pricing API. Other asset-class booking forms are being added in v1.1.0.</div>
-          <div class="section-head"><h2>Trade booking</h2><span>Swap fields · active for this product</span></div>
+          <div id="inputMessage" class="validation" role="status"></div>
           <div class="form-grid">
-            <div class="field"><label for="tradeId">TRADE ID</label><input id="tradeId" value="Swap_20y"></div>
-            <div class="field"><label for="valuationDate">VALUATION DATE</label><input id="valuationDate" type="date" value="2016-02-05"></div>
-            <div class="field"><label for="counterparty">COUNTERPARTY</label><input id="counterparty" value="CPTY_A"></div>
-            <div class="field"><label for="nettingSet">NETTING SET</label><input id="nettingSet" value="CPTY_A"></div>
-            <div class="field"><label for="currency">CURRENCY</label><select id="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></div>
-            <div class="field"><label for="notional">NOTIONAL</label><input id="notional" type="number" min="1" step="100000" value="10000000"></div>
-            <div class="field"><label for="startDate">EFFECTIVE DATE</label><input id="startDate" type="date" value="2016-03-01"></div>
-            <div class="field"><label for="maturityDate">MATURITY DATE</label><input id="maturityDate" type="date" value="2036-03-01"></div>
+            <div class="field"><label for="tradeId">TRADE ID</label><input id="tradeId"></div>
+            <div class="field"><label for="currency">REPORTING CCY</label><select id="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>JPY</option></select></div>
           </div>
-          <div class="leg-card">
-            <div class="leg-top"><div class="leg-label"><span class="leg-chip">Fixed leg</span> Fixed coupon</div><span class="panel-meta">LegData · Fixed</span></div>
-            <div class="leg-body"><div class="compact-grid">
-              <div class="field"><label for="fixedSide">DIRECTION</label><select id="fixedSide"><option value="false" selected>Receive</option><option value="true">Pay</option></select></div>
-              <div class="field"><label for="fixedRate">FIXED RATE (%)</label><input id="fixedRate" type="number" step="0.001" value="2.000"></div>
-              <div class="field"><label for="fixedFrequency">PAYMENT FREQUENCY</label><select id="fixedFrequency"><option>1Y</option><option>6M</option><option>3M</option></select></div>
-              <div class="field"><label for="fixedDayCounter">DAY COUNT</label><select id="fixedDayCounter"><option>30/360</option><option>A365</option><option>A360</option></select></div>
-            </div></div>
-          </div>
-          <div class="leg-card">
-            <div class="leg-top"><div class="leg-label"><span class="leg-chip float">Floating leg</span> Floating coupon</div><span class="panel-meta">LegData · Floating</span></div>
-            <div class="leg-body"><div class="compact-grid">
-              <div class="field"><label for="floatSide">DIRECTION</label><select id="floatSide"><option value="true" selected>Pay</option><option value="false">Receive</option></select></div>
-              <div class="field"><label for="floatIndex">INDEX</label><select id="floatIndex"><option>EUR-EURIBOR-6M</option><option>EUR-EURIBOR-3M</option><option>USD-LIBOR-3M</option><option>USD-SOFR</option><option>GBP-SONIA</option></select></div>
-              <div class="field"><label for="floatFrequency">RESET / PAYMENT</label><select id="floatFrequency"><option>6M</option><option>3M</option><option>1M</option></select></div>
-              <div class="field"><label for="spreadBps">SPREAD (BPS)</label><input id="spreadBps" type="number" step="0.1" value="0.0"></div>
-              <div class="field"><label for="floatDayCounter">DAY COUNT</label><select id="floatDayCounter"><option>A360</option><option>A365</option><option>30/360</option></select></div>
-              <div class="field"><label for="calendar">CALENDAR</label><select id="calendar"><option>TARGET</option><option>UnitedStates</option><option>UnitedKingdom</option><option>Switzerland</option></select></div>
-            </div></div>
-          </div>
+          <div class="sample-status" id="productStatus">Select a sample to load its trade fields.</div>
+          <div id="bookingFields" class="sample-layout"></div>
+          <details class="sample-section"><summary>Pricing model &amp; engine configuration</summary><div id="modelInfo" class="model-summary"></div></details>
+          <details class="sample-section"><summary>Original sample XML</summary><pre class="xml-preview" id="sampleXml"></pre></details>
           <div class="rule"></div>
-          <div class="section-head"><h2>Market data snapshot</h2><span id="marketCount">No snapshot loaded</span></div>
-          <div class="market-toolbar">
-            <button class="btn btn-secondary" id="loadSample">Load ORE example</button>
-            <label class="btn btn-secondary" for="marketUpload">Import market file</label><input class="file-input" id="marketUpload" type="file" accept=".txt">
-            <button class="btn btn-quiet" id="addQuote">+ Add quote</button>
-            <input id="quoteSearch" type="search" placeholder="Filter quote labels">
+          <div class="section-head" id="market"><h2>Market data</h2><span id="marketCount">Auto-loading historical snapshot…</span></div>
+          <div class="message" id="marketStatus">The Products example market and historical fixings are loaded automatically.</div>
+          <div class="market-tools">
+            <div class="field"><label for="marketFamily">QUOTE FAMILY</label><select id="marketFamily"><option value="">All quote families</option></select></div>
+            <div class="field"><label for="quoteSearch">SEARCH QUOTES</label><input id="quoteSearch" type="search" placeholder="Currency, curve, tenor, ticker"></div>
           </div>
-          <div class="market-grid-wrap"><table class="market-table"><thead><tr><th>AS OF</th><th>ORE QUOTE LABEL</th><th>VALUE</th><th></th></tr></thead><tbody id="marketRows"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:22px">Load the ORE example snapshot or import your market data file.</td></tr></tbody></table></div>
-          <div class="file-row"><span><b>Fixings file</b><br><span id="fixingLabel">No fixing data loaded</span></span><label class="btn btn-secondary" for="fixingUpload">Import fixings</label><input class="file-input" id="fixingUpload" type="file" accept=".txt,.csv"></div>
-          <div id="inputMessage" class="validation"></div>
+          <div class="market-toolbar"><button class="btn btn-secondary" id="resetQuotes">Reset edits</button><span class="helper" id="quoteEdits">0 quotes edited</span></div>
+          <div class="market-grid-wrap"><table class="market-table"><thead><tr><th>AS OF</th><th>ORE QUOTE LABEL</th><th>VALUE (RAW UNIT)</th></tr></thead><tbody id="marketRows"></tbody></table></div>
+          <div class="market-pagination"><span id="marketPage">0 quotes</span><div><button class="btn btn-secondary" id="prevPage">Previous</button> <button class="btn btn-secondary" id="nextPage">Next</button></div></div>
+          <div class="file-row"><span><b>Historical fixings</b><br><span id="fixingLabel">Loading...</span></span><span class="helper">Sample data</span></div>
         </div>
       </section>
-      <section class="panel">
-        <div class="panel-head">
-          <div class="panel-title"><span class="mark" style="background:var(--teal-soft);color:var(--teal)">◫</span> Deal-level results</div>
-          <span class="panel-meta" id="resultMeta">WAITING FOR ORE RUN</span>
-        </div>
+      <section class="panel" id="results-panel">
+        <div class="panel-head"><div class="panel-title"><span class="mark">◫</span> Deal-level results</div><span class="panel-meta" id="resultMeta">AWAITING VALUATION</span></div>
         <div class="result-content">
-          <div id="placeholder" class="result-placeholder">
-            <div class="placeholder-icon">⌁</div><h2>Results will appear here</h2>
-            <p>Load a market snapshot and run the trade through ORE. The panel will show the returned NPV, cashflow and curve reports for this deal.</p>
-          </div>
+          <div id="placeholder" class="result-placeholder"><div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Choose an instrument, review its market data and run the valuation. Results are returned by the ORE engine.</p></div>
           <div id="results" class="hidden">
             <div id="runMessage" class="message success"></div>
             <div class="kpis">
-              <div class="kpi violet"><div class="kpi-label">Trade NPV</div><div class="kpi-value" id="npvValue">—</div><div class="kpi-foot" id="npvCurrency">From ORE NPV report</div></div>
+              <div class="kpi violet"><div class="kpi-label">Trade NPV</div><div class="kpi-value" id="npvValue">—</div><div class="kpi-foot" id="npvCurrency">ORE report</div></div>
               <div class="kpi teal"><div class="kpi-label">Cashflow rows</div><div class="kpi-value" id="flowCount">—</div><div class="kpi-foot">Returned by ORE</div></div>
-              <div class="kpi"><div class="kpi-label">Run time</div><div class="kpi-value" id="runTime">—</div><div class="kpi-foot">ORE calculation</div></div>
+              <div class="kpi"><div class="kpi-label">Run time</div><div class="kpi-value" id="runTime">—</div><div class="kpi-foot">Milliseconds</div></div>
             </div>
             <div class="result-tabs">
-              <button class="tab active" data-tab="summary">Summary</button><button class="tab" data-tab="cashflows">Cashflows</button><button class="tab" data-tab="reports">ORE reports</button>
+              <button class="tab active" data-tab="summary">Valuation</button><button class="tab" data-tab="cashflows">Cashflows</button><button class="tab" data-tab="reports">All reports</button>
             </div>
-            <div id="tab-summary" class="result-section">
-              <h3>Valuation overview</h3>
-              <div class="data-wrap"><table class="data-table"><thead id="summaryHead"></thead><tbody id="summaryBody"></tbody></table></div>
-              <div class="rule"></div><h3>Payment profile</h3><div id="cashflowChart" class="chart"></div>
-            </div>
-            <div id="tab-cashflows" class="result-section hidden"><h3>Trade cashflows</h3><div id="cashflowTable" class="data-wrap"></div></div>
-            <div id="tab-reports" class="result-section hidden"><h3>Reports returned by ORE</h3><div id="allReports"></div></div>
-            <div class="footer-note" id="runFooter"></div>
+            <div id="tab-summary" class="result-section"><h3>NPV report</h3><div class="data-wrap" id="summaryTable"></div></div>
+            <div id="tab-cashflows" class="result-section hidden"><h3>Cashflow report</h3><div class="data-wrap" id="cashflowTable"></div></div>
+            <div id="tab-reports" class="result-section hidden"><h3>ORE reports</h3><div class="result-toolbar"><select id="reportSelect" aria-label="ORE report"></select><button class="btn btn-secondary" id="downloadReport">Export CSV</button></div><div id="reportCount" class="report-count"></div><div id="reportTable" class="data-wrap"></div></div>
+            <div class="result-toolbar"><button class="btn btn-secondary" id="downloadJson">Export run JSON</button></div><div class="footer-note" id="runFooter"></div>
           </div>
         </div>
       </section>
     </div>
+    <section class="panel risk-panel" id="portfolio-risk">
+      <div class="panel-head"><div class="panel-title"><span class="mark">⌗</span> Portfolio risk</div><span class="panel-meta">PLANNED ANALYTICS · NO CALCULATED VALUES</span></div>
+      <div class="risk-grid">
+        <div class="risk-card"><span class="badge">Planned</span><h3>Portfolio aggregation</h3><p>NPV by asset class, currency and counterparty.</p></div>
+        <div class="risk-card"><span class="badge">Planned</span><h3>Sensitivities</h3><p>Delta, DV01, gamma, vega and cross sensitivities.</p></div>
+        <div class="risk-card"><span class="badge">Planned</span><h3>Stress &amp; scenarios</h3><p>Historical and hypothetical shocks and P&amp;L.</p></div>
+        <div class="risk-card"><span class="badge">Planned</span><h3>VaR &amp; expected shortfall</h3><p>Portfolio market risk and tail loss.</p></div>
+        <div class="risk-card"><span class="badge">Planned</span><h3>Exposure &amp; XVA</h3><p>Expected exposure, PFE, CVA, DVA and collateral.</p></div>
+        <div class="risk-card"><span class="badge">Planned</span><h3>Margin &amp; capital</h3><p>Initial margin, SIMM and capital analytics.</p></div>
+      </div>
+    </section>
   </main>
 </div>
 <script>
-var marketRows = [];
-var fixingData = "";
-var lastResult = null;
-var $ = function(id){ return document.getElementById(id); };
-function setEngine(status){
-  $("engineDot").className = "dot " + (status === "available" ? "ok" : "bad");
-  $("engineLabel").textContent = status === "available" ? "ORE engine ready" : (status === "not-installed" ? "ORE Python not installed" : "Engine unavailable");
+const $ = id => document.getElementById(id);
+let catalogue=[], current=null, market=[], edits={}, page=0, matching=[], lastResult=null, pending=false, sampleLoading=false, sampleRequest=0;
+const pageSize=100;
+const esc = v => String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function grouped(v){
+  const s=String(v??"").replace(/,/g,"");
+  if(!/^[+-]?\d+(?:\.\d*)?$/.test(s)) return s;
+  const parts=s.split("."); return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,",")+(parts.length>1?"."+parts[1]:"");
 }
-var assetDescriptions = {
-  rates:"Rates · Vanilla fixed-versus-floating swap is connected to the ORE pricing API. Other rates products are planned.",
-  fx:"FX · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
-  equity:"Equity · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
-  bonds:"Bonds · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
-  credit:"Credit · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
-  commodities:"Commodities · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
-  inflation:"Inflation · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
-  structured:"Structured products · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only."
-};
-$("assetClass").addEventListener("change",function(){
-  var supported=this.value==="rates";
-  $("capabilityMessage").textContent=assetDescriptions[this.value];
-  $("runOre").disabled=!supported;
-  $("capabilityMessage").className="message"+(supported?"":" error");
-});
-function parseRows(text){
-  return text.split(/\r?\n/).map(function(line){return line.trim();}).filter(function(line){return line && line.charAt(0)!=="#";}).map(function(line){
-    var parts=line.split(/\s+/); return {date:parts[0]||"", label:parts[1]||"", value:parts[2]||""};
-  }).filter(function(row){return row.date && row.label && row.value;});
+function financial(v, decimals=2){return typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("en-US",{minimumFractionDigits:decimals,maximumFractionDigits:decimals}):String(v??"—");}
+function reportValue(v,key){
+  if(typeof v!=="number") return v??"—";
+  if(/npv|amount|notional|cashflow|price|pnl|valuebase/i.test(key)) return financial(v,2);
+  return v.toLocaleString("en-US",{maximumFractionDigits:10});
 }
-function marketText(){ return marketRows.map(function(row){return row.date+" "+row.label+" "+row.value;}).join("\n")+"\n"; }
+function updateRun(){ $("runOre").disabled=pending||sampleLoading||!current||!market.length; }
+async function fetchJson(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d;}
+function showError(error){$("inputMessage").textContent=error.message;}
+function clearResult(){
+  lastResult=null; $("results").classList.add("hidden"); $("placeholder").classList.remove("hidden");
+  $("placeholder").innerHTML='<div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Review the selected trade and run ORE to see its deal-level results.</p>';
+  $("resultMeta").textContent="AWAITING VALUATION";
+}
+function populateProducts(){
+  const group=$("assetClass").value, rows=catalogue.filter(s=>s.assetClass===group);
+  $("productType").innerHTML=rows.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>').join("");
+  $("sampleCount").textContent=rows.length.toLocaleString("en-US")+" samples";
+  const defaults={rates:"IR_Swap_Vanilla:0",fx:"FX_Forward:0",equity:"Equity_Option_European:0",structured:"Scripted_BasketOption:0"};
+  if(rows.some(s=>s.id===defaults[group]))$("productType").value=defaults[group];
+  loadTrade();
+}
+async function loadTrade(){
+  const id=$("productType").value, seq=++sampleRequest;
+  current=null; sampleLoading=true; clearResult(); updateRun(); $("bookingFields").innerHTML=""; $("inputMessage").textContent="";
+  try{
+    const data=await fetchJson("/api/instruments/"+encodeURIComponent(id));
+    if(seq!==sampleRequest)return;
+    current=data;$("tradeId").value=data.tradeId;$("headerDate").textContent=data.valuationDate;$("currency").value=data.currency;
+    $("productStatus").innerHTML='<strong>'+esc(data.tradeType)+'</strong> · Historical ORE sample<br><span class="sample-path">'+esc(data.source)+'</span>';
+    const groups={}; data.fields.forEach(f=>(groups[f.group||"Trade"]??=[]).push(f));
+    $("bookingFields").innerHTML=Object.entries(groups).map(([name,fields])=>'<details class="sample-section" open><summary>'+esc(name)+'</summary><div class="form-grid">'+fields.map(f=>'<div class="field"><label for="field-'+esc(f.key)+'" title="'+esc(name+" / "+f.label)+'">'+esc(f.label)+'</label><input id="field-'+esc(f.key)+'" data-field="'+esc(f.key)+'" '+(f.numeric?'data-numeric="true" inputmode="decimal"':'')+' value="'+esc(f.numeric?grouped(f.value):f.value)+'"></div>').join("")+'</div></details>').join("");
+    $("modelInfo").innerHTML=data.models.length?data.models.map(m=>'<p><strong>'+esc(m.product)+'</strong><br>Model: '+esc(m.model||"Configured")+'<br>Engine: '+esc(m.engine||"Configured")+(m.parameters.length?'<br>'+m.parameters.map(p=>esc(p.name)+': '+esc(p.value)).join('<br>'):'')+'</p>').join(""):'Model routing is defined by ORE in the Products pricingengine.xml and script library. No direct trade-type entry was found.';
+    $("sampleXml").textContent=data.sampleXml;
+  }catch(e){if(seq===sampleRequest)showError(e);}
+  finally{if(seq===sampleRequest){sampleLoading=false;updateRun();}}
+}
+async function loadMarket(){
+  try{
+    const data=await fetchJson("/api/product-market");market=data.rows;
+    $("marketFamily").innerHTML='<option value="">All quote families</option>'+Object.entries(data.families).sort().map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.toLocaleString("en-US")+')</option>').join("");
+    $("marketStatus").textContent=data.source+" · "+data.valuationDate+" · Quotes retain their native ORE units. Edit values in the grid to override this run.";
+    $("marketCount").textContent=market.length.toLocaleString("en-US")+" quotes loaded";
+    $("fixingLabel").textContent=data.fixingCount.toLocaleString("en-US")+" rows auto-loaded";
+    filterMarket();
+  }catch(e){$("marketStatus").textContent=e.message; $("marketCount").textContent="Snapshot unavailable";}
+  finally{updateRun();}
+}
+function filterMarket(){
+  const family=$("marketFamily").value,q=$("quoteSearch").value.trim().toLowerCase();
+  matching=[]; market.forEach((r,i)=>{if((!family||r[1].split("/")[0]===family)&&(!q||r[1].toLowerCase().includes(q)))matching.push(i);});
+  page=0;renderMarket();
+}
 function renderMarket(){
-  var body=$("marketRows"), filter=$("quoteSearch").value.toLowerCase();
-  var filtered=marketRows.map(function(row,index){return {row:row,index:index};}).filter(function(item){return item.row.label.toLowerCase().indexOf(filter)>=0;});
-  $("marketCount").textContent=marketRows.length ? marketRows.length.toLocaleString()+" quotes loaded" : "No snapshot loaded";
-  if(!filtered.length){body.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">No quote rows match this filter.</td></tr>';return;}
-  body.innerHTML=filtered.slice(0,1200).map(function(item){
-    return '<tr data-index="'+item.index+'"><td><input class="qdate" value="'+escapeHtml(item.row.date)+'"></td><td><input class="qname quote-name" value="'+escapeHtml(item.row.label)+'"></td><td><input class="qvalue market-value" value="'+escapeHtml(item.row.value)+'"></td><td><button class="row-action" title="Remove quote">×</button></td></tr>';
-  }).join("");
+  const start=page*pageSize, subset=matching.slice(start,start+pageSize);
+  $("marketRows").innerHTML=subset.length?subset.map(i=>{const r=market[i],changed=Object.hasOwn(edits,i);return '<tr><td class="mkt-date">'+esc(r[0])+'</td><td class="mkt-label">'+esc(r[1])+'</td><td><input class="mkt-edit '+(changed?'quote-changed':'')+'" data-row="'+i+'" inputmode="decimal" aria-label="'+esc(r[1])+'" value="'+esc(grouped(changed?edits[i]:r[2]))+'"></td></tr>';}).join(""):'<tr><td colspan="3">No matching quotes.</td></tr>';
+  $("marketPage").textContent=matching.length?(start+1).toLocaleString("en-US")+"–"+Math.min(start+pageSize,matching.length).toLocaleString("en-US")+" of "+matching.length.toLocaleString("en-US"):"0 quotes";
+  $("prevPage").disabled=page===0; $("nextPage").disabled=start+pageSize>=matching.length;
+  $("quoteEdits").textContent=Object.keys(edits).length.toLocaleString("en-US")+" quotes edited";
 }
-function escapeHtml(value){return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
-$("marketRows").addEventListener("change",function(event){
-  var row=event.target.closest("tr");if(!row)return;var index=Number(row.dataset.index);if(!marketRows[index])return;
-  if(event.target.classList.contains("qdate")) marketRows[index].date=event.target.value;
-  if(event.target.classList.contains("qname")) marketRows[index].label=event.target.value;
-  if(event.target.classList.contains("qvalue")) marketRows[index].value=event.target.value;
+$("marketRows").addEventListener("change",e=>{
+  const input=e.target;if(!input.matches("[data-row]"))return;const i=Number(input.dataset.row),v=input.value.replace(/,/g,"").trim();
+  if(!v||!Number.isFinite(Number(v))||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(v)){showError(Error("Enter a finite numeric quote."));renderMarket();return;}
+  if(Number(v)===Number(market[i][2]))delete edits[i];else edits[i]=v;
+  clearResult();renderMarket();
 });
-$("marketRows").addEventListener("click",function(event){
-  if(!event.target.classList.contains("row-action"))return;var row=event.target.closest("tr");marketRows.splice(Number(row.dataset.index),1);renderMarket();
-});
-$("quoteSearch").addEventListener("input",renderMarket);
-$("valuationDate").addEventListener("change",function(){$("headerDate").textContent=this.value;});
-$("loadSample").addEventListener("click",async function(){
-  $("inputMessage").textContent="Loading the ORE example market snapshot…";
-  try{var response=await fetch("/api/market-template");var data=await response.json();if(!response.ok)throw new Error(data.error||"Cannot load snapshot");
-    $("valuationDate").value=data.valuationDate;$("headerDate").textContent=data.valuationDate;
-    marketRows=parseRows(data.marketData);fixingData=data.fixingData||"";$("fixingLabel").textContent=fixingData?"ORE example fixing file loaded":"No fixing data in example folder";
-    renderMarket();$("inputMessage").textContent="Loaded "+data.label+". This is a historical training snapshot.";
-  }catch(error){$("inputMessage").textContent=error.message;}
-});
-$("marketUpload").addEventListener("change",async function(){
-  var file=this.files&&this.files[0];if(!file)return;var text=await file.text();marketRows=parseRows(text);renderMarket();$("inputMessage").textContent="Imported "+file.name+" · "+marketRows.length+" market quotes.";
-});
-$("fixingUpload").addEventListener("change",async function(){
-  var file=this.files&&this.files[0];if(!file)return;fixingData=await file.text();$("fixingLabel").textContent=file.name+" · "+fixingData.split(/\r?\n/).filter(Boolean).length+" rows";
-});
-$("addQuote").addEventListener("click",function(){
-  marketRows.push({date:$("valuationDate").value.replace(/-/g,""),label:"IR_SWAP/RATE/EUR/2D/6M/1Y",value:""});
-  renderMarket();var inputs=$("marketRows").querySelectorAll("tr");var last=inputs[inputs.length-1];if(last)last.querySelector(".qname").focus();
-});
-function collectTrade(){
-  return {tradeId:$("tradeId").value,counterparty:$("counterparty").value,nettingSet:$("nettingSet").value,
-    currency:$("currency").value,notional:$("notional").value,valuationDate:$("valuationDate").value,startDate:$("startDate").value,
-    maturityDate:$("maturityDate").value,fixedPayer:$("fixedSide").value,fixedRate:$("fixedRate").value,
-    fixedFrequency:$("fixedFrequency").value,fixedDayCounter:$("fixedDayCounter").value,floatPayer:$("floatSide").value,
-    index:$("floatIndex").value,floatFrequency:$("floatFrequency").value,spreadBps:$("spreadBps").value,
-    floatDayCounter:$("floatDayCounter").value,calendar:$("calendar").value,paymentConvention:"MF"};
+$("bookingFields").addEventListener("change",e=>{if(e.target.matches("[data-numeric]"))e.target.value=grouped(e.target.value);clearResult();});
+$("tradeId").addEventListener("change",clearResult);$("currency").addEventListener("change",clearResult);
+$("marketFamily").addEventListener("change",filterMarket);$("quoteSearch").addEventListener("input",filterMarket);
+$("prevPage").addEventListener("click",()=>{page--;renderMarket();});$("nextPage").addEventListener("click",()=>{page++;renderMarket();});
+$("resetQuotes").addEventListener("click",()=>{edits={};clearResult();renderMarket();});
+$("assetClass").addEventListener("change",populateProducts);$("productType").addEventListener("change",loadTrade);
+function reportKey(reports,regex){return Object.keys(reports).find(k=>regex.test(k));}
+function table(rows,container){
+  if(!rows||!rows.length){container.innerHTML='<div class="message">No rows returned by ORE for this report.</div>';return;}
+  const headers=Object.keys(rows[0]);container.innerHTML='<table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.slice(0,500).map(r=>'<tr>'+headers.map(h=>'<td class="'+(typeof r[h]==="number"?"numeric":"")+'">'+esc(reportValue(r[h],h))+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
 }
-function formatValue(value){
-  if(typeof value==="number")return value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:6});
-  return value==null?"":String(value);
-}
-function reportByName(reports, terms){
-  var key=Object.keys(reports||{}).find(function(name){return terms.some(function(term){return name.toLowerCase().indexOf(term)>=0;});});
-  return key?reports[key]:[];
-}
-function makeTable(rows, container, maxRows){
-  if(!rows||!rows.length){container.innerHTML='<div class="message">ORE did not return rows for this report.</div>';return;}
-  var headers=Object.keys(rows[0]);var shown=rows.slice(0,maxRows||500);
-  container.innerHTML='<table class="data-table"><thead><tr>'+headers.map(function(h){return "<th>"+escapeHtml(h)+"</th>";}).join("")+'</tr></thead><tbody>'+
-    shown.map(function(row){return "<tr>"+headers.map(function(h){return "<td>"+escapeHtml(formatValue(row[h]))+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table>";
+function selectReport(){
+  const rows=lastResult?.reports[$("reportSelect").value]||[];
+  $("reportCount").textContent=rows.length.toLocaleString("en-US")+" rows · showing up to 500; CSV export includes all rows.";
+  table(rows,$("reportTable"));
 }
 function renderResults(data){
   lastResult=data;$("placeholder").classList.add("hidden");$("results").classList.remove("hidden");
   $("resultMeta").textContent="ORE RUN · "+data.valuationDate;
-  $("runMessage").textContent="ORE completed for "+data.tradeId+" · Run "+data.runId;
-  $("runTime").textContent=data.elapsedMs.toLocaleString()+" ms";
-  var npv=reportByName(data.reports,["npv"]), cashflows=reportByName(data.reports,["cashflow","flow"]);
-  $("flowCount").textContent=cashflows.length.toLocaleString();
-  if(npv.length){
-    var row=npv.find(function(r){return Object.keys(r).some(function(k){return k.toLowerCase()==="id"&&String(r[k])===data.tradeId;});})||npv[0];
-    var pvKey=Object.keys(row).find(function(k){return k.toLowerCase()==="npv";})||Object.keys(row).find(function(k){return k.toLowerCase().indexOf("npv")>=0;});
-    $("npvValue").textContent=pvKey?formatValue(row[pvKey]):"See report";
-    var ccyKey=Object.keys(row).find(function(k){return k.toLowerCase().indexOf("currency")>=0;});
-    $("npvCurrency").textContent=ccyKey?String(row[ccyKey])+" · ORE NPV report":"ORE NPV report";
-    $("summaryBody").innerHTML=npv.slice(0,100).map(function(r){return "<tr>"+Object.keys(npv[0]).map(function(k){return "<td>"+escapeHtml(formatValue(r[k]))+"</td>";}).join("")+"</tr>";}).join("");
-  }else{$("npvValue").textContent="See report";$("npvCurrency").textContent="No NPV report returned";$("summaryBody").innerHTML="";}
-  $("summaryHead").innerHTML=npv.length?"<tr>"+Object.keys(npv[0]).map(function(k){return "<th>"+escapeHtml(k)+"</th>";}).join("")+"</tr>":"";
-  makeTable(cashflows,$("cashflowTable"),1000);
-  $("allReports").innerHTML=Object.keys(data.reports||{}).map(function(name,index){
-    var section=document.createElement("section");section.className="report-block";section.style.marginBottom="14px";
-    section.innerHTML="<h3>"+escapeHtml(name)+"</h3>";var wrap=document.createElement("div");wrap.className="data-wrap";makeTable(data.reports[name],wrap,100);section.appendChild(wrap);return section.outerHTML;
-  }).join("")||'<div class="message">No reports returned.</div>';
-  buildCashflowChart(cashflows);
-  $("runFooter").textContent="Run ID "+data.runId+" · Values and reports are returned by the local ORE Python engine.";
+  $("runMessage").textContent="ORE completed: "+data.tradeId+" · "+data.tradeType;
+  $("runTime").textContent=financial(data.elapsedMs,0);
+  const reports=data.reports||{},nk=reportKey(reports,/^npv(?:\.csv)?$/i)||reportKey(reports,/npv/i),ck=reportKey(reports,/cashflow|^flows(?:\.csv)?$/i);
+  const npv=reports[nk]||[],flows=reports[ck]||[];table(npv,$("summaryTable"));table(flows,$("cashflowTable"));
+  $("flowCount").textContent=financial(flows.length,0);
+  const row=npv.find(r=>Object.keys(r).some(k=>/^(trade)?id$/i.test(k)&&String(r[k])===data.tradeId));
+  const valueKey=row&&Object.keys(row).find(k=>/^npv\(base\)$/i.test(k)||/^npvbase$/i.test(k));
+  const fallbackKey=row&&Object.keys(row).find(k=>/^npv$/i.test(k));
+  const amount=row&&(valueKey||fallbackKey)?row[valueKey||fallbackKey]:null;
+  const currencyKey=row&&Object.keys(row).find(k=>/^(npv)?currency$/i.test(k));
+  $("npvValue").textContent=amount==null?"—":financial(amount,2);
+  $("npvCurrency").textContent=valueKey?data.reportingCurrency+" · reporting currency":(currencyKey?String(row[currencyKey])+" · trade currency":"See NPV report");
+  $("reportSelect").innerHTML=Object.keys(reports).map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join("");selectReport();
+  $("runFooter").textContent="Run "+data.runId+" · Actual ORE reports; not simulated values.";
 }
-function buildCashflowChart(rows){
-  var chart=$("cashflowChart");if(!rows.length){chart.innerHTML='<span class="bar-label">No cashflow rows</span>';return;}
-  var dateKey=Object.keys(rows[0]).find(function(k){return /payment.?date|date/i.test(k);});
-  var amountKey=Object.keys(rows[0]).find(function(k){return /amount|flow|npv/i.test(k)&&typeof rows[0][k]==="number";});
-  if(!dateKey||!amountKey){chart.innerHTML='<span class="bar-label">Cashflow data is available in the table.</span>';return;}
-  var byYear={};rows.forEach(function(row){var year=String(row[dateKey]).slice(0,4);if(!/^\d{4}$/.test(year))return;byYear[year]=(byYear[year]||0)+Number(row[amountKey]||0);});
-  var years=Object.keys(byYear).sort().slice(0,10);var max=Math.max.apply(null,years.map(function(y){return Math.abs(byYear[y]);}))||1;
-  chart.innerHTML=years.map(function(year){var height=Math.max(4,Math.abs(byYear[year])/max*78);return '<div class="bar-group"><div class="bar" style="height:'+height+'px" title="'+escapeHtml(formatValue(byYear[year]))+'"></div><div class="bar-label">'+year+'</div></div>';}).join("");
-}
-document.querySelectorAll(".tab").forEach(function(tab){tab.addEventListener("click",function(){
-  document.querySelectorAll(".tab").forEach(function(item){item.classList.toggle("active",item===tab);});
-  document.querySelectorAll(".result-section").forEach(function(item){item.classList.add("hidden");});
-  $("tab-"+tab.dataset.tab).classList.remove("hidden");
-});});
-$("runOre").addEventListener("click",async function(){
-  $("inputMessage").textContent="";if(!marketRows.length){$("inputMessage").textContent="Load or import an ORE market data file first.";return;}
-  var body={trade:collectTrade(),marketData:marketText(),fixingData:fixingData};
-  $("runOre").disabled=true;$("runOre").textContent="Running ORE…";$("resultMeta").textContent="VALUATION IN PROGRESS";
-  try{
-    var response=await fetch("/api/price",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-    var data=await response.json();if(!response.ok)throw new Error(data.error||"ORE request failed");
-    renderResults(data);$("inputMessage").textContent="";
-  }catch(error){
-    $("placeholder").classList.remove("hidden");$("results").classList.add("hidden");$("resultMeta").textContent="RUN FAILED";
-    $("placeholder").innerHTML='<div class="placeholder-icon" style="background:#351c23;color:var(--red)">!</div><h2>ORE run could not complete</h2><p>'+escapeHtml(error.message)+'</p><p style="margin-top:10px">Check the ORE Python installation, quote identifiers and configuration files, then retry.</p>';
-    $("inputMessage").textContent=error.message;
-  }finally{$("runOre").disabled=false;$("runOre").innerHTML='Run in ORE <span aria-hidden="true">→</span>';}
+function saveFile(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$("reportSelect").addEventListener("change",selectReport);
+$("downloadReport").addEventListener("click",()=>{const k=$("reportSelect").value,rows=lastResult?.reports[k]||[];if(!rows.length)return;const keys=Object.keys(rows[0]),quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';saveFile(k.replace(/[^\w.-]/g,"_")+".csv",[keys.map(quote).join(","),...rows.map(r=>keys.map(x=>quote(r[x])).join(","))].join("\n"),"text/csv");});
+$("downloadJson").addEventListener("click",()=>{if(lastResult)saveFile("ore-"+lastResult.runId+".json",JSON.stringify(lastResult,null,2),"application/json");});
+document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));document.querySelectorAll(".result-section").forEach(s=>s.classList.add("hidden"));$("tab-"+tab.dataset.tab).classList.remove("hidden");}));
+$("runOre").addEventListener("click",async()=>{
+  if(!current||pending)return;
+  const sample=current,fields={};document.querySelectorAll("[data-field]").forEach(i=>{fields[i.dataset.field]=i.value;});
+  const body={sampleId:sample.id,tradeId:$("tradeId").value,currency:$("currency").value,fields,marketEdits:{...edits}};
+  pending=true;updateRun();$("runOre").textContent="Running ORE…";$("inputMessage").textContent="";$("resultMeta").textContent="VALUATION IN PROGRESS";$("assetClass").disabled=true;$("productType").disabled=true;
+  try{const data=await fetchJson("/api/price-product",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});renderResults(data);}
+  catch(e){clearResult();$("resultMeta").textContent="RUN FAILED";$("placeholder").innerHTML='<div class="placeholder-icon">!</div><h2>ORE run failed</h2><p>'+esc(e.message)+'</p>';showError(e);}
+  finally{pending=false;$("assetClass").disabled=false;$("productType").disabled=false;$("runOre").textContent="Run in ORE →";updateRun();}
 });
-fetch("/api/health").then(function(r){return r.json();}).then(function(data){setEngine(data.engine);}).catch(function(){setEngine("unavailable");});
+fetchJson("/api/health").then(d=>{$("engineLabel").textContent=d.engine==="available"?"ORE engine ready":"ORE engine unavailable";$("engineDot").className="dot "+(d.engine==="available"?"ok":"bad");}).catch(()=>{$("engineLabel").textContent="Engine unavailable";});
+fetchJson("/api/instruments").then(d=>{catalogue=d.samples;$("headerDate").textContent=d.valuationDate;populateProducts();}).catch(showError);
+loadMarket();
 </script>
 </body>
 </html>
