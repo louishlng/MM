@@ -24,6 +24,10 @@
             <div class="field"><label for="tradeId">TRADE ID</label><input id="tradeId"></div>
             <div class="field"><label for="currency">REPORTING CCY</label><select id="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>JPY</option></select></div>
           </div>
+          <div class="form-grid" style="margin-top:9px">
+            <div class="field"><label for="portfolioId">PORTFOLIO</label><input id="portfolioId" list="portfolioChoices" value="IR_1" maxlength="64"><datalist id="portfolioChoices"><option value="IR_1"><option value="FX_1"><option value="EQ_1"><option value="STRUCT_1"></datalist></div>
+          </div>
+          <div class="booking-action-row"><button class="btn btn-secondary" id="bookTrade" disabled>+ Save to Trade Blotter</button><a class="btn btn-quiet" href="{{ url_for('trade_blotter') }}">Open blotter →</a><span id="bookingMessage" role="status"></span></div>
           <div class="sample-status" id="productStatus">Select a sample to load its trade fields.</div>
           <div id="bookingFields" class="sample-layout"></div>
           <details class="sample-section"><summary>Pricing model &amp; engine configuration</summary><div id="modelInfo" class="model-summary"></div></details>
@@ -69,7 +73,8 @@
 {% block scripts %}
 <script>
 const $ = id => document.getElementById(id);
-let catalogue=[], current=null, market=[], edits={}, page=0, matching=[], lastResult=null, pending=false, sampleLoading=false, sampleRequest=0;
+let catalogue=[], current=null, market=[], edits={}, page=0, matching=[], lastResult=null, pending=false, sampleLoading=false, sampleRequest=0, booking=false;
+const DEFAULT_PORTFOLIOS={rates:"IR_1",fx:"FX_1",equity:"EQ_1",structured:"STRUCT_1"};
 const MARKET_STORAGE="mm-market-edits-v12";
 function loadSharedEdits(){try{const saved=JSON.parse(sessionStorage.getItem(MARKET_STORAGE)||"{}");edits={};for(const [k,v] of Object.entries(saved||{})){if(/^\d+$/.test(k)&&Number(k)<market.length&&typeof v==="string"&&v.trim()&&Number.isFinite(Number(v)))edits[k]=v;}}catch{edits={};}}
 function saveSharedEdits(){try{sessionStorage.setItem(MARKET_STORAGE,JSON.stringify(edits));}catch(e){$("inputMessage").textContent="Unable to save shared quote overrides in browser storage.";}}
@@ -88,7 +93,7 @@ function reportValue(v,key){
   if(/npv|amount|notional|cashflow|price|pnl|valuebase/i.test(key)) return financial(v,2);
   return v.toLocaleString("en-US",{maximumFractionDigits:10});
 }
-function updateRun(){ $("runOre").disabled=pending||sampleLoading||!current||!market.length; }
+function updateRun(){ $("runOre").disabled=pending||sampleLoading||booking||!current||!market.length; $("bookTrade").disabled=booking||pending||sampleLoading||!current; }
 async function fetchJson(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d;}
 function showError(error){$("inputMessage").textContent=error.message;}
 function clearResult(){
@@ -97,7 +102,7 @@ function clearResult(){
   $("resultMeta").textContent="AWAITING VALUATION";
 }
 function populateProducts(){
-  const group=$("assetClass").value, rows=catalogue.filter(s=>s.assetClass===group);
+  const group=$("assetClass").value, rows=catalogue.filter(s=>s.assetClass===group);$("portfolioId").value=DEFAULT_PORTFOLIOS[group]||"DEFAULT_1";$("bookingMessage").textContent="";
   $("productType").innerHTML=rows.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>').join("");
   $("sampleCount").textContent=rows.length.toLocaleString("en-US")+" samples";
   const defaults={rates:"IR_Swap_Vanilla:0",fx:"FX_Forward:0",equity:"Equity_Option_European:0",structured:"Scripted_BasketOption:0"};
@@ -188,6 +193,16 @@ $("reportSelect").addEventListener("change",selectReport);
 $("downloadReport").addEventListener("click",()=>{const k=$("reportSelect").value,rows=lastResult?.reports[k]||[];if(!rows.length)return;const keys=Object.keys(rows[0]),quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';saveFile(k.replace(/[^\w.-]/g,"_")+".csv",[keys.map(quote).join(","),...rows.map(r=>keys.map(x=>quote(r[x])).join(","))].join("\n"),"text/csv");});
 $("downloadJson").addEventListener("click",()=>{if(lastResult)saveFile("mm-"+lastResult.runId+".json",JSON.stringify(lastResult,null,2),"application/json");});
 document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));document.querySelectorAll(".result-section").forEach(s=>s.classList.add("hidden"));$("tab-"+tab.dataset.tab).classList.remove("hidden");}));
+async function loadPortfolioNames(){try{const data=await fetchJson("/api/blotter");$("portfolioChoices").innerHTML=data.portfolios.map(p=>'<option value="'+esc(p)+'">').join("");}catch(e){console.warn("Portfolio list unavailable",e);}}
+$("bookTrade").addEventListener("click",async()=>{
+  if(!current||pending||booking)return;
+  const fields={};document.querySelectorAll("[data-field]").forEach(i=>{fields[i.dataset.field]=i.value;});
+  const body={sampleId:current.id,tradeId:$("tradeId").value,portfolio:$("portfolioId").value,fields};
+  booking=true;updateRun();$("bookTrade").textContent="Booking…";$("bookingMessage").textContent="";$("inputMessage").textContent="";
+  try{const data=await fetchJson("/api/blotter/trades",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});$("bookingMessage").textContent="Booked "+data.tradeId+" in "+data.portfolio;loadPortfolioNames();}
+  catch(e){showError(e);}
+  finally{booking=false;$("bookTrade").textContent="+ Save to Trade Blotter";updateRun();}
+});
 $("runOre").addEventListener("click",async()=>{
   if(!current||pending)return;
   const sample=current,fields={};document.querySelectorAll("[data-field]").forEach(i=>{fields[i.dataset.field]=i.value;});
@@ -200,5 +215,6 @@ $("runOre").addEventListener("click",async()=>{
 fetchJson("/api/health").then(d=>{$("engineLabel").textContent=d.engine==="available"?"MM engine ready":"MM engine unavailable";$("engineDot").className="dot "+(d.engine==="available"?"ok":"bad");}).catch(()=>{$("engineLabel").textContent="Engine unavailable";});
 fetchJson("/api/instruments").then(d=>{catalogue=d.samples;$("headerDate").textContent=d.valuationDate;populateProducts();}).catch(showError);
 loadMarket();
+loadPortfolioNames();
 </script>
 {% endblock %}
