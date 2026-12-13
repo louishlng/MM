@@ -14,6 +14,7 @@
     <div>
       <div class="nav-label">Workspace</div>
       <a class="nav-item{% if active_page == 'pricer' %} active{% endif %}" href="{{ url_for('index') }}" {% if active_page == 'pricer' %}aria-current="page"{% endif %}><span class="ico">▦</span><span class="nav-text">Trade Valuation</span></a>
+      <a class="nav-item{% if active_page == 'blotter' %} active{% endif %}" href="{{ url_for('trade_blotter') }}" {% if active_page == 'blotter' %}aria-current="page"{% endif %}><span class="ico">▤</span><span class="nav-text">Trade Blotter</span></a>
       <a class="nav-item{% if active_page == 'market' %} active{% endif %}" href="{{ url_for('market_data') }}" {% if active_page == 'market' %}aria-current="page"{% endif %}><span class="ico">⌁</span><span class="nav-text">Market Data</span></a>
       <div class="nav-label" style="margin-top:24px">Risk analytics</div>
       <a class="nav-item{% if active_page == 'risk' %} active{% endif %}" href="{{ url_for('portfolio_risk') }}" {% if active_page == 'risk' %}aria-current="page"{% endif %}><span class="ico">⌗</span><span class="nav-text">Portfolio Risk</span></a>
