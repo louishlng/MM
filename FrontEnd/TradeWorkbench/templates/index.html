@@ -143,7 +143,13 @@ input:focus,select:focus,textarea:focus{border-color:#8c80e7;box-shadow:0 0 0 3p
           <span class="panel-meta">INPUT · ORE XML + MARKET DATA</span>
         </div>
         <div class="panel-body">
-          <div class="section-head"><h2>Trade booking</h2><span>Product catalogue fields</span></div>
+          <div class="section-head"><h2>Asset class &amp; product</h2><span>v1.1.0 catalogue</span></div>
+          <div class="form-grid" style="margin-bottom:14px">
+            <div class="field"><label for="assetClass">ASSET CLASS</label><select id="assetClass"><option value="rates">Interest rates</option><option value="fx">Foreign exchange</option><option value="equity">Equity</option><option value="bonds">Bonds</option><option value="credit">Credit</option><option value="commodities">Commodities</option><option value="inflation">Inflation</option><option value="structured">Structured products</option></select></div>
+            <div class="field"><label for="productType">PRODUCT</label><select id="productType"><option value="Swap">Vanilla interest rate swap · ready</option><option disabled>FRA · planned</option><option disabled>Cap / floor · planned</option><option disabled>FX forward / option · planned</option><option disabled>Equity option · planned</option><option disabled>Bond / repo · planned</option><option disabled>CDS · planned</option><option disabled>Commodity swap / option · planned</option><option disabled>Inflation swap · planned</option></select></div>
+          </div>
+          <div class="message" id="capabilityMessage">Rates · Vanilla fixed-versus-floating swap is currently connected to the ORE pricing API. Other asset-class booking forms are being added in v1.1.0.</div>
+          <div class="section-head"><h2>Trade booking</h2><span>Swap fields · active for this product</span></div>
           <div class="form-grid">
             <div class="field"><label for="tradeId">TRADE ID</label><input id="tradeId" value="Swap_20y"></div>
             <div class="field"><label for="valuationDate">VALUATION DATE</label><input id="valuationDate" type="date" value="2016-02-05"></div>
