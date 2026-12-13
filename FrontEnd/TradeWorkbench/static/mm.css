@@ -237,3 +237,50 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
 #bookingMessage{font-size:11px;color:#9cbbbb}
 @media(max-width:1000px){.blotter-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.blotter-control-grid{grid-template-columns:1fr}.pivot-table th,.pivot-table td{padding:8px}.booking-action-row .btn{width:100%}}
+
+/* Portfolio risk terminal v1.3 */
+.risk-analytics-panel{margin-bottom:14px}
+.risk-tabs{display:flex;gap:7px;margin:12px 0 14px;flex-wrap:wrap}
+.risk-tabs .tab{flex:0 1 auto;padding:10px 16px}
+.risk-workspace{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:12px;align-items:start}
+.risk-plot{padding:11px;border:1px solid #294042;border-radius:8px;background:radial-gradient(ellipse at 100% 80%,#16494a42,transparent 70%),#0d1718;min-height:205px}
+.risk-bar-item{display:grid;grid-template-columns:minmax(90px,1.25fr) minmax(65px,1fr) minmax(70px,auto);gap:8px;align-items:center;padding:8px 2px;font-size:11px}
+.risk-bar-track{position:relative;height:13px;border-radius:3px;background:#1b292b;overflow:hidden}
+.risk-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#1b676d,#52c7bd)}
+.risk-bar-fill.loss{background:linear-gradient(90deg,#6e3543,#e47885)}
+.risk-bar-value{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.risk-bar-label{overflow-wrap:anywhere;color:#c3d8d8;cursor:pointer;background:transparent;color:inherit;border:0;text-align:left;padding:0;font:inherit}
+.risk-bar-label:hover{text-decoration:underline;color:#7ee0d8}
+.risk-matrix-wrap{overflow:auto;max-height:500px;border:1px solid #314748;border-radius:8px;background:#0d1516}
+.risk-matrix th,.risk-matrix td{padding:9px 10px;font-size:11px;white-space:nowrap}
+.risk-matrix th:first-child{position:sticky;left:0;z-index:3;background:#1a3032}
+.risk-matrix td:first-child{position:sticky;left:0;background:#142223;z-index:1;min-width:170px;max-width:240px;white-space:normal}
+.risk-matrix td{font-variant-numeric:tabular-nums;text-align:right}
+.risk-matrix td:first-child{text-align:left}
+.risk-matrix .group-row td{background:#182b2d;font-weight:700;border-bottom:1px solid #324849}
+.risk-matrix .group-row td:first-child{background:#182b2d}
+.risk-matrix .trade-child td:first-child{padding-left:26px;color:#a9bfbf}
+.risk-matrix .trade-child td{font-size:10px}
+.risk-matrix .group-toggle{border:0;background:transparent;color:#83ddd5;font:inherit;cursor:pointer;text-align:left;padding:0;white-space:normal}
+.risk-matrix .grand-row td{background:#193e40!important;font-weight:700;color:#e8ffff;border-top:1px solid #487273}
+.risk-matrix .heat-pos{background:#164c454f;color:#7ee6c9}
+.risk-matrix .heat-neg{background:#71354155;color:#ffa9b0}
+.risk-matrix .heat-none{color:#74898a}
+.risk-grid-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scenario-sliders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.scenario-slider{background:#132123;border:1px solid #314748;border-radius:8px;padding:12px;min-width:0}
+.scenario-slider .scenario-value{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12px}
+.scenario-slider input[type=range]{accent-color:#43c4c1;width:100%;padding:0;background:transparent;border:0;box-shadow:none;height:26px}
+.scenario-slider .bounds{display:flex;justify-content:space-between;color:#849c9d;font-size:9px}
+.scenario-presets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.scenario-presets .btn.active{background:#1c4c4f;border-color:#3b9292;color:#dbffff}
+.risk-progress{height:6px;background:#243536;border-radius:8px;overflow:hidden;margin:7px 0}
+.risk-progress>span{display:block;width:0;height:100%;background:linear-gradient(90deg,#2a888a,#7be3ce);transition:width .2s}
+.risk-diagnostics{max-height:200px;overflow:auto}
+.risk-select-multi{height:auto;min-height:78px}
+.risk-empty{padding:28px 12px;color:#a4baba;text-align:center}
+.risk-note{font-size:10px;color:#a5bcbc;line-height:1.55;margin:8px 0}
+.risk-view-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:8px 0}
+.risk-view-header .section-head{margin:0}
+@media(max-width:1350px){.risk-workspace{grid-template-columns:1fr}.scenario-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.risk-grid-two,.scenario-sliders{grid-template-columns:1fr}.risk-bar-item{grid-template-columns:minmax(80px,1fr) minmax(45px,.7fr) minmax(65px,auto)}}
