@@ -190,10 +190,12 @@ def write_market(path, changes):
             writer.writerow((date, label, validated.get(i, value)))
 
 
-def run_product(payload, runner):
+def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLIO"):
+    """Price an arbitrary portfolio of the validated sample trade definitions."""
     import ORE
-    sample, portfolio = edited_trade(payload.get("sampleId"), payload.get("tradeId"), payload.get("fields", {}))
-    currency = str(payload.get("currency", "USD")).upper()
+    currency = str(currency).upper()
+    if len(portfolio) == 0:
+        raise ValueError("Select at least one booked trade.")
     if not re.fullmatch(r"[A-Z]{3}", currency):
         raise ValueError("Choose a three-letter reporting currency.")
     with tempfile.TemporaryDirectory(prefix="ore-pricer-product-", ignore_cleanup_errors=True) as temporary:
@@ -206,7 +208,7 @@ def run_product(payload, runner):
             if source.is_file() and source.name not in {"portfolio.xml", "ore.xml", "marketdata.csv"}:
                 shutil.copy2(source, input_dir / source.name)
         ET.ElementTree(portfolio).write(input_dir / "portfolio.xml", encoding="utf-8", xml_declaration=True)
-        write_market(input_dir / "marketdata.csv", payload.get("marketEdits", {}))
+        write_market(input_dir / "marketdata.csv", market_edits)
         config = ET.parse(INPUT / "ore.xml")
         root = config.getroot()
         setup = root.find("Setup")
@@ -219,11 +221,18 @@ def run_product(payload, runner):
         root.find("./Analytics/Analytic[@type='npv']/Parameter[@name='baseCurrency']").text = currency
         root.find("./Analytics/Analytic[@type='cashflow']/Parameter[@name='active']").text = "Y"
         config.write(input_dir / "ore.xml", encoding="utf-8", xml_declaration=True)
-        result = runner(ORE, input_dir, {"tradeId": portfolio[0].get("id")}, DATE)
-        result["sampleId"] = sample["id"]
-        result["tradeType"] = sample["tradeType"]
+        result = runner(ORE, input_dir, {"tradeId": run_label}, DATE)
         result["reportingCurrency"] = currency
         return result
+
+
+def run_product(payload, runner):
+    sample, portfolio = edited_trade(payload.get("sampleId"), payload.get("tradeId"), payload.get("fields", {}))
+    result = run_portfolio(portfolio, payload.get("currency", "USD"), payload.get("marketEdits", {}),
+                           runner, portfolio[0].get("id"))
+    result["sampleId"] = sample["id"]
+    result["tradeType"] = sample["tradeType"]
+    return result
 
 
 def safe_json(value):
