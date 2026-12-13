@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}MM | Market Data Explorer{% endblock %}
+{% block content %}
+<header class="topbar">
+  <div><div class="eyebrow">Market analytics / Historical snapshot</div><div class="page-heading"><h1>Market Data Explorer</h1><span class="version-badge">MM 1.2.0</span></div>
+  <p class="subtitle">Browse quote families, curve points, volatility slices, prices and historical fixings.</p></div>
+  <div class="top-actions"><div class="date-pill">AS OF <strong id="snapshotDate">2025-02-10</strong></div><a class="btn btn-secondary" href="{{ url_for('index') }}">Trade Valuation →</a></div>
+</header>
+<nav class="asset-tabs" aria-label="Market data asset classes">
+  {% for slug, name in [('all','Overview'),('rates','Interest Rates'),('fx','FX'),('equity','Equity'),('bonds','Bonds'),('credit','Credit'),('commodity','Commodities'),('inflation','Inflation'),('cross','Cross-Asset'),('fixings','Fixings')] %}
+  <a class="asset-tab{% if asset == slug %} active{% endif %}" href="{{ url_for('market_data', asset=slug) }}" {% if asset == slug %}aria-current="page"{% endif %}>{{ name }} <small id="count-{{ slug }}">…</small></a>
+  {% endfor %}
+</nav>
+<div class="explorer-overview">
+  <div class="kpi teal"><div class="kpi-label">Snapshot observations</div><div class="kpi-value" id="totalCount">—</div><div class="kpi-foot">Source data loaded</div></div>
+  <div class="kpi"><div class="kpi-label">Asset class observations</div><div class="kpi-value" id="assetCount">—</div><div class="kpi-foot" id="assetLabel">Selected asset class</div></div>
+  <div class="kpi violet"><div class="kpi-label">Filtered observations</div><div class="kpi-value" id="filteredCount">—</div><div class="kpi-foot">Current selection</div></div>
+  <div class="kpi"><div class="kpi-label">Quote overrides</div><div class="kpi-value" id="editCount">0</div><div class="kpi-foot">Shared with trade valuation</div></div>
+</div>
+<section class="panel" style="margin-bottom:14px">
+  <div class="panel-head"><div class="panel-title"><span class="mark">⌕</span> Explore market data</div><span class="panel-meta" id="snapshotStatus">LOADING SNAPSHOT</span></div>
+  <div class="explorer-filter">
+    <div class="field"><label for="familySelect">QUOTE FAMILY</label><select id="familySelect"><option value="">All quote families</option></select></div>
+    <div class="field"><label for="seriesSelect">CHART SERIES</label><select id="seriesSelect"><option value="">All series / coverage</option></select></div>
+    <div class="field full"><label for="marketSearch">SEARCH QUOTE IDENTIFIER</label><input id="marketSearch" type="search" placeholder="Currency, index, tenor, strike, expiry or ticker"></div>
+  </div>
+  <div class="panel-body"><div class="market-toolbar">
+    <button class="btn btn-secondary" id="exportCsv">Export filtered CSV</button><button class="btn btn-secondary" id="resetFilters">Reset filters</button><button class="btn btn-secondary" id="resetOverrides">Reset quote overrides</button>
+    <span class="helper" id="marketNote">Historical reference snapshot, not live market prices.</span></div>
+    <div id="marketMessage" class="validation" role="status"></div>
+  </div>
+</section>
+<div class="explorer-grid">
+  <section class="panel">
+    <div class="panel-head"><div class="panel-title"><span class="mark">⌁</span> Market visualization</div><span class="panel-meta" id="chartMode">COVERAGE</span></div>
+    <div class="panel-body"><div class="section-head"><h2 id="chartTitle">Quote coverage</h2><span id="chartUnit">OBSERVATION COUNT</span></div>
+      <div class="market-plot" id="marketPlot" role="img" aria-label="Selected market data visualization"><div class="empty-market">Loading chart…</div></div>
+      <p class="chart-caption" id="chartCaption">Choose a family or click a bar to explore a specific market series.</p>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div class="panel-title"><span class="mark">▥</span> Market data table</div><span class="panel-meta" id="tableMode">RAW QUOTE VALUES</span></div>
+    <div class="panel-body">
+      <div class="section-head"><h2 id="tableTitle">Market observations</h2><span id="rowsLabel">—</span></div>
+      <div class="market-explorer-table"><table class="market-table"><thead><tr><th>AS OF / DATE</th><th>QUOTE IDENTIFIER</th><th id="valueHeader">VALUE (NATIVE UNIT)</th></tr></thead><tbody id="quoteRows"></tbody></table></div>
+      <div class="market-pagination"><span id="pageLabel">0 observations</span><div><button class="btn btn-secondary" id="prevPage">Previous</button> <button class="btn btn-secondary" id="nextPage">Next</button></div></div>
+      <div class="footer-note">Select an identifier to open its chart series. Market quote overrides are used by the trade valuation page in this browser tab. Fixings are read-only.</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const asset={{ asset|tojson }};
+const $=id=>document.getElementById(id), PAGE=100, STORAGE="mm-market-edits-v12";
+const names={all:"All market data",rates:"Interest Rates",fx:"FX",equity:"Equity",bonds:"Bonds",credit:"Credit",commodity:"Commodities",inflation:"Inflation",cross:"Cross-Asset",fixings:"Historical fixings"};
+let rows=[], subset=[], filtered=[], page=0, overrides={}, selectedMode="", fixing=asset==="fixings";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:10});
+const fmtInput=v=>String(v??"").replace(/,/g,"").replace(/^([+-]?\d+)(?=\.|$)/,m=>m.replace(/\B(?=(\d{3})+(?!\d))/g,","));
+const validNumber=v=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v)&&Number.isFinite(Number(v));
+function family(q){return fixing?(q.split("-")[0]||"Other"):q.split("/")[0];}
+function classify(f){
+  if(/^(IR_SWAP|MM|MM_FUTURE|OI_FUTURE|FRA|IMM_FRA|BMA_SWAP|BASIS_SWAP|CC_BASIS_SWAP|CAPFLOOR|SWAPTION|ZERO)$/.test(f))return "rates";
+  if(/^(FX|FXFWD|FX_OPTION)$/.test(f))return "fx";
+  if(/^EQUITY/.test(f))return "equity";
+  if(/^BOND/.test(f))return "bonds";
+  if(/^(CDS|INDEX_CDS_OPTION|INDEX_CDS_TRANCHE|HAZARD_RATE|RECOVERY_RATE|CPR)$/.test(f))return "credit";
+  if(/^COMMODITY/.test(f))return "commodity";
+  if(/INFLATION|SEASONALITY/.test(f))return "inflation";
+  return "cross";
+}
+function series(r){
+  const p=r[1].split("/"), f=p[0], last=p.at(-1);
+  if(fixing)return {key:r[1],x:r[0],unit:"FIXING"};
+  if(f==="EQUITY_OPTION"&&p.length>=7&&/^[CP]$/.test(last))return {key:p.slice(0,-2).concat(last).join("/"),x:p.at(-2),unit:p[1]};
+  if(f==="FX_OPTION"&&p.length===6)return {key:p.slice(0,4).concat(last).join("/"),x:p[4],unit:p[1]};
+  if(f==="SWAPTION"&&p.length===6&&last==="ATM")return {key:p.slice(0,4).concat("ATM").join("/"),x:p[4],unit:p[1]};
+  if(f==="EQUITY"&&p.length===4)return {key:[p[0],p[1],p[3]].join("/"),x:p[2],unit:p[1]};
+  return {key:p.slice(0,-1).join("/")||p[0],x:last,unit:p[1]||"QUOTE"};
+}
+function readOverrides(){try{const data=JSON.parse(sessionStorage.getItem(STORAGE)||"{}");return data&&typeof data==="object"&&!Array.isArray(data)?data:{};}catch{return {};}}
+function persist(){try{sessionStorage.setItem(STORAGE,JSON.stringify(overrides));}catch(e){$("marketMessage").textContent="Browser storage is unavailable; quote changes will apply only on this page.";}}
+function currentValue(i){return !fixing&&Object.hasOwn(overrides,i)?overrides[i]:rows[i][2];}
+function populateFamilies(){
+  const families=new Map();subset.forEach(i=>{const f=family(rows[i][1]);families.set(f,(families.get(f)||0)+1);});
+  $("familySelect").innerHTML='<option value="">All quote families</option>'+[...families.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,n])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+fmt(n)+')</option>').join("");
+}
+function baseFilter(){
+  const f=$("familySelect").value,q=$("marketSearch").value.trim().toLowerCase();
+  return subset.filter(i=>(!f||family(rows[i][1])===f)&&(!q||rows[i][1].toLowerCase().includes(q)));
+}
+function populateSeries(){
+  const prev=$("seriesSelect").value, counts=new Map();baseFilter().forEach(i=>{const k=series(rows[i]).key;counts.set(k,(counts.get(k)||0)+1);});
+  $("seriesSelect").innerHTML='<option value="">All series / coverage</option>'+[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,n])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+fmt(n)+')</option>').join("");
+  if(counts.has(prev))$("seriesSelect").value=prev;
+}
+function refresh(rebuild=true){
+  if(rebuild)populateSeries();
+  const key=$("seriesSelect").value;filtered=baseFilter().filter(i=>!key||series(rows[i]).key===key);
+  page=0; renderTable();renderChart();$("filteredCount").textContent=fmt(filtered.length);
+  $("editCount").textContent=fmt(Object.keys(overrides).length);
+}
+function renderTable(){
+  const start=page*PAGE, part=filtered.slice(start,start+PAGE);
+  $("quoteRows").innerHTML=part.length?part.map(i=>{const r=rows[i],changed=!fixing&&Object.hasOwn(overrides,i);
+    return '<tr class="'+(changed?"quote-row-active":"")+'"><td class="mkt-date">'+esc(r[0])+'</td><td class="mkt-label"><button class="quote-chart-link" data-series-index="'+i+'" title="Open chart series">'+esc(r[1])+'</button></td><td>'+(fixing?esc(fmtInput(r[2])):'<input class="mkt-edit '+(changed?"quote-changed":"")+'" data-row="'+i+'" inputmode="decimal" aria-label="'+esc(r[1])+'" value="'+esc(fmtInput(currentValue(i)))+'">')+'</td></tr>';
+  }).join(""):'<tr><td colspan="3">No matching observations.</td></tr>';
+  $("rowsLabel").textContent=fmt(filtered.length)+" observations";
+  $("pageLabel").textContent=part.length?fmt(start+1)+"–"+fmt(Math.min(filtered.length,start+PAGE))+" of "+fmt(filtered.length):"0 observations";
+  $("prevPage").disabled=page===0;$("nextPage").disabled=start+PAGE>=filtered.length;
+}
+function plotCounts(items,groupType){
+  const counts=new Map();items.forEach(i=>{const key=groupType==="family"?family(rows[i][1]):series(rows[i]).key;counts.set(key,(counts.get(key)||0)+1);});
+  let all=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),shown=all.slice(0,25);
+  $("chartTitle").textContent=groupType==="family"?"Quote coverage by family":"Quote coverage by series";
+  $("chartMode").textContent="COVERAGE";$("chartUnit").textContent="OBSERVATIONS";
+  $("chartCaption").textContent=(all.length>25?"Showing the 25 largest groups of "+fmt(all.length)+". ":"")+"Click a bar to drill down. The series selector and table provide access to every matching observation.";
+  if(!shown.length){$("marketPlot").innerHTML='<div class="empty-market">No matching data.</div>';return;}
+  const W=620, h=30, H=Math.max(315,shown.length*h+26), left=242, max=shown[0][1];
+  const svg=shown.map(([key,n],i)=>{const y=i*h+12,width=Math.max(3,n/max*310),label=key.length>37?key.slice(0,35)+"…":key;
+    return '<g><text x="5" y="'+(y+15)+'">'+esc(label)+'</text><rect class="bar-rect" x="'+left+'" y="'+y+'" width="'+width+'" height="20" rx="4" data-chart-group="'+esc(key)+'" data-group-type="'+groupType+'"><title>'+esc(key)+": "+fmt(n)+'</title></rect><text x="'+(left+width+7)+'" y="'+(y+15)+'">'+fmt(n)+'</text></g>';
+  }).join("");
+  $("marketPlot").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-label="Quote counts by '+groupType+'">'+svg+'</svg>';
+}
+function xNumber(x){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(x))return Date.parse(x)/86400000;
+  const t=String(x).match(/^(\d+(?:\.\d+)?)([DWMY])$/i);if(t)return Number(t[1])*({D:1,W:7,M:30.4375,Y:365.25}[t[2].toUpperCase()]);
+  if(validNumber(x))return Number(x);return null;
+}
+function plotSeries(items,key){
+  let points=items.map(i=>({x:series(rows[i]).x,y:Number(currentValue(i)),i})).filter(p=>Number.isFinite(p.y));
+  const unit=items.length?series(rows[items[0]]).unit:"QUOTE";
+  $("chartTitle").textContent=key;$("chartMode").textContent="SERIES";$("chartUnit").textContent=unit+" · NATIVE UNIT";
+  if(!points.length){$("marketPlot").innerHTML='<div class="empty-market">No numeric observations for this series.</div>';$("chartCaption").textContent="Select another series.";return;}
+  const numeric=points.every(p=>xNumber(p.x)!==null);
+  points.sort((a,b)=>numeric?xNumber(a.x)-xNumber(b.x):a.x.localeCompare(b.x,undefined,{numeric:true}));
+  let min=Math.min(...points.map(p=>p.y)),max=Math.max(...points.map(p=>p.y));
+  if(!numeric){min=Math.min(min,0);max=Math.max(max,0);}
+  const padding=(max-min)*.07||Math.max(Math.abs(min)*.05,.001);min-=padding;max+=padding;
+  const W=620,H=330,L=77,R=18,T=18,B=60,PW=W-L-R,PH=H-T-B;
+  let xmin=numeric?xNumber(points[0].x):0,xmax=numeric?xNumber(points.at(-1).x):points.length-1;
+  const sx=(p,i)=>L+(xmax===xmin?PW/2:((numeric?xNumber(p.x):i)-xmin)/(xmax-xmin)*PW),sy=v=>T+(max-v)/(max-min)*PH;
+  let grid="";for(let j=0;j<=5;j++){const v=max-(max-min)*j/5,y=sy(v);grid+='<line class="gridline" x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'"/><text x="'+(L-7)+'" y="'+(y+3)+'" text-anchor="end">'+esc(fmt(v))+'</text>';}
+  const tickCount=Math.min(6,points.length),tickSet=new Set();for(let j=0;j<tickCount;j++)tickSet.add(Math.round(j*(points.length-1)/Math.max(1,tickCount-1)));
+  let labels="";for(const i of tickSet){const x=sx(points[i],i);labels+='<text x="'+x+'" y="'+(H-B+18)+'" text-anchor="middle">'+esc(points[i].x.length>15?points[i].x.slice(0,14)+"…":points[i].x)+'</text>';}
+  let mark="";
+  if(numeric){
+    mark='<polyline class="line" points="'+points.map((p,i)=>sx(p,i)+","+sy(p.y)).join(" ")+'"/>';
+    if(points.length<=160)mark+=points.map((p,i)=>'<circle class="point" cx="'+sx(p,i)+'" cy="'+sy(p.y)+'" r="3"><title>'+esc(p.x)+": "+fmt(p.y)+'</title></circle>').join("");
+  }else{
+    const bw=Math.max(1,Math.min(30,PW/Math.max(1,points.length)*.6)),zero=sy(0);
+    mark=points.map((p,i)=>'<rect class="bar-rect" x="'+Math.max(L,sx(p,i)-bw/2)+'" y="'+Math.min(zero,sy(p.y))+'" width="'+bw+'" height="'+Math.max(1,Math.abs(sy(p.y)-zero))+'" rx="2"><title>'+esc(p.x)+": "+fmt(p.y)+'</title></rect>').join("");
+  }
+  $("marketPlot").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-label="'+esc(key)+' chart">'+grid+'<line class="axis" x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'"/>'+mark+labels+'</svg>';
+  $("chartCaption").textContent=fmt(points.length)+" observations · min "+fmt(Math.min(...points.map(p=>p.y)))+" · max "+fmt(Math.max(...points.map(p=>p.y)))+". Values are shown in the original quote unit; tenor spacing is approximate where applicable.";
+}
+function renderChart(){const key=$("seriesSelect").value;if(key)plotSeries(filtered,key);else plotCounts(filtered,$("familySelect").value?"series":"family");}
+function drill(i){const f=family(rows[i][1]),key=series(rows[i]).key;$("familySelect").value=f;populateSeries();$("seriesSelect").value=key;refresh(false);}
+$("quoteRows").addEventListener("click",e=>{const btn=e.target.closest("[data-series-index]");if(btn)drill(Number(btn.dataset.seriesIndex));});
+$("quoteRows").addEventListener("change",e=>{
+  if(fixing||!e.target.matches("[data-row]"))return;
+  const i=Number(e.target.dataset.row),v=e.target.value.replace(/,/g,"").trim();
+  if(!validNumber(v)){$("marketMessage").textContent="Enter a finite numeric quote.";renderTable();return;}
+  if(Number(v)===Number(rows[i][2]))delete overrides[i];else overrides[i]=v;
+  persist();$("marketMessage").textContent="Quote overrides saved for the next trade valuation.";renderTable();renderChart();$("editCount").textContent=fmt(Object.keys(overrides).length);
+});
+$("marketPlot").addEventListener("click",e=>{
+  const bar=e.target.closest("[data-chart-group]");if(!bar)return;
+  if(bar.dataset.groupType==="family"){$("familySelect").value=bar.dataset.chartGroup;populateSeries();$("seriesSelect").value="";refresh(false);}
+  else{$("seriesSelect").value=bar.dataset.chartGroup;refresh(false);}
+});
+$("familySelect").addEventListener("change",()=>{$("seriesSelect").value="";refresh();});
+$("seriesSelect").addEventListener("change",()=>refresh(false));
+$("marketSearch").addEventListener("input",()=>refresh());
+$("prevPage").addEventListener("click",()=>{page--;renderTable();});$("nextPage").addEventListener("click",()=>{page++;renderTable();});
+$("resetFilters").addEventListener("click",()=>{$("familySelect").value="";$("seriesSelect").value="";$("marketSearch").value="";refresh();});
+$("resetOverrides").addEventListener("click",()=>{overrides={};persist();$("marketMessage").textContent="Market quote overrides cleared.";renderTable();renderChart();$("editCount").textContent="0";});
+$("exportCsv").addEventListener("click",()=>{
+  const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const content=["Date,Quote,Value",...filtered.map(i=>[rows[i][0],rows[i][1],currentValue(i)].map(quote).join(","))].join("\n");
+  const url=URL.createObjectURL(new Blob([content],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="MM-market-"+asset+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+async function load(){
+  try{
+    const response=await fetch("/api/product-market");if(!response.ok)throw Error("Market data unavailable");const data=await response.json();
+    const counts={all:data.rows.length,rates:0,fx:0,equity:0,bonds:0,credit:0,commodity:0,inflation:0,cross:0,fixings:data.fixingCount};
+    data.rows.forEach(r=>{counts[classify(r[1].split("/")[0])]++;});
+    for(const [k,v] of Object.entries(counts))$("count-"+k).textContent=fmt(v);
+    if(fixing){const res=await fetch("/api/product-fixings");if(!res.ok)throw Error("Fixings unavailable");rows=(await res.json()).rows;}
+    else rows=data.rows;
+    overrides=readOverrides();subset=rows.map((_,i)=>i).filter(i=>fixing||asset==="all"||classify(family(rows[i][1]))===asset);
+    $("snapshotDate").textContent=data.valuationDate;$("snapshotStatus").textContent="HISTORICAL SAMPLE";
+    $("totalCount").textContent=fmt(fixing?rows.length:data.rows.length);$("assetCount").textContent=fmt(subset.length);$("assetLabel").textContent=names[asset];
+    $("resetOverrides").disabled=fixing;$("marketNote").textContent=fixing?"Historical fixings are read-only.":"Historical sample. Changes are temporary quote overrides for valuation.";
+    populateFamilies();refresh();
+  }catch(e){$("marketMessage").textContent=e.message;$("snapshotStatus").textContent="LOAD FAILED";$("marketPlot").innerHTML='<div class="empty-market">Unable to load market data.</div>';}
+}
+load();
+</script>
+{% endblock %}
