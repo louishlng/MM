@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORE Trade Workbench</title>
+<style>
+:root{--navy:#14203a;--navy2:#1d2b49;--ink:#1c2940;--muted:#718096;--line:#e3e8f0;--canvas:#f3f6fb;--white:#fff;--violet:#6857d9;--violet-soft:#f0edff;--teal:#16a89a;--teal-soft:#e6f7f4;--blue:#4885e8;--blue-soft:#ebf3ff;--amber:#cc8a22;--red:#c74653;--shadow:0 8px 26px rgba(26,41,67,.055)}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.layout{min-height:100vh;display:grid;grid-template-columns:224px minmax(0,1fr)}
+.sidebar{background:var(--navy);color:#cbd5e3;padding:22px 14px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px;color:#fff;font-weight:750;letter-spacing:.02em}
+.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#8274f1,#35c4bb);display:grid;place-items:center;color:white;font-weight:850;font-size:14px;box-shadow:0 5px 14px #111d39}
+.brand small{display:block;color:#90a0b8;font-size:10px;font-weight:600;letter-spacing:.12em;margin-top:2px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#7f90aa;padding:0 12px;margin-bottom:6px}
+.nav-item{display:flex;gap:11px;align-items:center;padding:11px 12px;border-radius:10px;color:#aebbd0;margin:2px 0;font-weight:550}
+.nav-item .ico{width:20px;text-align:center;font-size:15px}
+.nav-item.active{color:#fff;background:#293956;box-shadow:inset 3px 0 #7b6ef0}
+.sidebar-note{margin-top:auto;padding:14px;background:#1b2b49;border:1px solid #314260;border-radius:12px;font-size:12px;color:#aebbd0}
+.sidebar-note b{display:block;color:#fff;margin-bottom:4px}
+.sidebar-foot{font-size:10px;color:#7788a2;padding:0 8px}
+main{min-width:0;padding:24px 28px 34px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
+.eyebrow{color:var(--violet);font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:750}
+h1{font-size:24px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.025em}
+.subtitle{margin:0;color:var(--muted);font-size:13px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.engine-pill,.date-pill{display:inline-flex;align-items:center;gap:8px;background:white;border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#59667c;font-size:11px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#d7a847;display:inline-block}
+.dot.ok{background:#1eb495}.dot.bad{background:#d45a66}
+.btn{border:0;border-radius:9px;padding:10px 14px;font:650 12px inherit;cursor:pointer;transition:.16s}
+.btn-primary{background:var(--violet);color:white;box-shadow:0 4px 10px #6857d92d}.btn-primary:hover{background:#5746c5;transform:translateY(-1px)}
+.btn-secondary{background:white;color:#43516a;border:1px solid var(--line)}
+.btn-quiet{background:transparent;color:#65728a;border:1px solid transparent}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.workbench{display:grid;grid-template-columns:minmax(360px, .87fr) minmax(480px,1.13fr);gap:18px;align-items:start}
+.panel{background:var(--white);border:1px solid #e8ecf3;border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-title{font-weight:750;font-size:14px;display:flex;align-items:center;gap:9px}
+.panel-title .mark{display:grid;place-items:center;border-radius:8px;width:28px;height:28px;background:var(--violet-soft);color:var(--violet);font-size:14px}
+.panel-meta{font-size:10px;color:#8b97a9}
+.panel-body{padding:16px 18px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:3px 0 12px}
+.section-head h2{font-size:12px;margin:0;color:#314059;font-weight:750}
+.section-head span{font-size:10px;color:#8995a7}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.full{grid-column:1/-1}
+label{font-size:10px;font-weight:700;color:#66748a;letter-spacing:.025em}
+input,select,textarea{width:100%;min-width:0;background:#fff;border:1px solid #dce3ed;border-radius:8px;padding:9px 10px;color:#26344b;font:12px inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#8c80e7;box-shadow:0 0 0 3px #6857d91a}
+.helper{font-size:10px;color:#93a0b0}
+.rule{height:1px;background:#edf0f5;margin:16px 0}
+.leg-card{border:1px solid #e5eaf2;border-radius:10px;margin-top:10px;overflow:hidden}
+.leg-top{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#fafbfe}
+.leg-label{display:flex;align-items:center;gap:8px;font-weight:750;font-size:11px}
+.leg-chip{font-size:9px;text-transform:uppercase;letter-spacing:.06em;background:var(--violet-soft);color:var(--violet);border-radius:999px;padding:4px 7px}
+.leg-chip.float{background:var(--teal-soft);color:#13877e}
+.leg-body{padding:11px}
+.compact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.market-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.market-toolbar .btn{padding:8px 10px;font-size:10px}
+.market-toolbar input[type=search]{max-width:154px;padding:8px 9px}
+.file-input{display:none}
+.market-grid-wrap{height:295px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+.market-table{width:100%;border-collapse:collapse;font-size:10px}
+.market-table th{position:sticky;top:0;background:#f7f9fc;color:#758298;text-align:left;font-size:9px;letter-spacing:.04em;text-transform:uppercase;z-index:1}
+.market-table th,.market-table td{padding:6px 7px;border-bottom:1px solid #edf0f5}
+.market-table input{padding:6px 7px;border-radius:6px;font:10px ui-monospace,SFMono-Regular,Consolas,monospace}
+.market-table .quote-name{min-width:190px}
+.market-table .market-value{width:82px}
+.market-table .row-action{color:#9aa5b5;cursor:pointer;border:0;background:none}
+.file-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:10px;border:1px dashed #d9e0eb;border-radius:9px}
+.file-row span{font-size:10px;color:#6d7b91}
+.run-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+.run-row .btn{flex:1;padding:12px}
+.validation{font-size:10px;color:var(--red);min-height:15px;margin-top:6px}
+.result-content{padding:17px 18px}
+.result-placeholder{min-height:420px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px;color:#8190a5}
+.placeholder-icon{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(140deg,#f0edff,#e6f7f4);color:#7162df;font-size:26px;margin-bottom:15px}
+.result-placeholder h2{font-size:15px;color:#35445c;margin:0 0 7px}
+.result-placeholder p{max-width:320px;font-size:11px;line-height:1.7;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}
+.kpi .kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#8895a8;font-weight:750}
+.kpi .kpi-value{font-size:19px;font-weight:780;letter-spacing:-.03em;color:#273750;margin:7px 0 3px}
+.kpi .kpi-foot{font-size:9px;color:#98a3b2}
+.kpi.violet{background:linear-gradient(145deg,#f8f7ff,#fff);border-color:#e9e5ff}.kpi.teal{background:linear-gradient(145deg,#f1fbf9,#fff);border-color:#ddf3ef}
+.result-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:17px 0 13px}
+.tab{border:0;background:transparent;color:#8793a5;padding:9px 11px;font:650 10px inherit;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--violet);border-color:var(--violet)}
+.result-section h3{font-size:11px;margin:0 0 9px}
+.data-wrap{max-height:310px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+.data-table{border-collapse:collapse;width:100%;font-size:10px;white-space:nowrap}
+.data-table th{position:sticky;top:0;background:#f7f9fc;color:#6f7d93;text-align:left;z-index:1}
+.data-table th,.data-table td{padding:8px 9px;border-bottom:1px solid #edf0f5}
+.data-table tr:last-child td{border:0}
+.chart{height:126px;display:flex;align-items:flex-end;gap:8px;padding:15px 10px 5px;border:1px solid var(--line);border-radius:9px;background:linear-gradient(#fbfcff,#fff)}
+.bar-group{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.bar{width:min(34px,80%);min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(#7c71e9,#50bdb0)}
+.bar-label{font-size:8px;color:#8a96a7}
+.message{margin:10px 0;padding:10px 12px;border-radius:8px;background:#f6f8fb;color:#718096;font-size:10px}
+.message.error{background:#fff1f2;color:#a83442}
+.message.success{background:#eaf8f4;color:#137f70}
+.hidden{display:none!important}
+.footer-note{font-size:9px;color:#97a2b2;margin-top:12px}
+@media(max-width:1120px){.layout{grid-template-columns:72px minmax(0,1fr)}.sidebar{padding:20px 9px}.brand{justify-content:center;padding:0}.brand-copy,.nav-label,.nav-item .nav-text,.sidebar-note,.sidebar-foot{display:none}.nav-item{justify-content:center;padding:12px 8px}.workbench{grid-template-columns:1fr}.result-placeholder{min-height:250px}}
+@media(max-width:680px){main{padding:17px 12px}.topbar{display:block}.top-actions{margin-top:13px;flex-wrap:wrap}.layout{grid-template-columns:54px minmax(0,1fr)}.workbench{display:block}.panel{margin-bottom:14px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.kpis{grid-template-columns:1fr}.market-grid-wrap{height:245px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">ORE</div><div class="brand-copy">RISK ENGINE<small>VALUATION SUITE</small></div></div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <div class="nav-item active"><span class="ico">▦</span><span class="nav-text">Trade Valuation</span></div>
+      <div class="nav-item"><span class="ico">⌁</span><span class="nav-text">Market Data</span></div>
+      <div class="nav-item"><span class="ico">◷</span><span class="nav-text">Run History</span></div>
+      <div class="nav-label" style="margin-top:24px">Analytics</div>
+      <div class="nav-item"><span class="ico">⌗</span><span class="nav-text">Sensitivities</span></div>
+      <div class="nav-item"><span class="ico">▥</span><span class="nav-text">Cashflows</span></div>
+    </div>
+    <div class="sidebar-note"><b>Single deal mode</b>Book one trade, select its market snapshot, and inspect ORE reports.</div>
+    <div class="sidebar-foot">ORE WORKBENCH · LOCAL</div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Risk analytics / Trade workbench</div>
+        <h1>Trade valuation</h1>
+        <p class="subtitle">Book a derivative, load its market snapshot, and review deal-level results from ORE.</p>
+      </div>
+      <div class="top-actions">
+        <div class="engine-pill"><i id="engineDot" class="dot"></i><span id="engineLabel">Checking ORE engine</span></div>
+        <div class="date-pill">VALUATION <strong id="headerDate">2016-02-05</strong></div>
+      </div>
+    </header>
+    <div class="workbench">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="mark">✎</span> Trade &amp; market inputs</div>
+          <span class="panel-meta">INPUT · ORE XML + MARKET DATA</span>
+        </div>
+        <div class="panel-body">
+          <div class="section-head"><h2>Trade booking</h2><span>Product catalogue fields</span></div>
+          <div class="form-grid">
+            <div class="field"><label for="tradeId">TRADE ID</label><input id="tradeId" value="Swap_20y"></div>
+            <div class="field"><label for="valuationDate">VALUATION DATE</label><input id="valuationDate" type="date" value="2016-02-05"></div>
+            <div class="field"><label for="counterparty">COUNTERPARTY</label><input id="counterparty" value="CPTY_A"></div>
+            <div class="field"><label for="nettingSet">NETTING SET</label><input id="nettingSet" value="CPTY_A"></div>
+            <div class="field"><label for="currency">CURRENCY</label><select id="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></div>
+            <div class="field"><label for="notional">NOTIONAL</label><input id="notional" type="number" min="1" step="100000" value="10000000"></div>
+            <div class="field"><label for="startDate">EFFECTIVE DATE</label><input id="startDate" type="date" value="2016-03-01"></div>
+            <div class="field"><label for="maturityDate">MATURITY DATE</label><input id="maturityDate" type="date" value="2036-03-01"></div>
+          </div>
+          <div class="leg-card">
+            <div class="leg-top"><div class="leg-label"><span class="leg-chip">Fixed leg</span> Fixed coupon</div><span class="panel-meta">LegData · Fixed</span></div>
+            <div class="leg-body"><div class="compact-grid">
+              <div class="field"><label for="fixedSide">DIRECTION</label><select id="fixedSide"><option value="false" selected>Receive</option><option value="true">Pay</option></select></div>
+              <div class="field"><label for="fixedRate">FIXED RATE (%)</label><input id="fixedRate" type="number" step="0.001" value="2.000"></div>
+              <div class="field"><label for="fixedFrequency">PAYMENT FREQUENCY</label><select id="fixedFrequency"><option>1Y</option><option>6M</option><option>3M</option></select></div>
+              <div class="field"><label for="fixedDayCounter">DAY COUNT</label><select id="fixedDayCounter"><option>30/360</option><option>A365</option><option>A360</option></select></div>
+            </div></div>
+          </div>
+          <div class="leg-card">
+            <div class="leg-top"><div class="leg-label"><span class="leg-chip float">Floating leg</span> Floating coupon</div><span class="panel-meta">LegData · Floating</span></div>
+            <div class="leg-body"><div class="compact-grid">
+              <div class="field"><label for="floatSide">DIRECTION</label><select id="floatSide"><option value="true" selected>Pay</option><option value="false">Receive</option></select></div>
+              <div class="field"><label for="floatIndex">INDEX</label><select id="floatIndex"><option>EUR-EURIBOR-6M</option><option>EUR-EURIBOR-3M</option><option>USD-LIBOR-3M</option><option>USD-SOFR</option><option>GBP-SONIA</option></select></div>
+              <div class="field"><label for="floatFrequency">RESET / PAYMENT</label><select id="floatFrequency"><option>6M</option><option>3M</option><option>1M</option></select></div>
+              <div class="field"><label for="spreadBps">SPREAD (BPS)</label><input id="spreadBps" type="number" step="0.1" value="0.0"></div>
+              <div class="field"><label for="floatDayCounter">DAY COUNT</label><select id="floatDayCounter"><option>A360</option><option>A365</option><option>30/360</option></select></div>
+              <div class="field"><label for="calendar">CALENDAR</label><select id="calendar"><option>TARGET</option><option>UnitedStates</option><option>UnitedKingdom</option><option>Switzerland</option></select></div>
+            </div></div>
+          </div>
+          <div class="rule"></div>
+          <div class="section-head"><h2>Market data snapshot</h2><span id="marketCount">No snapshot loaded</span></div>
+          <div class="market-toolbar">
+            <button class="btn btn-secondary" id="loadSample">Load ORE example</button>
+            <label class="btn btn-secondary" for="marketUpload">Import market file</label><input class="file-input" id="marketUpload" type="file" accept=".txt,.csv">
+            <button class="btn btn-quiet" id="addQuote">+ Add quote</button>
+            <input id="quoteSearch" type="search" placeholder="Filter quote labels">
+          </div>
+          <div class="market-grid-wrap"><table class="market-table"><thead><tr><th>AS OF</th><th>ORE QUOTE LABEL</th><th>VALUE</th><th></th></tr></thead><tbody id="marketRows"><tr><td colspan="4" style="text-align:center;color:#94a1b4;padding:22px">Load the ORE example snapshot or import your market data file.</td></tr></tbody></table></div>
+          <div class="file-row"><span><b>Fixings file</b><br><span id="fixingLabel">No fixing data loaded</span></span><label class="btn btn-secondary" for="fixingUpload">Import fixings</label><input class="file-input" id="fixingUpload" type="file" accept=".txt,.csv"></div>
+          <div class="run-row"><button class="btn btn-primary" id="runOre">Run valuation in ORE <span aria-hidden="true">→</span></button></div>
+          <div id="inputMessage" class="validation"></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="mark" style="background:var(--teal-soft);color:var(--teal)">◫</span> Deal-level results</div>
+          <span class="panel-meta" id="resultMeta">WAITING FOR ORE RUN</span>
+        </div>
+        <div class="result-content">
+          <div id="placeholder" class="result-placeholder">
+            <div class="placeholder-icon">⌁</div><h2>Results will appear here</h2>
+            <p>Load a market snapshot and run the trade through ORE. The panel will show the returned NPV, cashflow and curve reports for this deal.</p>
+          </div>
+          <div id="results" class="hidden">
+            <div id="runMessage" class="message success"></div>
+            <div class="kpis">
+              <div class="kpi violet"><div class="kpi-label">Trade NPV</div><div class="kpi-value" id="npvValue">—</div><div class="kpi-foot" id="npvCurrency">From ORE NPV report</div></div>
+              <div class="kpi teal"><div class="kpi-label">Cashflow rows</div><div class="kpi-value" id="flowCount">—</div><div class="kpi-foot">Returned by ORE</div></div>
+              <div class="kpi"><div class="kpi-label">Run time</div><div class="kpi-value" id="runTime">—</div><div class="kpi-foot">ORE calculation</div></div>
+            </div>
+            <div class="result-tabs">
+              <button class="tab active" data-tab="summary">Summary</button><button class="tab" data-tab="cashflows">Cashflows</button><button class="tab" data-tab="reports">ORE reports</button>
+            </div>
+            <div id="tab-summary" class="result-section">
+              <h3>Valuation overview</h3>
+              <div class="data-wrap"><table class="data-table"><thead id="summaryHead"></thead><tbody id="summaryBody"></tbody></table></div>
+              <div class="rule"></div><h3>Payment profile</h3><div id="cashflowChart" class="chart"></div>
+            </div>
+            <div id="tab-cashflows" class="result-section hidden"><h3>Trade cashflows</h3><div id="cashflowTable" class="data-wrap"></div></div>
+            <div id="tab-reports" class="result-section hidden"><h3>Reports returned by ORE</h3><div id="allReports"></div></div>
+            <div class="footer-note" id="runFooter"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+var marketRows = [];
+var fixingData = "";
+var lastResult = null;
+var $ = function(id){ return document.getElementById(id); };
+function setEngine(status){
+  $("engineDot").className = "dot " + (status === "available" ? "ok" : "bad");
+  $("engineLabel").textContent = status === "available" ? "ORE engine ready" : (status === "not-installed" ? "ORE Python not installed" : "Engine unavailable");
+}
+function parseRows(text){
+  return text.split(/\r?\n/).map(function(line){return line.trim();}).filter(function(line){return line && line.charAt(0)!=="#";}).map(function(line){
+    var parts=line.split(/\s+/); return {date:parts[0]||"", label:parts[1]||"", value:parts[2]||""};
+  }).filter(function(row){return row.date && row.label && row.value;});
+}
+function marketText(){ return marketRows.map(function(row){return row.date+" "+row.label+" "+row.value;}).join("\n")+"\n"; }
+function renderMarket(){
+  var body=$("marketRows"), filter=$("quoteSearch").value.toLowerCase();
+  var filtered=marketRows.map(function(row,index){return {row:row,index:index};}).filter(function(item){return item.row.label.toLowerCase().indexOf(filter)>=0;});
+  $("marketCount").textContent=marketRows.length ? marketRows.length.toLocaleString()+" quotes loaded" : "No snapshot loaded";
+  if(!filtered.length){body.innerHTML='<tr><td colspan="4" style="text-align:center;color:#94a1b4;padding:20px">No quote rows match this filter.</td></tr>';return;}
+  body.innerHTML=filtered.slice(0,1200).map(function(item){
+    return '<tr data-index="'+item.index+'"><td><input class="qdate" value="'+escapeHtml(item.row.date)+'"></td><td><input class="qname quote-name" value="'+escapeHtml(item.row.label)+'"></td><td><input class="qvalue market-value" value="'+escapeHtml(item.row.value)+'"></td><td><button class="row-action" title="Remove quote">×</button></td></tr>';
+  }).join("");
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+$("marketRows").addEventListener("change",function(event){
+  var row=event.target.closest("tr");if(!row)return;var index=Number(row.dataset.index);if(!marketRows[index])return;
+  if(event.target.classList.contains("qdate")) marketRows[index].date=event.target.value;
+  if(event.target.classList.contains("qname")) marketRows[index].label=event.target.value;
+  if(event.target.classList.contains("qvalue")) marketRows[index].value=event.target.value;
+});
+$("marketRows").addEventListener("click",function(event){
+  if(!event.target.classList.contains("row-action"))return;var row=event.target.closest("tr");marketRows.splice(Number(row.dataset.index),1);renderMarket();
+});
+$("quoteSearch").addEventListener("input",renderMarket);
+$("valuationDate").addEventListener("change",function(){$("headerDate").textContent=this.value;});
+$("loadSample").addEventListener("click",async function(){
+  $("inputMessage").textContent="Loading the ORE example market snapshot…";
+  try{var response=await fetch("/api/market-template");var data=await response.json();if(!response.ok)throw new Error(data.error||"Cannot load snapshot");
+    $("valuationDate").value=data.valuationDate;$("headerDate").textContent=data.valuationDate;
+    marketRows=parseRows(data.marketData);fixingData=data.fixingData||"";$("fixingLabel").textContent=fixingData?"ORE example fixing file loaded":"No fixing data in example folder";
+    renderMarket();$("inputMessage").textContent="Loaded "+data.label+". This is a historical training snapshot.";
+  }catch(error){$("inputMessage").textContent=error.message;}
+});
+$("marketUpload").addEventListener("change",async function(){
+  var file=this.files&&this.files[0];if(!file)return;var text=await file.text();marketRows=parseRows(text);renderMarket();$("inputMessage").textContent="Imported "+file.name+" · "+marketRows.length+" market quotes.";
+});
+$("fixingUpload").addEventListener("change",async function(){
+  var file=this.files&&this.files[0];if(!file)return;fixingData=await file.text();$("fixingLabel").textContent=file.name+" · "+fixingData.split(/\r?\n/).filter(Boolean).length+" rows";
+});
+$("addQuote").addEventListener("click",function(){
+  marketRows.push({date:$("valuationDate").value.replace(/-/g,""),label:"IR_SWAP/RATE/EUR/2D/6M/1Y",value:""});
+  renderMarket();var inputs=$("marketRows").querySelectorAll("tr");var last=inputs[inputs.length-1];if(last)last.querySelector(".qname").focus();
+});
+function collectTrade(){
+  return {tradeId:$("tradeId").value,counterparty:$("counterparty").value,nettingSet:$("nettingSet").value,
+    currency:$("currency").value,notional:$("notional").value,valuationDate:$("valuationDate").value,startDate:$("startDate").value,
+    maturityDate:$("maturityDate").value,fixedPayer:$("fixedSide").value,fixedRate:$("fixedRate").value,
+    fixedFrequency:$("fixedFrequency").value,fixedDayCounter:$("fixedDayCounter").value,floatPayer:$("floatSide").value,
+    index:$("floatIndex").value,floatFrequency:$("floatFrequency").value,spreadBps:$("spreadBps").value,
+    floatDayCounter:$("floatDayCounter").value,calendar:$("calendar").value,paymentConvention:"MF"};
+}
+function formatValue(value){
+  if(typeof value==="number")return value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:6});
+  return value==null?"":String(value);
+}
+function reportByName(reports, terms){
+  var key=Object.keys(reports||{}).find(function(name){return terms.some(function(term){return name.toLowerCase().indexOf(term)>=0;});});
+  return key?reports[key]:[];
+}
+function makeTable(rows, container, maxRows){
+  if(!rows||!rows.length){container.innerHTML='<div class="message">ORE did not return rows for this report.</div>';return;}
+  var headers=Object.keys(rows[0]);var shown=rows.slice(0,maxRows||500);
+  container.innerHTML='<table class="data-table"><thead><tr>'+headers.map(function(h){return "<th>"+escapeHtml(h)+"</th>";}).join("")+'</tr></thead><tbody>'+
+    shown.map(function(row){return "<tr>"+headers.map(function(h){return "<td>"+escapeHtml(formatValue(row[h]))+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table>";
+}
+function renderResults(data){
+  lastResult=data;$("placeholder").classList.add("hidden");$("results").classList.remove("hidden");
+  $("resultMeta").textContent="ORE RUN · "+data.valuationDate;
+  $("runMessage").textContent="ORE completed for "+data.tradeId+" · Run "+data.runId;
+  $("runTime").textContent=data.elapsedMs.toLocaleString()+" ms";
+  var npv=reportByName(data.reports,["npv"]), cashflows=reportByName(data.reports,["cashflow","flow"]);
+  $("flowCount").textContent=cashflows.length.toLocaleString();
+  if(npv.length){
+    var row=npv.find(function(r){return Object.keys(r).some(function(k){return k.toLowerCase()==="id"&&String(r[k])===data.tradeId;});})||npv[0];
+    var pvKey=Object.keys(row).find(function(k){return k.toLowerCase()==="npv";})||Object.keys(row).find(function(k){return k.toLowerCase().indexOf("npv")>=0;});
+    $("npvValue").textContent=pvKey?formatValue(row[pvKey]):"See report";
+    var ccyKey=Object.keys(row).find(function(k){return k.toLowerCase().indexOf("currency")>=0;});
+    $("npvCurrency").textContent=ccyKey?String(row[ccyKey])+" · ORE NPV report":"ORE NPV report";
+    makeTable(npv,$("summaryBody"),100);
+  }else{$("npvValue").textContent="See report";$("npvCurrency").textContent="No NPV report returned";$("summaryBody").innerHTML="";}
+  $("summaryHead").innerHTML=npv.length?"<tr>"+Object.keys(npv[0]).map(function(k){return "<th>"+escapeHtml(k)+"</th>";}).join("")+"</tr>":"";
+  makeTable(cashflows,$("cashflowTable"),1000);
+  $("allReports").innerHTML=Object.keys(data.reports||{}).map(function(name,index){
+    var section=document.createElement("section");section.className="result-section";section.style.marginBottom="14px";
+    section.innerHTML="<h3>"+escapeHtml(name)+"</h3>";var wrap=document.createElement("div");wrap.className="data-wrap";makeTable(data.reports[name],wrap,100);section.appendChild(wrap);return section.outerHTML;
+  }).join("")||'<div class="message">No reports returned.</div>';
+  buildCashflowChart(cashflows);
+  $("runFooter").textContent="Run ID "+data.runId+" · Values and reports are returned by the local ORE Python engine.";
+}
+function buildCashflowChart(rows){
+  var chart=$("cashflowChart");if(!rows.length){chart.innerHTML='<span class="bar-label">No cashflow rows</span>';return;}
+  var dateKey=Object.keys(rows[0]).find(function(k){return /payment.?date|date/i.test(k);});
+  var amountKey=Object.keys(rows[0]).find(function(k){return /amount|flow|npv/i.test(k)&&typeof rows[0][k]==="number";});
+  if(!dateKey||!amountKey){chart.innerHTML='<span class="bar-label">Cashflow data is available in the table.</span>';return;}
+  var byYear={};rows.forEach(function(row){var year=String(row[dateKey]).slice(0,4);if(!/^\d{4}$/.test(year))return;byYear[year]=(byYear[year]||0)+Number(row[amountKey]||0);});
+  var years=Object.keys(byYear).sort().slice(0,10);var max=Math.max.apply(null,years.map(function(y){return Math.abs(byYear[y]);}))||1;
+  chart.innerHTML=years.map(function(year){var height=Math.max(4,Math.abs(byYear[year])/max*78);return '<div class="bar-group"><div class="bar" style="height:'+height+'px" title="'+escapeHtml(formatValue(byYear[year]))+'"></div><div class="bar-label">'+year+'</div></div>';}).join("");
+}
+document.querySelectorAll(".tab").forEach(function(tab){tab.addEventListener("click",function(){
+  document.querySelectorAll(".tab").forEach(function(item){item.classList.toggle("active",item===tab);});
+  document.querySelectorAll(".result-section").forEach(function(item){item.classList.add("hidden");});
+  $("tab-"+tab.dataset.tab).classList.remove("hidden");
+});});
+$("runOre").addEventListener("click",async function(){
+  $("inputMessage").textContent="";if(!marketRows.length){$("inputMessage").textContent="Load or import an ORE market data file first.";return;}
+  var body={trade:collectTrade(),marketData:marketText(),fixingData:fixingData};
+  $("runOre").disabled=true;$("runOre").textContent="Running ORE…";$("resultMeta").textContent="VALUATION IN PROGRESS";
+  try{
+    var response=await fetch("/api/price",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    var data=await response.json();if(!response.ok)throw new Error(data.error||"ORE request failed");
+    renderResults(data);$("inputMessage").textContent="";
+  }catch(error){
+    $("placeholder").classList.remove("hidden");$("results").classList.add("hidden");$("resultMeta").textContent="RUN FAILED";
+    $("placeholder").innerHTML='<div class="placeholder-icon" style="background:#fff1f2;color:#c74653">!</div><h2>ORE run could not complete</h2><p>'+escapeHtml(error.message)+'</p><p style="margin-top:10px">Check the ORE Python installation, quote identifiers and configuration files, then retry.</p>';
+    $("inputMessage").textContent=error.message;
+  }finally{$("runOre").disabled=false;$("runOre").innerHTML='Run valuation in ORE <span aria-hidden="true">→</span>';}
+});
+fetch("/api/health").then(function(r){return r.json();}).then(function(data){setEngine(data.engine);}).catch(function(){setEngine("unavailable");});
+</script>
+</body>
+</html>
