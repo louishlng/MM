@@ -190,7 +190,7 @@ def write_market(path, changes):
             writer.writerow((date, label, validated.get(i, value)))
 
 
-def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLIO"):
+def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLIO", npv_only=False):
     """Price an arbitrary portfolio of the validated sample trade definitions."""
     import ORE
     currency = str(currency).upper()
@@ -219,7 +219,16 @@ def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLI
                 node = ET.SubElement(setup, "Parameter", {"name": key})
             node.text = value
         root.find("./Analytics/Analytic[@type='npv']/Parameter[@name='baseCurrency']").text = currency
-        root.find("./Analytics/Analytic[@type='cashflow']/Parameter[@name='active']").text = "Y"
+        root.find("./Analytics/Analytic[@type='cashflow']/Parameter[@name='active']").text = "N" if npv_only else "Y"
+        if npv_only:
+            for analytic in root.findall("./Analytics/Analytic"):
+                if analytic.get("type") != "npv":
+                    active = analytic.find("Parameter[@name='active']")
+                    if active is not None:
+                        active.text = "N"
+            extra = root.find("./Analytics/Analytic[@type='npv']/Parameter[@name='additionalResults']")
+            if extra is not None:
+                extra.text = "N"
         config.write(input_dir / "ore.xml", encoding="utf-8", xml_declaration=True)
         result = runner(ORE, input_dir, {"tradeId": run_label}, DATE)
         result["reportingCurrency"] = currency
