@@ -1,6 +1,57 @@
-# MM v1.2.0 - derivatives analytics workbench
+# MM v1.3.0 - derivatives analytics workbench
 
-MM is the user-facing product brand; the valuation backend continues to use the ORE Python bindings. Version 1.2.0 starts from the fixed v1.1.0 sample workbench commit `1dfcd0090911c1f3b6462a4e4100736703d470cc`.
+MM is the user-facing product brand; the valuation backend continues to use the ORE Python bindings. Version 1.3.0 builds on the preserved v1.2.0 commit `c9a066f45c539a359f7f713f90a5bb995f0f44cc`.
+
+## What's new in v1.3.0
+
+- Portfolio Risk is a working three-view workspace at /portfolio-risk: Book Explorer, Risk Ladders and Scenario Analysis.
+- Book Explorer supports group by portfolio, asset class, trade type, NPV currency, counterparty and netting set, bar charts, expandable groups and deal-level metrics.
+- Rates ladder supports up to four selected quote currencies across 0-1Y, 1-3Y, 3-5Y, 5-10Y and 10Y+ tenor buckets. Vega grid shows trade asset class by expiry, with distinct lognormal and normal quote conventions.
+- Scenario analysis has preset/custom equity, rate, CDS spread and USD FX shocks, before/after NPV, isolated factor P&L, combined P&L, non-additivity residual, allocation chart and drill-down.
+- Risk jobs run in the background with progress polling; actual results are stored locally and invalidated when portfolio revisions or market override inputs differ. The untouched sample trade book automatically displays archived verified reference results, labeled as such.
+
+### Quote-bump methodology
+
+All calculations use separate ORE NPV repricings of the same booked trade definitions with the 10 February 2025 historical market and fixed valuation date. Base and shocked values are in the same reporting currency. The market is rebuilt after each shock. The measures are explicit input-quote sensitivities, not calibrated-curve analytic Greeks.
+
+| Measure | Shock or calculation |
+|---|---|
+| Equity delta | Half the NPV difference between +1% and -1% equity spot/forward price quotes |
+| Equity gamma | Up NPV plus down NPV less twice baseline, for the same 1% shocks |
+| DV01 | +1bp direct IR rate quotes (not futures prices or basis ratios) |
+| CS01 | +1bp CDS credit spread quotes |
+| FX sensitivity | +1% USD strength on USD-linked FX spot and forward-point quotes, not a currency exposure notional |
+| Lognormal vega | +1 absolute volatility point on explicit RATE_LNVOL quotes |
+| Normal vega | +1bp absolute normal volatility on explicit RATE_NVOL quotes |
+| Theta | Unavailable; a consistent historical time roll and fixings are required |
+| Scenario P&L | Combined shocked NPV minus base NPV |
+| Interaction | Combined P&L less the sum of the four isolated P&Ls |
+
+Price-sourced option surfaces are not directly bumped as volatility quotes. Sensitivities reflect the defined market quote transformations and model calibration response. Bucket totals sum the available bucket changes; these are not guaranteed equal to a parallel shift. Scope, valuation currency, book revision and market override inputs must match for displayed results. Missing quotes, failed repricing steps and invalid NPVs are reported, not approximated.
+
+### Verified example
+
+The seven-deal sample book was revalued for all seven sensitivity shocks, the USD five-bucket rates ladder, the lognormal vega grid, and a scenario with equities -5%, rates +25bp, CDS spreads +25bp and USD strength +2%. All tested shock steps returned actual ORE valuations.
+
+| Scenario metric | USD |
+|---|---:|
+| Base NPV | 5,785,207.48 |
+| Scenario NPV | 5,092,770.27 |
+| Combined scenario P&L | -692,437.22 |
+| Equity isolated P&L | -469,737.77 |
+| Rates isolated P&L | -187,401.18 |
+| Credit isolated P&L | 0.00 |
+| FX isolated P&L | -39,499.82 |
+| Interaction | 4,201.55 |
+
+Actual reports are in `sample_reports/portfolio_risk_overview.json`, `portfolio_risk_rates.json`, `portfolio_risk_vega.json` and `portfolio_risk_scenario.json`. An asynchronous scoped risk job, persistence, no-shock P&L and archived-sample invalidation were also verified. VaR, time-roll theta, exposure simulation, XVA, margin, client risk profiles and credit facilities remain unimplemented.
+
+### Portfolio Risk API
+
+- GET /api/portfolio-risk/config: supported rate currencies and tenor buckets
+- GET /api/portfolio-risk/results: stored or verified sample results
+- POST /api/portfolio-risk/run: start overview, rates, vega or scenario job
+- GET /api/portfolio-risk/job/<id>: live job status and results
 
 ## What's new in v1.2.0
 
@@ -45,7 +96,7 @@ The following four representative defaults were successfully executed locally us
 
 The `sample_reports/` directory contains actual deal-level report excerpts, with counts of all reports returned by those runs. The live report selector exposes the full returned reports and CSV/JSON export.
 
-All 118 sample variants are available for examination and valuation attempts. Only the four examples above have been executed as part of this integration verification. Some exotic samples may require different ORE engine versions or configuration; failed runs report the actual engine error. Portfolio risk cards are placeholders and do not calculate sensitivities, stress, VaR, exposure, XVA, margin or capital.
+All 118 sample variants are available for examination and valuation attempts. Only the four examples above have been executed as part of this integration verification. Some exotic samples may require different ORE engine versions or configuration; failed runs report the actual engine error. v1.3.0 adds explicit quote-bump revaluation and scenario analytics as documented above; advanced simulation-based risk remains pending.
 
 ## API
 
@@ -76,7 +127,7 @@ Verified historical sample run (10 February 2025, USD reporting currency, unchan
 | STRUCT_1 | USD | 1 | 6,010.74 |
 | Total | Mixed | 7 | 5,785,207.48 |
 
-The actual sample result is saved in `sample_reports/portfolio_blotter.json`. All seven trades returned matching reporting-currency NPVs; the run returned 62 cashflow rows and 35 trade-wise risk-factor reference rows. Booking, duplicate ID rejection, portfolio assignment, stale-run invalidation and a separate scoped FX valuation were also checked. Advanced portfolio risk calculations (sensitivities, VaR, stress, XVA and margin) remain planned.
+The actual sample result is saved in `sample_reports/portfolio_blotter.json`. All seven trades returned matching reporting-currency NPVs; the run returned 62 cashflow rows and 35 trade-wise risk-factor reference rows. Booking, duplicate ID rejection, portfolio assignment, stale-run invalidation and a separate scoped FX valuation were also checked. Portfolio Risk in v1.3.0 adds the quote-bump sensitivities and scenarios documented above; VaR, XVA and margin remain planned.
 
 ### Trade Blotter API
 
