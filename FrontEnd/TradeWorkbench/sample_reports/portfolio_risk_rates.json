@@ -1,0 +1,204 @@
+{
+  "mode": "rates",
+  "runId": "check-rates",
+  "revision": 1,
+  "portfolio": null,
+  "baseCurrency": "USD",
+  "valuationDate": "2025-02-10",
+  "completedAt": "2026-12-13T17:25:39.883990+00:00",
+  "marketSignature": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "marketOverrideCount": 0,
+  "settings": {
+    "currencies": [
+      "USD"
+    ]
+  },
+  "diagnostics": [
+    {
+      "step": "USD/0-1Y",
+      "label": "USD 0-1Y +1bp",
+      "quoteCount": 17,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "USD/1-3Y",
+      "label": "USD 1-3Y +1bp",
+      "quoteCount": 4,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "USD/3-5Y",
+      "label": "USD 3-5Y +1bp",
+      "quoteCount": 4,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "USD/5-10Y",
+      "label": "USD 5-10Y +1bp",
+      "quoteCount": 10,
+      "status": "ok",
+      "valuedTrades": 7
+    },
+    {
+      "step": "USD/10Y+",
+      "label": "USD 10Y+ +1bp",
+      "quoteCount": 14,
+      "status": "ok",
+      "valuedTrades": 7
+    }
+  ],
+  "trades": [
+    {
+      "tradeId": "MM-EQ-001",
+      "portfolio": "EQ_1",
+      "assetClass": "equity",
+      "tradeType": "EquityOption",
+      "label": "Option European",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "baseNpv": 2528489.110691427,
+      "npvCurrency": "USD",
+      "buckets": {
+        "USD/0-1Y": -0.0001409635879099369,
+        "USD/1-3Y": 0.0,
+        "USD/3-5Y": 0.0,
+        "USD/5-10Y": 0.0,
+        "USD/10Y+": 0.0
+      }
+    },
+    {
+      "tradeId": "MM-EQ-002",
+      "portfolio": "EQ_1",
+      "assetClass": "equity",
+      "tradeType": "EquityForward",
+      "label": "Forward",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "baseNpv": 2528450.3803392206,
+      "npvCurrency": "USD",
+      "buckets": {
+        "USD/0-1Y": -0.0002486458979547024,
+        "USD/1-3Y": 0.0,
+        "USD/3-5Y": 0.0,
+        "USD/5-10Y": 0.0,
+        "USD/10Y+": 0.0
+      }
+    },
+    {
+      "tradeId": "MM-FX-001",
+      "portfolio": "FX_1",
+      "assetClass": "fx",
+      "tradeType": "FxForward",
+      "label": "Forward",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "USD",
+        "EUR"
+      ],
+      "baseNpv": 75278.05374881814,
+      "npvCurrency": "USD",
+      "buckets": {
+        "USD/0-1Y": 7.421476766467094e-10,
+        "USD/1-3Y": -15.721675862339907,
+        "USD/3-5Y": -30.7433682429255,
+        "USD/5-10Y": 667.6177059031179,
+        "USD/10Y+": 0.0
+      }
+    },
+    {
+      "tradeId": "MM-FX-002",
+      "portfolio": "FX_1",
+      "assetClass": "fx",
+      "tradeType": "FxOption",
+      "label": "Option European",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "EUR",
+        "USD"
+      ],
+      "baseNpv": 117307.05290569772,
+      "npvCurrency": "USD",
+      "buckets": {
+        "USD/0-1Y": 0.029036274296231568,
+        "USD/1-3Y": -10.297490179800661,
+        "USD/3-5Y": -20.117314222778077,
+        "USD/5-10Y": 437.60475750982005,
+        "USD/10Y+": 0.0
+      }
+    },
+    {
+      "tradeId": "MM-IR-001",
+      "portfolio": "IR_1",
+      "assetClass": "rates",
+      "tradeType": "Swap",
+      "label": "Swap Vanilla",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "EUR"
+      ],
+      "baseNpv": -243954.86588339752,
+      "npvCurrency": "EUR",
+      "buckets": {
+        "USD/0-1Y": 0.0,
+        "USD/1-3Y": 0.0,
+        "USD/3-5Y": 0.0,
+        "USD/5-10Y": 0.0,
+        "USD/10Y+": 0.0
+      }
+    },
+    {
+      "tradeId": "MM-IR-002",
+      "portfolio": "IR_1",
+      "assetClass": "rates",
+      "tradeType": "ForwardRateAgreement",
+      "label": "FRA",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "EUR"
+      ],
+      "baseNpv": 773627.0117282439,
+      "npvCurrency": "EUR",
+      "buckets": {
+        "USD/0-1Y": 0.0,
+        "USD/1-3Y": 0.0,
+        "USD/3-5Y": 0.0,
+        "USD/5-10Y": 0.0,
+        "USD/10Y+": 0.0
+      }
+    },
+    {
+      "tradeId": "MM-STRUCT-001",
+      "portfolio": "STRUCT_1",
+      "assetClass": "structured",
+      "tradeType": "ScriptedTrade",
+      "label": "BasketOption",
+      "counterparty": "CPTY",
+      "nettingSet": "NS",
+      "contractCurrencies": [
+        "USD"
+      ],
+      "baseNpv": 6010.739221750462,
+      "npvCurrency": "USD",
+      "buckets": {
+        "USD/0-1Y": 0.0017844221729319543,
+        "USD/1-3Y": 0.0,
+        "USD/3-5Y": 0.0,
+        "USD/5-10Y": 0.0,
+        "USD/10Y+": 0.0
+      }
+    }
+  ]
+}
