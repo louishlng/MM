@@ -237,6 +237,22 @@ function setEngine(status){
   $("engineDot").className = "dot " + (status === "available" ? "ok" : "bad");
   $("engineLabel").textContent = status === "available" ? "ORE engine ready" : (status === "not-installed" ? "ORE Python not installed" : "Engine unavailable");
 }
+var assetDescriptions = {
+  rates:"Rates · Vanilla fixed-versus-floating swap is connected to the ORE pricing API. Other rates products are planned.",
+  fx:"FX · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
+  equity:"Equity · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
+  bonds:"Bonds · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
+  credit:"Credit · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
+  commodities:"Commodities · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
+  inflation:"Inflation · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only.",
+  structured:"Structured products · Booking and pricing support are planned; the current ORE API endpoint accepts swaps only."
+};
+$("assetClass").addEventListener("change",function(){
+  var supported=this.value==="rates";
+  $("capabilityMessage").textContent=assetDescriptions[this.value];
+  $("runOre").disabled=!supported;
+  $("capabilityMessage").className="message"+(supported?"":" error");
+});
 function parseRows(text){
   return text.split(/\r?\n/).map(function(line){return line.trim();}).filter(function(line){return line && line.charAt(0)!=="#";}).map(function(line){
     var parts=line.split(/\s+/); return {date:parts[0]||"", label:parts[1]||"", value:parts[2]||""};
