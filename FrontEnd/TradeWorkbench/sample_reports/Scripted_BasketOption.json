@@ -1,0 +1,287 @@
+{
+  "elapsedMs": 4619,
+  "reportingCurrency": "USD",
+  "reports": {
+    "npv": [
+      {
+        "BaseCurrency": "USD",
+        "CounterParty": "CPTY",
+        "Maturity": "2025-09-05",
+        "MaturityTime": 0.5671232876712329,
+        "NPV": 6010.739221750462,
+        "NPV(Base)": 6010.739221750462,
+        "NettingSet": "NS",
+        "Notional": 5000.0,
+        "Notional(Base)": 5000.0,
+        "NotionalCurrency": "USD",
+        "NpvCurrency": "USD",
+        "TradeId": "AsianBasketOption#1",
+        "TradeType": "ScriptedTrade"
+      }
+    ],
+    "cashflow": [],
+    "risk_factors": [
+      {
+        "RiskFactorName": "EUR|USD",
+        "RiskFactorType": "DiscountCurve"
+      },
+      {
+        "RiskFactorName": "EURUSD",
+        "RiskFactorType": "FXSpot"
+      },
+      {
+        "RiskFactorName": "EURUSD",
+        "RiskFactorType": "FXVolatility"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX|RIC:.STOXX50E",
+        "RiskFactorType": "EquitySpot"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX|RIC:.STOXX50E",
+        "RiskFactorType": "DividendYield"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX|RIC:.STOXX50E",
+        "RiskFactorType": "EquityVolatility"
+      },
+      {
+        "RiskFactorName": "EQ-RIC:.STOXX50E&EQ-RIC:.SPX|FX-GENERIC-EUR-USD&EQ-RIC:.SPX|FX-GENERIC-EUR-USD&EQ-RIC:.STOXX50E",
+        "RiskFactorType": "Correlation"
+      }
+    ],
+    "tradewise_risk_factors": [
+      {
+        "RiskFactorName": "EUR",
+        "RiskFactorType": "DiscountCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "USD",
+        "RiskFactorType": "DiscountCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "EURUSD",
+        "RiskFactorType": "FXSpot",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "EURUSD",
+        "RiskFactorType": "FXVolatility",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "EquitySpot",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "RIC:.STOXX50E",
+        "RiskFactorType": "EquitySpot",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "DividendYield",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "RIC:.STOXX50E",
+        "RiskFactorType": "DividendYield",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "EquityVolatility",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "RIC:.STOXX50E",
+        "RiskFactorType": "EquityVolatility",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "EQ-RIC:.STOXX50E&EQ-RIC:.SPX",
+        "RiskFactorType": "Correlation",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "FX-GENERIC-EUR-USD&EQ-RIC:.SPX",
+        "RiskFactorType": "Correlation",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "RiskFactorName": "FX-GENERIC-EUR-USD&EQ-RIC:.STOXX50E",
+        "RiskFactorType": "Correlation",
+        "TradeId": "AsianBasketOption#1"
+      }
+    ],
+    "market_objects": [
+      {
+        "MarketObjectName": "EUR|USD",
+        "MarketObjectType": "DiscountCurve"
+      },
+      {
+        "MarketObjectName": "EUR-IN-USD",
+        "MarketObjectType": "YieldCurve"
+      },
+      {
+        "MarketObjectName": "EUR-EONIA|EUR-ESTER|USD-FedFunds|USD-SOFR",
+        "MarketObjectType": "IndexCurve"
+      },
+      {
+        "MarketObjectName": "EURUSD|USDEUR",
+        "MarketObjectType": "FXSpot"
+      },
+      {
+        "MarketObjectName": "EURUSD",
+        "MarketObjectType": "FXVol"
+      },
+      {
+        "MarketObjectName": "RIC:.SPX|RIC:.STOXX50E",
+        "MarketObjectType": "EquityCurves"
+      },
+      {
+        "MarketObjectName": "RIC:.SPX|RIC:.STOXX50E",
+        "MarketObjectType": "EquityVols"
+      },
+      {
+        "MarketObjectName": "EQ-RIC:.STOXX50E&EQ-RIC:.SPX|FX-GENERIC-EUR-USD&EQ-RIC:.SPX|FX-GENERIC-EUR-USD&EQ-RIC:.STOXX50E",
+        "MarketObjectType": "Correlation"
+      }
+    ],
+    "tradewise_market_objects": [
+      {
+        "MarketObjectName": "EUR",
+        "MarketObjectType": "DiscountCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "USD",
+        "MarketObjectType": "DiscountCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "EUR-IN-USD",
+        "MarketObjectType": "YieldCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "EUR-EONIA",
+        "MarketObjectType": "IndexCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "EUR-ESTER",
+        "MarketObjectType": "IndexCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "USD-FedFunds",
+        "MarketObjectType": "IndexCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "USD-SOFR",
+        "MarketObjectType": "IndexCurve",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "EURUSD",
+        "MarketObjectType": "FXSpot",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "USDEUR",
+        "MarketObjectType": "FXSpot",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "EURUSD",
+        "MarketObjectType": "FXVol",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "RIC:.SPX",
+        "MarketObjectType": "EquityCurves",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "RIC:.STOXX50E",
+        "MarketObjectType": "EquityCurves",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "RIC:.SPX",
+        "MarketObjectType": "EquityVols",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "RIC:.STOXX50E",
+        "MarketObjectType": "EquityVols",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "EQ-RIC:.STOXX50E&EQ-RIC:.SPX",
+        "MarketObjectType": "Correlation",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "FX-GENERIC-EUR-USD&EQ-RIC:.SPX",
+        "MarketObjectType": "Correlation",
+        "TradeId": "AsianBasketOption#1"
+      },
+      {
+        "MarketObjectName": "FX-GENERIC-EUR-USD&EQ-RIC:.STOXX50E",
+        "MarketObjectType": "Correlation",
+        "TradeId": "AsianBasketOption#1"
+      }
+    ],
+    "underlying_indices": [
+      {
+        "AssetType": "EQ",
+        "Indices": "RIC:.SPX|RIC:.STOXX50E"
+      }
+    ],
+    "pricingstats": [
+      {
+        "AverageTiming": 206128,
+        "CumulativeTiming": 206128,
+        "NumberOfPricings": 1,
+        "TradeId": "AsianBasketOption#1",
+        "TradeType": "ScriptedTrade"
+      }
+    ]
+  },
+  "runId": "d7edbf98-0f02-48e8-8b27-9218b425b6ba",
+  "sampleId": "Scripted_BasketOption:0",
+  "tradeId": "AsianBasketOption#1",
+  "tradeType": "ScriptedTrade",
+  "valuationDate": "2025-02-10",
+  "reportRowCounts": {
+    "additional_results": 833,
+    "additional_results_path_level": 0,
+    "assetmodel_calibration": 0,
+    "assetmodel_calibration_detail": 0,
+    "cashflow": 0,
+    "counterparties": 1,
+    "dividends": 0,
+    "fixings": 3496,
+    "market_objects": 8,
+    "marketdata": 51299,
+    "netting_sets": 1,
+    "npv": 1,
+    "pricingstats": 1,
+    "risk_factors": 7,
+    "runtimes": 4,
+    "swap_indices": 0,
+    "todaysmarketcalibration": 21014,
+    "todaysmarketcalibration_cashflows": 14380,
+    "trade_types": 1,
+    "tradewise_market_objects": 17,
+    "tradewise_risk_factors": 13,
+    "underlying_indices": 1
+  },
+  "note": "Actual ORE 1.8.18.0 output; archived deal-level report subset. Full reports are available from the live run."
+}
