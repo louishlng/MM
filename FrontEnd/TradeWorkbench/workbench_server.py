@@ -252,7 +252,20 @@ def _run_ore_application(ORE: Any, input_dir: Path, trade: dict[str, Any], valua
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", active_page="pricer")
+
+
+@app.get("/market-data")
+@app.get("/market-data/<asset>")
+def market_data(asset="all"):
+    if asset not in {"all", "rates", "fx", "equity", "bonds", "credit", "commodity", "inflation", "cross", "fixings"}:
+        return "Unknown market data asset class", 404
+    return render_template("market.html", active_page="market", asset=asset)
+
+
+@app.get("/portfolio-risk")
+def portfolio_risk():
+    return render_template("portfolio_risk.html", active_page="risk")
 
 
 @app.get("/api/health")
