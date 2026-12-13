@@ -160,7 +160,7 @@ function renderExplorer(){
   const rows=explorerRows(),g=$("groupBy").value,m=$("chartMeasure").value,risk=matching("overview");
   buildTree(rows,g,metrics,expandedBook,"bookMatrix","book:");
   barChart($("bookChart"),grouped(rows,g).map(([label,sub])=>({label,value:total(sub,m)})),i=>{expandedBook.add("book:"+JSON.stringify([i.label]));renderExplorer();});
-  $("explorerStatus").textContent=risk?risk.baseCurrency+" · REPRICED SENSITIVITIES":"BOOK POSITIONS · AWAITING RISK RUN";
+  $("explorerStatus").textContent=risk?risk.baseCurrency+(risk.reference?" · VERIFIED SAMPLE REPORT":" · REPRICED SENSITIVITIES"):"BOOK POSITIONS · AWAITING RISK RUN";
   $("bookNpv").textContent=fmt(total(rows,"baseNpv"));$("bookNpvFoot").textContent=$("riskCurrency").value+" · selected scope";
   $("bookTrades").textContent=rows.length.toLocaleString("en-US");$("bookPortfolios").textContent=new Set(rows.map(r=>r.portfolio)).size+" portfolios";
   $("bookScenario").textContent=fmt(total(rows,"pnl"));
@@ -177,7 +177,7 @@ function renderGrid(mode){
   const totals=buckets.map((_,i)=>availableSum(matrix.map(r=>r.vals[i])));
   html+='<tr class="grand-row"><td>Available sum</td>'+totals.map(heat).join("")+heat(availableSum(totals))+'</tr></tbody></table>';
   table.innerHTML=html;barChart(chart,matrix.map(r=>({label:r.label,value:availableSum(r.vals)})));
-  $(mode+"Detail").textContent=(mode==="rates"?"Direct rate quote DV01 by currency and tenor, +1bp.":"Expiry bucket "+(data.settings.volKind==="normalvol"?"normal volatility +1bp":"lognormal volatility +1 point")+".")+" Reporting currency "+data.baseCurrency+". Available sums omit unavailable buckets; they are not exact parallel shocks.";
+  $(mode+"Detail").textContent=(data.reference?"Archived verified sample. ":"")+(mode==="rates"?"Direct rate quote DV01 by currency and tenor, +1bp.":"Expiry bucket "+(data.settings.volKind==="normalvol"?"normal volatility +1bp":"lognormal volatility +1 point")+".")+" Reporting currency "+data.baseCurrency+". Available sums omit unavailable buckets; they are not exact parallel shocks.";
 }
 const presetValues={custom:[-5,25,25,2],selloff:[-20,25,50,2],hike:[-10,100,50,3],fx:[-5,25,50,10],crisis:[-30,-100,200,8],rally:[10,-50,-25,-3]};
 const sliderIds=["shockEquity","shockRates","shockCredit","shockFx"];
@@ -186,14 +186,14 @@ function sliderValues(){return {equity:Number($("shockEquity").value),rates:Numb
 function setPreset(preset){sliderIds.forEach((id,i)=>$(id).value=presetValues[preset][i]);document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active",b.dataset.preset===preset));showSlider();}
 function renderScenario(){
   const data=matching("scenario"),rows=data?.trades||[];
-  $("scenarioBefore").textContent=fmt(total(rows,"baseNpv"));$("scenarioAfter").textContent=fmt(total(rows,"scenarioNpv"));$("scenarioPnl").textContent=fmt(total(rows,"pnl"));$("scenarioResidual").textContent=fmt(total(rows,"interaction"));$("scenarioScope").textContent=data?(data.portfolio||"Whole book")+" · "+data.baseCurrency:"Awaiting scenario";
+  $("scenarioBefore").textContent=fmt(total(rows,"baseNpv"));$("scenarioAfter").textContent=fmt(total(rows,"scenarioNpv"));$("scenarioPnl").textContent=fmt(total(rows,"pnl"));$("scenarioResidual").textContent=fmt(total(rows,"interaction"));$("scenarioScope").textContent=data?(data.reference?"Archived sample · ":"")+(data.portfolio||"Whole book")+" · "+data.baseCurrency:"Awaiting scenario";
   barChart($("scenarioFactors"),["equity","rates","credit","fx","interaction"].map(k=>({label:({equity:"Equities",rates:"Rates",credit:"Credit spreads",fx:"USD FX",interaction:"Interaction"})[k],value:total(rows,k)})));
   barChart($("scenarioGroups"),grouped(rows,$("scenarioGroup").value).map(([label,sub])=>({label,value:total(sub,"pnl")})));
   buildTree(rows,"assetClass",scMetrics,expandedScenario,"scenarioMatrix","scenario:");
-  $("scenarioResultNote").textContent=data?"Calculated shocks: equity "+data.settings.scenario.equity+"%, rates "+data.settings.scenario.rates+"bp, credit "+data.settings.scenario.credit+"bp, USD strength "+data.settings.scenario.fx+"%. Combined P&L is actual revaluation, interaction is the difference from isolated moves.":"No scenario run matches the selected scope.";
+  $("scenarioResultNote").textContent=data?(data.reference?"Archived verified sample. ":"")+"Calculated shocks: equity "+data.settings.scenario.equity+"%, rates "+data.settings.scenario.rates+"bp, credit "+data.settings.scenario.credit+"bp, USD strength "+data.settings.scenario.fx+"%. Combined P&L is actual revaluation, interaction is the difference from isolated moves.":"No scenario run matches the selected scope.";
 }
 function renderDiagnostics(){
-  const d=matching(lastMode);$("diagnosticMode").textContent=d?d.mode.toUpperCase()+" · "+d.diagnostics.length+" SHOCK STEPS":"NO MATCHING RUN";
+  const d=matching(lastMode);$("diagnosticMode").textContent=d?d.mode.toUpperCase()+(d.reference?" · ARCHIVED SAMPLE":"")+" · "+d.diagnostics.length+" SHOCK STEPS":"NO MATCHING RUN";
   $("diagnostics").innerHTML=d?'<table class="data-table"><thead><tr><th>Shock</th><th>Changed quotes</th><th>Status</th><th>Detail</th></tr></thead><tbody>'+d.diagnostics.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+esc(x.quoteCount)+'</td><td class="'+(x.status==="ok"?"positive":"negative")+'">'+esc(x.status)+'</td><td>'+esc(x.message??("Valued trades: "+x.valuedTrades))+'</td></tr>').join("")+'</tbody></table>':'<div class="message">No matching diagnostics yet.</div>';
 }
 function renderAll(){renderExplorer();renderGrid("rates");renderGrid("vega");renderScenario();renderDiagnostics();$("riskMarket").textContent=Object.keys(overrides()).length+" shared quote overrides · historical";}
@@ -203,7 +203,7 @@ async function loadInitial(){
     book=b;saved=r.results;$("riskDate").textContent=b.valuationDate;
     $("riskScope").innerHTML='<option value="">Whole book</option>'+b.portfolios.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join("");
     $("rateCurrencies").innerHTML=c.currencies.map(x=>'<option '+(["USD","EUR"].includes(x)?"selected":"")+'>'+esc(x)+'</option>').join("");
-    renderAll();
+    renderAll();if(Object.values(saved).some(d=>d.reference))$("jobDetail").textContent="Verified historical sample reports are loaded for the untouched demonstration book. Run a calculation to obtain a new revaluation.";
   }catch(e){$("riskError").textContent=e.message;}
 }
 function busy(on){document.querySelectorAll(".risk-run").forEach(b=>b.disabled=on);$("riskScope").disabled=on;$("riskCurrency").disabled=on;}
