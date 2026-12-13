@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}MM | Derivatives Analytics{% endblock %}</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='mm-icon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='mm.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark"><img src="{{ url_for('static', filename='mm-icon.svg') }}" alt="MM"></div><div class="brand-copy">MM<small>DERIVATIVES ANALYTICS</small></div></div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <a class="nav-item{% if active_page == 'pricer' %} active{% endif %}" href="{{ url_for('index') }}" {% if active_page == 'pricer' %}aria-current="page"{% endif %}><span class="ico">▦</span><span class="nav-text">Trade Valuation</span></a>
+      <a class="nav-item{% if active_page == 'market' %} active{% endif %}" href="{{ url_for('market_data') }}" {% if active_page == 'market' %}aria-current="page"{% endif %}><span class="ico">⌁</span><span class="nav-text">Market Data</span></a>
+      <div class="nav-label" style="margin-top:24px">Risk analytics</div>
+      <a class="nav-item{% if active_page == 'risk' %} active{% endif %}" href="{{ url_for('portfolio_risk') }}" {% if active_page == 'risk' %}aria-current="page"{% endif %}><span class="ico">⌗</span><span class="nav-text">Portfolio Risk</span></a>
+    </div>
+    <div class="sidebar-note"><b>MM Workbench</b>Trade valuation, market analytics and portfolio risk.</div>
+    <div class="sidebar-foot">MM · V1.2.0 · LOCAL</div>
+  </aside>
+  <main>{% block content %}{% endblock %}</main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>
