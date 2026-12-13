@@ -1,6 +1,28 @@
-# MM v1.3.0 - derivatives analytics workbench
+# MM v1.4.0 - advanced risk and margin workbench
 
-MM is the user-facing product brand; the valuation backend continues to use the ORE Python bindings. Version 1.3.0 builds on the preserved v1.2.0 commit `c9a066f45c539a359f7f713f90a5bb995f0f44cc`.
+v1.4.0 builds on the preserved v1.3.0 portfolio analytics branch. The new **Advanced Risk** page at /advanced-risk includes:
+
+| Capability | Booked MM portfolio | Original ORE examples |
+|---|---|---|
+| VaR / expected shortfall | Factor delta-normal using matching actual ORE quote sensitivities and explicit independent daily volatility assumptions | Native parametric and historical simulation VaR |
+| Exposure / PFE | Native ORE uncollateralised EUR swaps/FRAs and EUR/USD FX forwards/options, EUR reporting currency | Native FX exposure, PFE and CVA |
+| XVA | Native CVA and DVA for the supported booked IR/FX scope | Native CVA, DVA, FBA, FCA, MVA using supplied model, credit and funding data |
+| Initial margin | Native IM schedule from repriced USD NPVs, reported notionals and maturities for rates, FX and equity | Native SIMM 2.6, IM schedule, dynamic IM; compatible optional CRIF CSV upload |
+
+The booked simulation uses a constant one-factor LGM for each currency, a constant FX volatility, uncollateralised netting sets, a quarterly 25-year grid, and explicit constant counterparty/own hazard and recovery assumptions. These defaults are demonstration model inputs, not calibrated market or regulatory estimates. User can choose simulation paths and PFE confidence. Booked FVA/MVA, structured and equity exposure simulation, and current-production SIMM calibration remain pending. The original ORE examples are separate dated portfolios and never substituted for booked trade values.
+
+Booked schedule margin reprices selected trades in USD, groups by booked counterparty/netting set, and requires a classified product class. It is a selected portfolio slice, not a certification of legal netting, cross-portfolio collateral, or regulatory margin. Structured product classification requires compatible user-supplied CRIF. The book factor VaR is delta-normal, zero-correlation and square-root-of-time; default volatilities are editable assumptions, not historical estimates. The native VaR examples preserve their original covariance/scenario inputs.
+
+Native runs execute in isolated temporary input/output directories under the existing engine lock, with asynchronous status polling. Native reports show date, scope, units, and original source. The advanced report explorer provides EPE/ENE/PFE line charts, XVA components, VaR and margin report tables, DIM evolution and CSV export. Missing/uncomputed XVA components are blank rather than fabricated. Report rows containing both totals and components are not added together. Simulation path counts and input shocks are visible; low path counts are illustrative, not production-converged.
+
+Local verification: all native example analytics completed; the seeded IR and FX books produced native exposure/PFE/CVA/DVA, and schedule margin was computed for the seeded rates, FX and equity portfolios. The booked factor VaR used the verified v1.3 sensitivity report. Native case archives are included where available; detailed booked output remains local.
+
+API:
+- GET /api/advanced-risk/cases
+- GET /api/advanced-risk/results
+- POST /api/advanced-risk/run
+- GET /api/advanced-risk/job/<id>
+- POST /api/advanced-risk/book-var
 
 ## What's new in v1.3.0
 
@@ -44,7 +66,7 @@ The seven-deal sample book was revalued for all seven sensitivity shocks, the US
 | FX isolated P&L | -39,499.82 |
 | Interaction | 4,201.55 |
 
-Actual reports are in `sample_reports/portfolio_risk_overview.json`, `portfolio_risk_rates.json`, `portfolio_risk_vega.json` and `portfolio_risk_scenario.json`. An asynchronous scoped risk job, persistence, no-shock P&L and archived-sample invalidation were also verified. VaR, time-roll theta, exposure simulation, XVA, margin, client risk profiles and credit facilities remain unimplemented.
+Actual reports are in `sample_reports/portfolio_risk_overview.json`, `portfolio_risk_rates.json`, `portfolio_risk_vega.json` and `portfolio_risk_scenario.json`. An asynchronous scoped risk job, persistence, no-shock P&L and archived-sample invalidation were also verified. v1.4.0 adds the advanced analytics described above. Time-roll theta, client risk profiles and credit facilities remain unimplemented.
 
 ### Portfolio Risk API
 
@@ -96,7 +118,7 @@ The following four representative defaults were successfully executed locally us
 
 The `sample_reports/` directory contains actual deal-level report excerpts, with counts of all reports returned by those runs. The live report selector exposes the full returned reports and CSV/JSON export.
 
-All 118 sample variants are available for examination and valuation attempts. Only the four examples above have been executed as part of this integration verification. Some exotic samples may require different ORE engine versions or configuration; failed runs report the actual engine error. v1.3.0 adds explicit quote-bump revaluation and scenario analytics as documented above; advanced simulation-based risk remains pending.
+All 118 sample variants are available for examination and valuation attempts. Only the four examples above have been executed as part of this integration verification. Some exotic samples may require different ORE engine versions or configuration; failed runs report the actual engine error. v1.3.0 adds explicit quote-bump revaluation and scenario analytics as documented above; advanced simulation-based risk is covered by the v1.4.0 workspace for the supported scopes.
 
 ## API
 
@@ -127,7 +149,7 @@ Verified historical sample run (10 February 2025, USD reporting currency, unchan
 | STRUCT_1 | USD | 1 | 6,010.74 |
 | Total | Mixed | 7 | 5,785,207.48 |
 
-The actual sample result is saved in `sample_reports/portfolio_blotter.json`. All seven trades returned matching reporting-currency NPVs; the run returned 62 cashflow rows and 35 trade-wise risk-factor reference rows. Booking, duplicate ID rejection, portfolio assignment, stale-run invalidation and a separate scoped FX valuation were also checked. Portfolio Risk in v1.3.0 adds the quote-bump sensitivities and scenarios documented above; VaR, XVA and margin remain planned.
+The actual sample result is saved in `sample_reports/portfolio_blotter.json`. All seven trades returned matching reporting-currency NPVs; the run returned 62 cashflow rows and 35 trade-wise risk-factor reference rows. Booking, duplicate ID rejection, portfolio assignment, stale-run invalidation and a separate scoped FX valuation were also checked. Portfolio Risk in v1.3.0 adds the quote-bump sensitivities and scenarios documented above; the v1.4.0 workspace adds VaR, XVA and margin with the supported scopes described above.
 
 ### Trade Blotter API
 
