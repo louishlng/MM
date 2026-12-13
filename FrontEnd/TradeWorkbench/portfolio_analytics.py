@@ -205,7 +205,8 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
             portfolio = build_portfolio(trades)
             update_job(job_id, step="Base portfolio valuation", done=0)
             base_result = run_portfolio(portfolio, currency, edits, runner, "RISK_BASE", npv_only=True)
-            base = actual_npvs(base_result, trades)
+            base_values = valuation_values(base_result, trades)
+            base = {r["tradeId"]: base_values.get(r["tradeId"], {}).get("npvBase") for r in trades}
             if not any(number(v) is not None for v in base.values()):
                 raise RuntimeError("No valid base-currency NPVs were returned.")
             results, diagnostics = {}, []
@@ -233,13 +234,13 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
                     diagnostics.append({"step": key, "label": label, "quoteCount": count, "status": "failed", "message": str(exc)[:500]})
             data = {"mode": mode, "runId": job_id, "revision": book["revision"], "portfolio": scope or None,
                     "baseCurrency": currency, "valuationDate": DATE, "completedAt": now(),
-                    "marketSignature": signature(edits), "marketOverrideCount": len(edits),
+                    "marketSignature": signature(edits), "marketOverrideCount": len(edits), "marketEdits": edits,
                     "settings": settings, "diagnostics": diagnostics, "trades": []}
             for trade in trades:
                 tid = trade["tradeId"]
                 row = {k: trade[k] for k in ("tradeId", "portfolio", "assetClass", "tradeType", "label", "counterparty", "nettingSet", "contractCurrencies")}
                 row["baseNpv"] = base.get(tid)
-                row["npvCurrency"] = valuation_values(base_result, trades).get(tid, {}).get("npvCurrency")
+                row["npvCurrency"] = base_values.get(tid, {}).get("npvCurrency")
                 if mode == "overview":
                     u, d = diff(base, results["equityUp"], tid), diff(base, results["equityDown"], tid)
                     row.update({"delta": (u-d)/2 if u is not None and d is not None else None,
