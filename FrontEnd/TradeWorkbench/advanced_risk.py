@@ -24,8 +24,8 @@ bp = Blueprint("advanced_risk", __name__)
 LOCK = threading.Lock()
 JOBS = {}
 CASES = {
-    "book_exposure": {"label": "Booked EUR IR exposure / PFE / CVA / DVA", "category": "Booked portfolio",
-                   "date": DATE, "currency": "EUR", "description": "Native ORE uncollateralised simulation for EUR swaps and FRAs, with user-specified constant LGM and credit assumptions."},
+    "book_exposure": {"label": "Booked EUR/USD IR & FX exposure / PFE / XVA", "category": "Booked portfolio",
+                   "date": DATE, "currency": "EUR", "description": "Native ORE uncollateralised simulation for EUR swaps/FRAs and EUR/USD FX forwards/options, with explicit constant LGM, FX volatility and credit assumptions."},
     "book_schedule": {"label": "Booked portfolio schedule IM", "category": "Booked portfolio",
                    "date": DATE, "currency": "USD", "description": "Native ORE schedule margin from freshly repriced book trades, using their reported USD NPV, notional and maturity. Rates, FX and equity supported; structured classification requires CRIF."},
     "parametric": {"label": "Parametric VaR", "category": "VaR", "source": "MarketRisk/Input/ore_parametricvar.xml",
@@ -128,6 +128,19 @@ def clean_reports(reports):
             for k, rows in reports.items()}
 
 
+def mark_uncomputed_xva(reports, cva_only=False):
+    disabled = {"FBA", "FCA", "FBAexOwnSP", "FCAexOwnSP", "FBAexAllSP", "FCAexAllSP",
+                "COLVA", "MVA", "OurKVACCR", "TheirKVACCR", "OurKVACVA", "TheirKVACVA",
+                "CollateralFloor", "AllocatedFBA", "AllocatedFCA"}
+    if cva_only:
+        disabled |= {"DVA", "AllocatedDVA"}
+    for key, rows in reports.items():
+        if key.lower() == "xva":
+            for row in rows:
+                for field in disabled.intersection(row):
+                    row[field] = None
+
+
 def csv_report(path):
     with path.open(encoding="utf-8-sig", errors="replace", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -168,6 +181,8 @@ def native_case(case_id, samples, quantile, crif, runner):
                     reports[file.stem] = rows
         if not reports:
             raise RuntimeError("ORE completed but returned no relevant risk reports.")
+        if case_id == "exposure":
+            mark_uncomputed_xva(reports, cva_only=True)
         category = case["category"]
         if category == "VaR" and not any("var" in k.lower() for k in reports):
             raise RuntimeError("ORE did not return a VaR report.")
@@ -322,19 +337,24 @@ def book_exposure(app, payload, runner, samples, quantile):
     """Native uncollateralised EUR IR risk with explicitly assumed credit and model parameters."""
     import ORE
     book, trades, scope, edits = selected_book(app, payload)
-    if any(t["tradeType"] not in {"Swap","ForwardRateAgreement"} or t["contractCurrencies"] != ["EUR"] for t in trades):
-        raise ValueError("Booked exposure currently supports EUR-only swaps and FRAs. For FX, equity or other trades use an original native example with its matched model inputs.")
+    if any(not ((t["tradeType"] in {"Swap","ForwardRateAgreement"} and t["contractCurrencies"] == ["EUR"]) or
+                (t["tradeType"] in {"FxForward","FxOption"} and set(t["contractCurrencies"]) == {"EUR","USD"})) for t in trades):
+        raise ValueError("Booked exposure currently supports EUR swaps/FRAs and EUR/USD FX forwards/options only. Other products require a matching simulation model.")
+    currencies=["EUR","USD"] if any("USD" in t["contractCurrencies"] for t in trades) else ["EUR"]
     def bounded(key, default, lo, hi):
         v = float(payload.get(key, default))
         if not math.isfinite(v) or not lo <= v <= hi:
             raise ValueError("Invalid " + key)
         return v
     sigma=bounded("irSigma",.01,.0001,.20)
+    fx_sigma=bounded("fxSigma",.10,.001,1)
     reversion=bounded("reversion",.03,0,1)
     hazard=bounded("counterpartyHazard",.02,.0001,1)
     own_hazard=bounded("ownHazard",.01,.0001,1)
     recovery=bounded("recovery",.40,0,.99)
     portfolio=build_portfolio(trades)
+    if any(node.text and re.fullmatch(r"\d{4}-\d{2}-\d{2}", node.text) and node.text > "2050-02-10" for trade in portfolio for node in trade.iter()):
+        raise ValueError("The booked simulation uses a 25-year quarterly grid; a selected trade extends beyond that horizon.")
     # Validate netting identities and avoid arbitrary netting across counterparties.
     nettings={}
     for row, trade in zip(trades, portfolio):
@@ -351,18 +371,29 @@ def book_exposure(app, payload, runner, samples, quantile):
             ET.SubElement(params,k).text=v
         cam=ET.SubElement(model,"CrossAssetModel")
         ET.SubElement(cam,"DomesticCcy").text="EUR"
-        ET.SubElement(ET.SubElement(cam,"Currencies"),"Currency").text="EUR"
+        cs=ET.SubElement(cam,"Currencies")
+        for ccy in currencies: ET.SubElement(cs,"Currency").text=ccy
         ET.SubElement(cam,"BootstrapTolerance").text="0.0001"
-        ir=ET.SubElement(ET.SubElement(cam,"InterestRateModels"),"LGM",{"ccy":"EUR"})
-        ET.SubElement(ir,"CalibrationType").text="None"
-        for tag,type_tag,val,type_val in [("Volatility","VolatilityType",sigma,"Hagan"),("Reversion","ReversionType",reversion,"HullWhite")]:
-            node=ET.SubElement(ir,tag)
-            for k,v in {"Calibrate":"N",type_tag:type_val,"ParamType":"Constant","TimeGrid":"","InitialValue":str(val)}.items():
-                ET.SubElement(node,k).text=v
+        ir_models=ET.SubElement(cam,"InterestRateModels")
+        for ccy in currencies:
+            ir=ET.SubElement(ir_models,"LGM",{"ccy":ccy})
+            ET.SubElement(ir,"CalibrationType").text="None"
+            for tag,type_tag,val,type_val in [("Volatility","VolatilityType",sigma,"Hagan"),("Reversion","ReversionType",reversion,"HullWhite")]:
+                node=ET.SubElement(ir,tag)
+                for k,v in {"Calibrate":"N",type_tag:type_val,"ParamType":"Constant","TimeGrid":"","InitialValue":str(val)}.items():
+                    ET.SubElement(node,k).text=v
+        if "USD" in currencies:
+            fx=ET.SubElement(ET.SubElement(cam,"ForeignExchangeModels"),"CrossCcyLGM",{"foreignCcy":"USD"})
+            ET.SubElement(fx,"DomesticCcy").text="EUR"
+            ET.SubElement(fx,"CalibrationType").text="None"
+            sigma_node=ET.SubElement(fx,"Sigma")
+            for k,v in {"Calibrate":"N","ParamType":"Constant","TimeGrid":"","InitialValue":str(fx_sigma)}.items():
+                ET.SubElement(sigma_node,k).text=v
         ET.SubElement(cam,"InstantaneousCorrelations")
         market=ET.SubElement(model,"Market")
         ET.SubElement(market,"BaseCurrency").text="EUR"
-        ET.SubElement(ET.SubElement(market,"Currencies"),"Currency").text="EUR"
+        cs=ET.SubElement(market,"Currencies")
+        for ccy in currencies: ET.SubElement(cs,"Currency").text=ccy
         yc=ET.SubElement(ET.SubElement(market,"YieldCurves"),"Configuration")
         for k,v in {"Tenors":"1M,3M,6M,1Y,2Y,3Y,5Y,7Y,10Y,15Y,20Y,30Y","Interpolation":"LogLinear","Extrapolation":"Y"}.items():
             ET.SubElement(yc,k).text=v
@@ -371,7 +402,14 @@ def book_exposure(app, payload, runner, samples, quantile):
         index_names={node.text for trade in portfolio for node in trade.findall(".//Index") if node.text}
         for index in sorted(index_names|{"EUR-ESTER","EUR-EONIA"}):
             ET.SubElement(indices,"Index").text=index
-        ET.SubElement(ET.SubElement(market,"AggregationScenarioDataCurrencies"),"Currency").text="EUR"
+        if "USD" in currencies:
+            fv=ET.SubElement(market,"FxVolatilities")
+            ET.SubElement(fv,"Simulate").text="false"
+            ET.SubElement(fv,"ReactionToTimeDecay").text="ConstantVariance"
+            ET.SubElement(ET.SubElement(fv,"CurrencyPairs"),"CurrencyPair").text="USDEUR"
+            ET.SubElement(fv,"Expiries").text="1M,3M,6M,1Y,2Y,3Y,5Y,10Y"
+        cs=ET.SubElement(market,"AggregationScenarioDataCurrencies")
+        for ccy in currencies: ET.SubElement(cs,"Currency").text=ccy
         agg=ET.SubElement(market,"AggregationScenarioDataIndices")
         for index in sorted(index_names):
             ET.SubElement(agg,"Index").text=index
@@ -383,6 +421,11 @@ def book_exposure(app, payload, runner, samples, quantile):
         # Pick the hazard-rate example rather than a CDS spread bootstrap curve.
         template=next(c for c in curveparent if c.findtext("./Configurations/Configuration/Type")=="HazardRate")
         tm=ET.parse(input_dir/"todaysmarket.xml")
+        if "USD" in currencies:
+            vols=tm.getroot().find("SwaptionVolatilities[@id='default']")
+            if vols.find("SwaptionVolatility[@key='USD']") is None:
+                existing=vols.find("SwaptionVolatility[@key='USD-SOFR']")
+                ET.SubElement(vols,"SwaptionVolatility",{"key":"USD"}).text=existing.text
         defaults=tm.getroot().find("DefaultCurves[@id='default']")
         credit_names=sorted(set(nettings.values())|{"MM_OWN_BANK"})
         for i,name in enumerate(credit_names):
@@ -417,12 +460,19 @@ def book_exposure(app, payload, runner, samples, quantile):
         config.write(input_dir/"ore.xml",encoding="utf-8",xml_declaration=True)
         raw=runner(ORE,input_dir,{"tradeId":scope},DATE)
         reports=clean_reports({k:v for k,v in raw["reports"].items() if relevant(k) and v})
-        if not any("exposure" in k for k in reports): raise RuntimeError("No exposure profiles returned.")
-        return safe_json({"case":"book_exposure","label":"Booked EUR IR exposure / PFE / CVA / DVA","date":DATE,"currency":"EUR",
+        mark_uncomputed_xva(reports)
+        if not any("exposure" in k for k in reports):
+            log = out / "log.txt"
+            detail = ""
+            if log.is_file():
+                lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+                detail = " | ".join(line[-350:] for line in lines if "error" in line.lower() or "exception" in line.lower())[-1800:]
+            raise RuntimeError("No exposure profiles returned. " + detail)
+        return safe_json({"case":"book_exposure","label":"Booked EUR/USD IR & FX exposure / PFE / CVA / DVA","date":DATE,"currency":"EUR",
                           "portfolio":scope,"revision":book["revision"],"marketSignature":signature(edits),
-                          "input":"Uncollateralised EUR swaps/FRAs; explicit constant LGM and flat hazard assumptions (not calibrated credit or production CSA inputs)",
-                          "assumptions":{"irSigma":sigma,"reversion":reversion,"counterpartyHazard":hazard,"ownHazard":own_hazard,"recovery":recovery},
-                          "runId":raw["runId"],"completedAt":now(),"samples":samples,"quantile":quantile,"reports":reports,
+                          "input":"Uncollateralised EUR IR/FX positions; explicit constant LGM, FX volatility and flat hazard assumptions (not calibrated credit or production CSA inputs)",
+                          "assumptions":{"irSigma":sigma,"fxSigma":fx_sigma,"reversion":reversion,"counterpartyHazard":hazard,"ownHazard":own_hazard,"recovery":recovery},
+                          "runId":raw["runId"],"completedAt":now(),"samples":samples,"quantile":quantile,"simulationGrid":"100 quarterly steps (25 years)","reports":reports,
                           "reportCounts":{k:len(v) for k,v in reports.items()}})
 
 
