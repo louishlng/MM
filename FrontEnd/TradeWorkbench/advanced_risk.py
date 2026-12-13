@@ -31,7 +31,7 @@ CASES = {
     "parametric": {"label": "Parametric VaR", "category": "VaR", "source": "MarketRisk/Input/ore_parametricvar.xml",
                    "date": "2016-02-05", "currency": "EUR", "description": "ORE Delta-Gamma Normal VaR, supplied sensitivity report and covariance matrix; original example portfolio."},
     "historical": {"label": "Historical simulation VaR / ES", "category": "VaR", "source": "MarketRisk/Input/ore_histsimvar.xml",
-                   "date": "2019-12-30", "currency": "EUR", "description": "ORE historical simulation, 10-day overlapping moves from supplied 2017-2019 market scenarios."},
+                   "date": "2019-12-30", "currency": "EUR", "description": "ORE historical simulation, 10-day overlapping moves from supplied 2017–2019 market scenarios."},
     "exposure": {"label": "FX Monte Carlo exposure and PFE", "category": "Exposure", "source": "Exposure/Input/ore_fx.xml",
                    "date": "2016-02-05", "currency": "EUR", "description": "Native cross-asset simulation of example FX forwards/options, EPE, ENE, PFE and CVA."},
     "xva": {"label": "XVA and dynamic initial margin", "category": "XVA / Margin", "source": "InitialMargin/Input/Dim/ore_A0.xml",
@@ -210,7 +210,7 @@ def factor_var(app, payload):
     confidence = float(payload.get("confidence", .99))
     days = int(payload.get("days", 1))
     if confidence not in (.95, .975, .99) or not 1 <= days <= 250:
-        raise ValueError("Choose 95%, 97.5% or 99% confidence and 1-250 days.")
+        raise ValueError("Choose 95%, 97.5% or 99% confidence and 1–250 days.")
     vol = payload.get("volatilities", {})
     keys = ("delta", "dv01", "cs01", "fxa", "vega", "normalVega")
     defaults = (1.5, 5, 5, .7, .5, 1)
