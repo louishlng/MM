@@ -322,6 +322,10 @@ from blotter import register_blotter_routes
 
 register_blotter_routes(app, _run_ore_application, RUN_LOCK)
 
+from portfolio_analytics import register_risk_routes
+
+register_risk_routes(app, _run_ore_application, RUN_LOCK)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local ORE trade workbench")
