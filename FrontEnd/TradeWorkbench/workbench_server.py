@@ -99,7 +99,7 @@ def _portfolio_xml(trade: dict[str, Any]) -> str:
         notionals = ET.SubElement(leg, "Notionals")
         ET.SubElement(notionals, "Notional").text = format(notional, ".10g")
         ET.SubElement(leg, "DayCounter").text = day_counter
-        payment_convention = str(trade.get("paymentConvention", "MF"))
+        payment_convention = "F" if leg_type == "Fixed" else str(trade.get("paymentConvention", "MF"))
         ET.SubElement(leg, "PaymentConvention").text = payment_convention
         if leg_type == "Fixed":
             fixed = ET.SubElement(leg, "FixedLegData")
