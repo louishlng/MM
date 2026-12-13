@@ -298,7 +298,7 @@ def market_template():
         "valuationDate": "2016-02-05",
         "marketData": market_path.read_text(encoding="utf-8"),
         "fixingData": fixing_path.read_text(encoding="utf-8") if fixing_path.is_file() else "",
-        "label": "ORE example snapshot � 05 Feb 2016",
+        "label": "ORE example snapshot · 05 Feb 2016",
     })
 
 
