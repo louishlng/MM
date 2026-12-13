@@ -15,14 +15,15 @@
 </div>
 <div class="message" id="caseDescription"></div>
 <div id="creditInputs" class="risk-module hidden">
-<div class="section-head"><h2>Booked EUR IR simulation assumptions</h2><span>Illustrative, not calibrated credit/model inputs</span></div>
+<div class="section-head"><h2>Booked EUR/USD IR &amp; FX simulation assumptions</h2><span>Illustrative, not calibrated credit/model inputs</span></div>
 <div class="blotter-control-grid">
-<div class="field"><label for="irSigma">LGM SIGMA (DECIMAL)</label><input type="number" id="irSigma" value=".01" min=".0001" max=".20" step=".001"></div>
+<div class="field"><label for="irSigma">IR LGM SIGMA (DECIMAL)</label><input type="number" id="irSigma" value=".01" min=".0001" max=".20" step=".001"></div>
+<div class="field"><label for="fxSigma">FX MODEL VOL (DECIMAL)</label><input type="number" id="fxSigma" value=".10" min=".001" max="1" step=".01"></div>
 <div class="field"><label for="reversion">MEAN REVERSION</label><input type="number" id="reversion" value=".03" min="0" max="1" step=".01"></div>
 <div class="field"><label for="counterpartyHazard">COUNTERPARTY HAZARD (DECIMAL)</label><input type="number" id="counterpartyHazard" value=".02" min=".0001" max="1" step=".005"></div>
 <div class="field"><label for="ownHazard">OWN HAZARD (DECIMAL)</label><input type="number" id="ownHazard" value=".01" min=".0001" max="1" step=".005"></div>
 <div class="field"><label for="recovery">RECOVERY RATE (DECIMAL)</label><input type="number" id="recovery" value=".40" min="0" max=".99" step=".05"></div>
-</div><p class="risk-note">Uncollateralised EUR swaps and FRAs only. Native CVA/DVA uses deterministic flat hazard curves and the explicitly entered recovery. FVA/MVA are not enabled for this booked model. Do not treat the demonstration parameters as validated production assumptions.</p></div>
+</div><p class="risk-note">Uncollateralised EUR swaps/FRAs and EUR/USD FX forwards/options only; quarterly grid over 25 years. Native CVA/DVA uses deterministic flat hazard curves and the explicitly entered recovery. FVA/MVA are not enabled for this booked model. Do not treat the demonstration parameters as validated production assumptions.</p></div>
 <div id="crifInput" class="file-row hidden"><span>Optional compatible CRIF CSV (otherwise example file)<br><span id="crifName">No file selected</span></span><label class="btn btn-secondary" for="crifFile">Import CRIF</label><input id="crifFile" class="file-input" type="file" accept=".csv,.txt"><button class="btn btn-quiet" id="clearCrif">Reset</button></div>
 <div class="market-toolbar" style="margin-top:12px"><button class="btn btn-primary" id="runNative">Run selected analytic </button><span id="nativeProgress" class="helper">Choose an analytic. Native examples retain their original dates and portfolios.</span></div><div id="nativeError" class="validation" role="status"></div>
 </div></section>
@@ -80,7 +81,7 @@ function renderChart(rows,key){$("chartLabel").textContent=key||"Report visualiz
   const first=rows[0],profile=["EPE","ENE","PFE"].filter(k=>Object.hasOwn(first,k)),dim=["AverageDIM","SimpleDIM","ZeroOrderDIM"].filter(k=>Object.hasOwn(first,k));
   if(profile.length||dim.length){const keys=profile.length?profile:dim;lineChart(rows,keys);const measure=profile.includes("PFE")?"PFE":keys[0],values=rows.map(r=>r[measure]).filter(num);$("metricLabel").textContent="Peak "+measure;$("metricValue").textContent=values.length?fmt(Math.max(...values)):"-";$("metricFoot").textContent="Selected profile � "+(current?.currency||"");return;}
   let items=[];
-  if(Object.hasOwn(first,"CVA")){const net=rows.filter(r=>!r.TradeId),source=net.length?net:[first];items=["CVA","DVA","FBA","FCA","MVA","COLVA"].map(k=>({label:k,value:source.reduce((s,r)=>s+(num(r[k])?r[k]:0),0)}));$("chartLegend").textContent="Netting-level rows only; native component signs, no double-counting.";$("metricLabel").textContent="CVA";$("metricValue").textContent=fmt(items[0].value);}
+  if(Object.hasOwn(first,"CVA")){const net=rows.filter(r=>!r.TradeId),source=net.length?net:[first];items=["CVA","DVA","FBA","FCA","MVA","COLVA"].map(k=>({label:k,value:source.some(r=>num(r[k]))?source.reduce((s,r)=>s+(num(r[k])?r[k]:0),0):null}));$("chartLegend").textContent="Netting-level rows only; native component signs, no double-counting.";$("metricLabel").textContent="CVA";$("metricValue").textContent=fmt(items[0].value);}
   else if(Object.keys(first).some(k=>k.startsWith("Quantile_"))){const totals=rows.filter(r=>r.RiskClass==="All"&&r.RiskType==="All"),selected=totals.length?totals:[first];items=selected.slice(0,12).flatMap(r=>Object.keys(r).filter(k=>/^Quantile_0\.(010000|050000)$/.test(k)).map(k=>({label:(r.Portfolio||"All")+" "+k,value:r[k]})));$("chartLegend").textContent="Signed lower-tail P&L quantiles from ORE. Negative denotes loss.";}
   else{const vkey=["ScheduleIM","InitialMargin","NPV(Base)"].find(k=>Object.hasOwn(first,k));if(vkey){let selected=rows.filter(r=>(r.ProductClass==="All"||r.ProductClass==="AllProducts")&&(r.RiskClass==="All"||!r.RiskClass));if(!selected.length)selected=rows;items=selected.slice(0,12).map(r=>({label:[r.Portfolio||r.TradeId,r.ProductClass,r.SimmSide||r.Side,r.Regulation].filter(Boolean).join(" / "),value:r[vkey]}));$("chartLegend").textContent="Individual native report rows; totals and components are not added together.";}}
   bars($("nativeChart"),items);
@@ -91,7 +92,7 @@ $("nativeReport").onchange=renderReport;$("reportSearch").oninput=renderReport;$
 $("caseId").onchange=setCase;
 $("crifFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>5000000){$("nativeError").textContent="CRIF must be below 5 MB.";return;}crif=await f.text();$("crifName").textContent=f.name;};$("clearCrif").onclick=()=>{crif=null;$("crifFile").value="";$("crifName").textContent="No file selected";};
 $("runNative").onclick=async()=>{if(job)return;$("nativeError").textContent="";$("runNative").disabled=true;$("caseId").disabled=true;const key=$("caseId").value;
-  try{const p={case:key,portfolio:$("advPortfolio").value,samples:Number($("paths").value),quantile:Number($("pfeQuantile").value),marketEdits:overrides()};for(const k of ["irSigma","reversion","counterpartyHazard","ownHazard","recovery"])p[k]=Number($(k).value);if(crif&&["simm","schedule"].includes(key))p.crif=crif;
+  try{const p={case:key,portfolio:$("advPortfolio").value,samples:Number($("paths").value),quantile:Number($("pfeQuantile").value),marketEdits:overrides()};for(const k of ["irSigma","fxSigma","reversion","counterpartyHazard","ownHazard","recovery"])p[k]=Number($(k).value);if(crif&&["simm","schedule"].includes(key))p.crif=crif;
     job=(await api("/api/advanced-risk/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)})).jobId;
     while(job){await new Promise(r=>setTimeout(r,900));const status=await api("/api/advanced-risk/job/"+job);$("nativeStatus").textContent=status.state.toUpperCase();$("nativeProgress").textContent=status.step;if(status.state==="failed")throw Error(status.error);if(status.state==="complete"){saved[key]=status.result;showResult(status.result);break;}}
   }catch(e){$("nativeError").textContent=e.message;$("nativeStatus").textContent="FAILED";}
