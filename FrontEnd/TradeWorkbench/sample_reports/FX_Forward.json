@@ -1,0 +1,200 @@
+{
+  "elapsedMs": 4096,
+  "reportingCurrency": "USD",
+  "reports": {
+    "npv": [
+      {
+        "BaseCurrency": "USD",
+        "CounterParty": "CPTY",
+        "Maturity": "2033-02-24",
+        "MaturityTime": 8.038356164383561,
+        "NPV": 75278.05374881814,
+        "NPV(Base)": 75278.05374881814,
+        "NettingSet": "NS",
+        "Notional": 1100000.0,
+        "Notional(Base)": 1100000.0,
+        "NotionalCurrency": "USD",
+        "NpvCurrency": "USD",
+        "TradeId": "FXFWD_EURUSD_10Y",
+        "TradeType": "FxForward"
+      }
+    ],
+    "cashflow": [
+      {
+        "Accrual": 3.4028234663852886e+38,
+        "AccrualEndDate": "null date",
+        "AccrualStartDate": "null date",
+        "AccruedAmount": 3.4028234663852886e+38,
+        "Amount": 1205015.684715912,
+        "Amount(Base)": 3.4028234663852886e+38,
+        "BaseCurrency": "USD",
+        "CapStrike": 3.4028234663852886e+38,
+        "CapVolatility": 3.4028234663852886e+38,
+        "CashflowNo": 1,
+        "Coupon": 3.4028234663852886e+38,
+        "Currency": "USD",
+        "DiscountFactor": 0.7168267669011542,
+        "DiscountFactor(Base)": 3.4028234663852886e+38,
+        "EffectiveCapVolatility": 3.4028234663852886e+38,
+        "EffectiveFloorVolatility": 3.4028234663852886e+38,
+        "FXRate(Local-Base)": 1.0,
+        "FloorStrike": 3.4028234663852886e+38,
+        "FloorVolatility": 3.4028234663852886e+38,
+        "FlowType": "Notional",
+        "LegNo": 0,
+        "Notional": 3.4028234663852886e+38,
+        "PayDate": "2033-02-24",
+        "PresentValue": 863787.4973400878,
+        "PresentValue(Base)": 863787.4973400878,
+        "TradeId": "FXFWD_EURUSD_10Y",
+        "Type": "FxForward",
+        "fixingDate": "2033-02-18",
+        "fixingValue": 1.205015684715912
+      },
+      {
+        "Accrual": 3.4028234663852886e+38,
+        "AccrualEndDate": "null date",
+        "AccrualStartDate": "null date",
+        "AccruedAmount": 3.4028234663852886e+38,
+        "Amount": -1100000.0,
+        "Amount(Base)": 3.4028234663852886e+38,
+        "BaseCurrency": "USD",
+        "CapStrike": 3.4028234663852886e+38,
+        "CapVolatility": 3.4028234663852886e+38,
+        "CashflowNo": 1,
+        "Coupon": 3.4028234663852886e+38,
+        "Currency": "USD",
+        "DiscountFactor": 0.7168267669011542,
+        "DiscountFactor(Base)": 3.4028234663852886e+38,
+        "EffectiveCapVolatility": 3.4028234663852886e+38,
+        "EffectiveFloorVolatility": 3.4028234663852886e+38,
+        "FXRate(Local-Base)": 1.0,
+        "FloorStrike": 3.4028234663852886e+38,
+        "FloorVolatility": 3.4028234663852886e+38,
+        "FlowType": "Notional",
+        "LegNo": 1,
+        "Notional": 3.4028234663852886e+38,
+        "PayDate": "2033-02-24",
+        "PresentValue": -788509.4435912697,
+        "PresentValue(Base)": -788509.4435912697,
+        "TradeId": "FXFWD_EURUSD_10Y",
+        "Type": "FxForward",
+        "fixingDate": "2033-02-18",
+        "fixingValue": 1.0
+      }
+    ],
+    "risk_factors": [
+      {
+        "RiskFactorName": "EUR|USD",
+        "RiskFactorType": "DiscountCurve"
+      },
+      {
+        "RiskFactorName": "EURUSD",
+        "RiskFactorType": "FXSpot"
+      }
+    ],
+    "tradewise_risk_factors": [
+      {
+        "RiskFactorName": "EUR",
+        "RiskFactorType": "DiscountCurve",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      },
+      {
+        "RiskFactorName": "USD",
+        "RiskFactorType": "DiscountCurve",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      },
+      {
+        "RiskFactorName": "EURUSD",
+        "RiskFactorType": "FXSpot",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      }
+    ],
+    "market_objects": [
+      {
+        "MarketObjectName": "EUR|USD",
+        "MarketObjectType": "DiscountCurve"
+      },
+      {
+        "MarketObjectName": "EUR-ESTER|USD-SOFR",
+        "MarketObjectType": "IndexCurve"
+      },
+      {
+        "MarketObjectName": "EURUSD|USDEUR",
+        "MarketObjectType": "FXSpot"
+      }
+    ],
+    "tradewise_market_objects": [
+      {
+        "MarketObjectName": "EUR",
+        "MarketObjectType": "DiscountCurve",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      },
+      {
+        "MarketObjectName": "USD",
+        "MarketObjectType": "DiscountCurve",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      },
+      {
+        "MarketObjectName": "EUR-ESTER",
+        "MarketObjectType": "IndexCurve",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      },
+      {
+        "MarketObjectName": "USD-SOFR",
+        "MarketObjectType": "IndexCurve",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      },
+      {
+        "MarketObjectName": "EURUSD",
+        "MarketObjectType": "FXSpot",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      },
+      {
+        "MarketObjectName": "USDEUR",
+        "MarketObjectType": "FXSpot",
+        "TradeId": "FXFWD_EURUSD_10Y"
+      }
+    ],
+    "underlying_indices": [],
+    "pricingstats": [
+      {
+        "AverageTiming": 137,
+        "CumulativeTiming": 137,
+        "NumberOfPricings": 1,
+        "TradeId": "FXFWD_EURUSD_10Y",
+        "TradeType": "FxForward"
+      }
+    ]
+  },
+  "runId": "f85c74f6-0cb2-4e52-a6f3-550bc0ae6607",
+  "sampleId": "FX_Forward:0",
+  "tradeId": "FXFWD_EURUSD_10Y",
+  "tradeType": "FxForward",
+  "valuationDate": "2025-02-10",
+  "reportRowCounts": {
+    "additional_results": 28,
+    "additional_results_path_level": 0,
+    "assetmodel_calibration": 0,
+    "assetmodel_calibration_detail": 0,
+    "cashflow": 2,
+    "counterparties": 1,
+    "dividends": 0,
+    "fixings": 3496,
+    "market_objects": 3,
+    "marketdata": 51299,
+    "netting_sets": 1,
+    "npv": 1,
+    "pricingstats": 1,
+    "risk_factors": 2,
+    "runtimes": 4,
+    "swap_indices": 0,
+    "todaysmarketcalibration": 1351,
+    "todaysmarketcalibration_cashflows": 8245,
+    "trade_types": 1,
+    "tradewise_market_objects": 6,
+    "tradewise_risk_factors": 3,
+    "underlying_indices": 0
+  },
+  "note": "Actual ORE 1.8.18.0 output; archived deal-level report subset. Full reports are available from the live run."
+}
