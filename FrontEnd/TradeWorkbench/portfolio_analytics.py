@@ -9,6 +9,7 @@ import threading
 import uuid
 from datetime import date
 from functools import lru_cache
+from pathlib import Path
 
 from flask import Blueprint, jsonify, request
 
@@ -286,6 +287,17 @@ def register_risk_routes(app, runner, run_lock):
                     data = json.loads(row[0])
                     data["stale"] = data["revision"] != rev
                     results[mode] = data
+                elif rev == 1:
+                    # The untouched seven-deal demonstration book may show verified archived output.
+                    path = Path(__file__).resolve().parent / "sample_reports" / ("portfolio_risk_" + mode + ".json")
+                    if path.is_file():
+                        data = json.loads(path.read_text(encoding="utf-8"))
+                        ids = {r[0] for r in conn.execute("SELECT trade_id FROM bookings")}
+                        if data["revision"] == rev and {r["tradeId"] for r in data["trades"]} == ids:
+                            data["reference"] = True
+                            data["stale"] = False
+                            data.setdefault("marketEdits", {})
+                            results[mode] = data
             return jsonify({"revision": rev, "results": results})
 
     @bp.post("/api/portfolio-risk/run")
