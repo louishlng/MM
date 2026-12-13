@@ -267,6 +267,10 @@ def market_data(asset="all"):
 def portfolio_risk():
     return render_template("portfolio_risk.html", active_page="risk")
 
+@app.get("/trade-blotter")
+def trade_blotter():
+    return render_template("blotter.html", active_page="blotter")
+
 
 @app.get("/api/health")
 def health():
@@ -313,6 +317,10 @@ def price():
 from product_samples import register_product_routes
 
 register_product_routes(app, _run_ore_application, RUN_LOCK)
+
+from blotter import register_blotter_routes
+
+register_blotter_routes(app, _run_ore_application, RUN_LOCK)
 
 
 def main() -> None:
