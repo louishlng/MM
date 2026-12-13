@@ -2,38 +2,241 @@
 {% block title %}MM | Portfolio Risk{% endblock %}
 {% block content %}
 <header class="topbar">
-  <div><div class="eyebrow">Risk analytics / Portfolio workspace</div><div class="page-heading"><h1>Portfolio Risk</h1><span class="version-badge">MM 1.2.0</span></div>
-    <p class="subtitle">Portfolio aggregation, market risk, counterparty exposure, valuation adjustments and margin.</p></div>
-  <div class="top-actions"><div class="engine-pill"><i class="dot"></i> ADVANCED RISK ANALYTICS PLANNED</div><a class="btn btn-secondary" href="{{ url_for('index') }}">Trade Valuation →</a></div>
+  <div><div class="eyebrow">Portfolio analytics / Risk workbench</div><div class="page-heading"><h1>Portfolio Risk</h1><span class="version-badge">MM 1.3.0</span></div><p class="subtitle">Book explorer, sensitivity ladders, scenario revaluation and deal-level drill-down.</p></div>
+  <div class="top-actions"><div class="date-pill">AS OF <strong id="riskDate">2025-02-10</strong></div><a class="btn btn-secondary" href="{{ url_for('trade_blotter') }}">Trade Blotter →</a></div>
 </header>
-<div class="risk-overview">
-  <div class="kpi violet"><div class="kpi-label">Portfolio NPV</div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting portfolio input</div></div>
-  <div class="kpi teal"><div class="kpi-label">Portfolio trades</div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting portfolio input</div></div>
-  <div class="kpi"><div class="kpi-label">Market risk</div><div class="kpi-value">—</div><div class="kpi-foot">Analytics planned</div></div>
-  <div class="kpi"><div class="kpi-label">Counterparty risk</div><div class="kpi-value">—</div><div class="kpi-foot">Analytics planned</div></div>
-</div>
-<section class="panel" style="margin-bottom:14px">
-  <div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Portfolio setup</div><span class="panel-meta">PLANNED WORKSPACE</span></div>
+<section class="panel risk-analytics-panel">
+  <div class="panel-head"><div class="panel-title"><span class="mark">◎</span> Portfolio analytics scope</div><span class="panel-meta" id="jobStatus">READY</span></div>
   <div class="panel-body">
-    <div class="message">Portfolio valuation and NPV aggregation are available in the Trade Blotter. Advanced risk calculations remain planned and require dedicated risk configurations.</div>
-    <div class="market-toolbar"><a class="btn btn-primary" href="{{ url_for('trade_blotter') }}">Open portfolio valuation &amp; analytics →</a></div>
-    <div class="form-grid" style="margin-top:12px">
-      <div class="field"><label>PORTFOLIO</label><input disabled value="Not loaded"></div>
-      <div class="field"><label>VALUATION DATE</label><input disabled value="—"></div>
-      <div class="field"><label>REPORTING CCY</label><input disabled value="—"></div>
-      <div class="field"><label>SCENARIO SET</label><input disabled value="Not configured"></div>
-      <div class="field"><label>NETTING SET</label><input disabled value="Not configured"></div>
-      <div class="field"><label>RESULT STATUS</label><input disabled value="Not calculated"></div>
+    <div class="blotter-control-grid">
+      <div class="field"><label for="riskScope">PORTFOLIO</label><select id="riskScope"><option value="">Whole book</option></select></div>
+      <div class="field"><label for="riskCurrency">REPORTING CURRENCY</label><select id="riskCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></div>
+      <div class="field"><label>MARKET DATA</label><span class="inline-value" id="riskMarket">Historical snapshot</span></div>
+      <div class="field"><label>CALCULATION</label><button class="btn btn-primary risk-run" id="runOverview">Calculate book sensitivities</button></div>
     </div>
+    <div class="risk-progress" id="progressWrap" hidden><span id="riskProgress"></span></div><div id="jobDetail" class="risk-note">Choose a portfolio and run the relevant risk calculation. All shock results are actual repriced NPVs.</div>
+    <div class="validation" id="riskError" role="status"></div>
   </div>
 </section>
-<div class="section-head"><h2>Portfolio analytics modules</h2><span>Capability placeholders</span></div>
-<div class="risk-module-grid">
-  <article class="risk-module"><span class="badge">Planned</span><h3>Portfolio valuation &amp; aggregation</h3><p>Net and gross NPV, trade counts and valuation composition.</p><ul><li>Asset class, currency and desk breakdown</li><li>Counterparty and netting set hierarchy</li><li>Trade-level drill-down</li></ul></article>
-  <article class="risk-module"><span class="badge">Planned</span><h3>Sensitivities</h3><p>Trade and portfolio risk factor sensitivities.</p><ul><li>IR DV01 and curve buckets</li><li>FX/equity delta, gamma and vega</li><li>Risk factor and currency aggregation</li></ul></article>
-  <article class="risk-module"><span class="badge">Planned</span><h3>Stress &amp; scenarios</h3><p>Historical and hypothetical market scenarios.</p><ul><li>Shock scenario selection</li><li>Stressed NPV and scenario P&amp;L</li><li>Scenario contributions by trade</li></ul></article>
-  <article class="risk-module"><span class="badge">Planned</span><h3>VaR &amp; expected shortfall</h3><p>Market risk measures and loss distributions.</p><ul><li>Confidence level and holding period</li><li>Historical or parametric risk measures</li><li>Tail risk analysis</li></ul></article>
-  <article class="risk-module"><span class="badge">Planned</span><h3>Exposure &amp; XVA</h3><p>Counterparty exposure and valuation adjustments.</p><ul><li>Expected exposure and PFE profiles</li><li>CVA, DVA and FVA</li><li>Collateral and netting</li></ul></article>
-  <article class="risk-module"><span class="badge">Planned</span><h3>Margin &amp; capital</h3><p>Initial margin and capital measures.</p><ul><li>SIMM and margin decomposition</li><li>Credit and market risk capital</li><li>Portfolio reporting</li></ul></article>
+<div class="risk-overview">
+  <div class="kpi teal"><div class="kpi-label">Book NPV</div><div class="kpi-value" id="bookNpv">—</div><div class="kpi-foot" id="bookNpvFoot">Reporting currency</div></div>
+  <div class="kpi"><div class="kpi-label">Booked positions</div><div class="kpi-value" id="bookTrades">—</div><div class="kpi-foot" id="bookPortfolios">Portfolio scope</div></div>
+  <div class="kpi violet"><div class="kpi-label">Scenario P&amp;L</div><div class="kpi-value" id="bookScenario">—</div><div class="kpi-foot">Latest matching scenario</div></div>
+  <div class="kpi"><div class="kpi-label">Sensitivity coverage</div><div class="kpi-value" id="bookCoverage">—</div><div class="kpi-foot">Selected book</div></div>
 </div>
+<div class="result-tabs risk-tabs">
+  <button class="tab active" data-risk-tab="explorer">Book Explorer</button><button class="tab" data-risk-tab="ladders">Risk Ladders</button><button class="tab" data-risk-tab="scenario">Scenario Analysis</button>
+</div>
+<div id="risk-tab-explorer" class="risk-tab">
+  <section class="panel risk-analytics-panel">
+    <div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Book explorer</div><span class="panel-meta" id="explorerStatus">BOOK POSITIONS</span></div>
+    <div class="panel-body">
+      <div class="blotter-control-grid">
+        <div class="field"><label for="groupBy">GROUP BY</label><select id="groupBy"><option value="assetClass">Asset class</option><option value="portfolio">Portfolio</option><option value="tradeType">Product type</option><option value="npvCurrency">NPV currency</option><option value="counterparty">Counterparty</option><option value="nettingSet">Netting set</option></select></div>
+        <div class="field"><label for="chartMeasure">CHART MEASURE</label><select id="chartMeasure"><option value="baseNpv">NPV</option><option value="pnl">Scenario P&amp;L</option><option value="delta">Equity delta (+1%)</option><option value="gamma">Equity gamma (±1%)</option><option value="vega">Lognormal vega (+1pt)</option><option value="normalVega">Normal vega (+1bp)</option><option value="dv01">DV01 (+1bp)</option><option value="cs01">CS01 (+1bp)</option><option value="fxa">USD FX sensitivity (+1%)</option></select></div>
+        <div class="field"><label>DEAL DETAILS</label><div class="market-toolbar"><button class="btn btn-secondary" id="expandBook">Expand all</button><button class="btn btn-secondary" id="collapseBook">Collapse</button></div></div>
+        <div class="field"><label>EXPORT</label><button class="btn btn-secondary" id="exportBook">Export deal metrics CSV</button></div>
+      </div>
+      <div class="risk-workspace" style="margin-top:12px">
+        <div class="risk-plot" id="bookChart"></div>
+        <div class="risk-matrix-wrap"><table class="data-table risk-matrix"><thead><tr><th>GROUP / DEAL</th><th>NPV</th><th>Scenario P&amp;L</th><th>Delta</th><th>Gamma</th><th>Vega</th><th>Normal vega</th><th>Theta</th><th>DV01</th><th>CS01</th><th>FX sensitivity</th></tr></thead><tbody id="bookMatrix"></tbody></table></div>
+      </div>
+      <p class="risk-note">Click a group to drill down to product and deal. All monetary values are in the selected reporting currency. Delta and gamma are finite differences for ±1% equity quote movements, not share quantities. FX sensitivity is P&amp;L under +1% USD strength, not FX exposure. Theta requires a consistent time roll and is unavailable in this version.</p>
+    </div>
+  </section>
+</div>
+<div id="risk-tab-ladders" class="risk-tab hidden">
+  <div class="risk-grid-two">
+    <section class="panel risk-analytics-panel"><div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Rates ladder</div><span class="panel-meta">DV01 · +1BP</span></div>
+      <div class="panel-body">
+        <div class="field"><label for="rateCurrencies">SELECT QUOTE CURRENCIES (UP TO FOUR)</label><select class="risk-select-multi" id="rateCurrencies" multiple size="3"><option selected>USD</option><option selected>EUR</option></select></div>
+        <div class="risk-view-header"><button class="btn btn-primary risk-run" id="runRates">Calculate rate ladder</button><div class="market-toolbar"><button class="btn btn-secondary" data-grid-view="rates:table">Table</button><button class="btn btn-secondary" data-grid-view="rates:chart">Chart</button></div></div>
+        <div class="risk-matrix-wrap" id="ratesTable"></div><div class="risk-plot hidden" id="ratesChart"></div>
+        <p class="risk-note" id="ratesDetail">Direct rate quote shifts by currency and tenor. Futures price and basis ratio quotes are excluded.</p>
+      </div>
+    </section>
+    <section class="panel risk-analytics-panel"><div class="panel-head"><div class="panel-title"><span class="mark">◫</span> Vega grid</div><span class="panel-meta">VOLATILITY BY EXPIRY</span></div>
+      <div class="panel-body">
+        <div class="field"><label for="volKind">VOLATILITY QUOTE CONVENTION</label><select id="volKind"><option value="logvol">Lognormal: +1 absolute vol point</option><option value="normalvol">Normal: +1bp absolute</option></select></div>
+        <div class="risk-view-header"><button class="btn btn-primary risk-run" id="runVega">Calculate vega grid</button><div class="market-toolbar"><button class="btn btn-secondary" data-grid-view="vega:table">Table</button><button class="btn btn-secondary" data-grid-view="vega:chart">Chart</button></div></div>
+        <div class="risk-matrix-wrap" id="vegaTable"></div><div class="risk-plot hidden" id="vegaChart"></div>
+        <p class="risk-note" id="vegaDetail">Reprice explicit volatility quotes by expiry bucket; rows aggregate by booked trade asset class. Option price-sourced vol surfaces are not directly bumped.</p>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="risk-tab-scenario" class="risk-tab hidden">
+  <section class="panel risk-analytics-panel">
+    <div class="panel-head"><div class="panel-title"><span class="mark">⌁</span> Scenario builder</div><span class="panel-meta">HYPOTHETICAL QUOTE SHOCKS</span></div>
+    <div class="panel-body">
+      <div class="scenario-presets" id="presetButtons"><button class="btn btn-secondary active" data-preset="custom">Custom</button><button class="btn btn-secondary" data-preset="selloff">Equity sell-off</button><button class="btn btn-secondary" data-preset="hike">Rate hike shock</button><button class="btn btn-secondary" data-preset="fx">USD strength</button><button class="btn btn-secondary" data-preset="crisis">Cross-asset crisis</button><button class="btn btn-secondary" data-preset="rally">Soft-landing rally</button></div>
+      <div class="scenario-sliders">
+        <div class="scenario-slider"><div class="scenario-value"><label for="shockEquity">Equities</label><span id="shockEquityValue">-5%</span></div><input id="shockEquity" type="range" min="-50" max="30" step="1" value="-5"><div class="bounds"><span>-50%</span><span>+30%</span></div></div>
+        <div class="scenario-slider"><div class="scenario-value"><label for="shockRates">Rates</label><span id="shockRatesValue">+25bp</span></div><input id="shockRates" type="range" min="-200" max="300" step="5" value="25"><div class="bounds"><span>-200bp</span><span>+300bp</span></div></div>
+        <div class="scenario-slider"><div class="scenario-value"><label for="shockCredit">Credit spreads</label><span id="shockCreditValue">+25bp</span></div><input id="shockCredit" type="range" min="-100" max="400" step="5" value="25"><div class="bounds"><span>-100bp</span><span>+400bp</span></div></div>
+        <div class="scenario-slider"><div class="scenario-value"><label for="shockFx">USD strength</label><span id="shockFxValue">+2%</span></div><input id="shockFx" type="range" min="-15" max="15" step=".5" value="2"><div class="bounds"><span>-15%</span><span>+15%</span></div></div>
+      </div>
+      <div class="market-toolbar" style="margin-top:12px"><button class="btn btn-primary risk-run" id="runScenario">Run scenario revaluation →</button><button class="btn btn-secondary" id="resetScenario">Reset shocks</button><button class="btn btn-secondary" id="exportScenario">Export scenario CSV</button></div>
+      <p class="risk-note">Equity shock applies to explicit equity spot and forward quotes; rates to direct rate quotes; credit to CDS spreads; USD strength to USD-linked spot and forward-point quotes. The engine rebuilds the market for each isolated factor and the combined scenario. No simulated position or client data is inserted.</p>
+    </div>
+  </section>
+  <div class="risk-overview">
+    <div class="kpi"><div class="kpi-label">Book NPV before</div><div class="kpi-value" id="scenarioBefore">—</div><div class="kpi-foot" id="scenarioScope">Awaiting scenario</div></div>
+    <div class="kpi teal"><div class="kpi-label">Book NPV after</div><div class="kpi-value" id="scenarioAfter">—</div><div class="kpi-foot">Combined ORE revaluation</div></div>
+    <div class="kpi violet"><div class="kpi-label">Scenario P&amp;L</div><div class="kpi-value" id="scenarioPnl">—</div><div class="kpi-foot">After minus before</div></div>
+    <div class="kpi"><div class="kpi-label">Interaction / residual</div><div class="kpi-value" id="scenarioResidual">—</div><div class="kpi-foot">Combined minus isolated P&amp;Ls</div></div>
+  </div>
+  <div class="risk-grid-two">
+    <section class="panel risk-analytics-panel"><div class="panel-head"><div class="panel-title"><span class="mark">⌁</span> What drives P&amp;L</div><span class="panel-meta">BY FACTOR</span></div><div class="panel-body"><div class="risk-plot" id="scenarioFactors"></div></div></section>
+    <section class="panel risk-analytics-panel"><div class="panel-head"><div class="panel-title"><span class="mark">▥</span> Scenario P&amp;L allocation</div><span class="panel-meta">BY GROUP</span></div><div class="panel-body"><div class="field"><label for="scenarioGroup">GROUP BY</label><select id="scenarioGroup"><option value="npvCurrency">NPV currency</option><option value="portfolio">Portfolio</option><option value="assetClass">Asset class</option><option value="counterparty">Counterparty</option></select></div><div class="risk-plot" id="scenarioGroups" style="margin-top:8px"></div></div></section>
+  </div>
+  <section class="panel risk-analytics-panel">
+    <div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Drill-down to deal level</div><span class="panel-meta">BEFORE · FACTORS · AFTER</span></div>
+    <div class="panel-body"><div class="market-toolbar"><button class="btn btn-secondary" id="expandScenario">Expand all</button><button class="btn btn-secondary" id="collapseScenario">Collapse</button></div>
+      <div class="risk-matrix-wrap"><table class="data-table risk-matrix"><thead><tr><th>ASSET CLASS / PRODUCT / DEAL</th><th>NPV BEFORE</th><th>EQUITY</th><th>RATES</th><th>CREDIT</th><th>FX</th><th>INTERACTION</th><th>P&amp;L</th><th>NPV AFTER</th></tr></thead><tbody id="scenarioMatrix"></tbody></table></div>
+      <p class="risk-note" id="scenarioResultNote">No scenario has been run for the selected scope.</p>
+    </div>
+  </section>
+</div>
+<section class="panel risk-analytics-panel"><div class="panel-head"><div class="panel-title"><span class="mark">≡</span> Revaluation diagnostics</div><span class="panel-meta" id="diagnosticMode">NO RUN SELECTED</span></div><div class="panel-body"><div class="risk-diagnostics" id="diagnostics"><div class="message">Calculation and quote coverage details will appear after a run.</div></div><p class="risk-note">Unavailable or failed shock results are shown as dashes, never replaced with estimated values. Historical P&amp;L, exposure simulations, XVA, VaR and margin remain separate future workstreams.</p></div></section>
+{% endblock %}
+{% block scripts %}
+<script>
+const $=id=>document.getElementById(id), STORAGE="mm-market-edits-v12", buckets=["0-1Y","1-3Y","3-5Y","5-10Y","10Y+"];
+const names={rates:"Rates",fx:"FX",equity:"Equity",structured:"Structured products"}, metrics=["baseNpv","pnl","delta","gamma","vega","normalVega","theta","dv01","cs01","fxa"], scMetrics=["baseNpv","equity","rates","credit","fx","interaction","pnl","scenarioNpv"];
+let book={trades:[],portfolios:[],run:null,revision:0}, saved={}, activeJob=null, lastMode="overview", expandedBook=new Set(), expandedScenario=new Set(), gridView={rates:"table",vega:"table"};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>typeof v==="number"&&Number.isFinite(v);
+const fmt=v=>num(v)?v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
+function total(rows,k){return rows.length&&rows.every(r=>num(r[k]))?rows.reduce((a,r)=>a+r[k],0):null;}
+function availableSum(values){const good=values.filter(num);return good.length?good.reduce((a,v)=>a+v,0):null;}
+function overrides(){try{const v=JSON.parse(sessionStorage.getItem(STORAGE)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch{return {};}}
+async function api(url,opts){const r=await fetch(url,opts);const data=await r.json();if(!r.ok)throw Error(data.error||"Request failed");return data;}
+function groupLabel(row,k){const v=row[k];if(k==="assetClass")return names[v]||v||"Unspecified";return String(v||"Unspecified");}
+function grouped(rows,k){const result=new Map();rows.forEach(r=>{const key=groupLabel(r,k);if(!result.has(key))result.set(key,[]);result.get(key).push(r)});return [...result.entries()].sort((a,b)=>a[0].localeCompare(b[0]));}
+function matching(mode){const d=saved[mode];if(!d||d.stale||d.revision!==book.revision||String(d.portfolio||"")!==$("riskScope").value||d.baseCurrency!==$("riskCurrency").value)return null;return d;}
+function initialRows(){
+  const scope=$("riskScope").value,ccy=$("riskCurrency").value,valid=book.run&&!book.run.stale&&book.run.baseCurrency===ccy;
+  return book.trades.filter(r=>!scope||r.portfolio===scope).map(r=>({...r,baseNpv:valid?r.valuation?.npvBase??null:null,npvCurrency:valid?r.valuation?.npvCurrency:null}));
+}
+function explorerRows(){
+  const risk=matching("overview"),scenario=matching("scenario"),chosen=risk||scenario;
+  const pnl=(!risk||!scenario||risk.marketSignature===scenario.marketSignature)?new Map((scenario?.trades||[]).map(r=>[r.tradeId,r.pnl])):new Map();
+  return (chosen?.trades||initialRows()).map(r=>({...r,pnl:pnl.get(r.tradeId)??null}));
+}
+function barChart(node,items,onSelect){
+  const valid=items.filter(i=>num(i.value)),max=Math.max(1,...valid.map(i=>Math.abs(i.value)));
+  if(!items.length){node.innerHTML='<div class="risk-empty">No positions available.</div>';return;}
+  node.innerHTML=items.map((i,index)=>'<div class="risk-bar-item"><button class="risk-bar-label" data-bar="'+index+'">'+esc(i.label)+'</button><div class="risk-bar-track"><div class="risk-bar-fill '+(num(i.value)&&i.value<0?"loss":"")+'" style="width:'+(num(i.value)?Math.abs(i.value)/max*100:0)+'%"></div></div><span class="risk-bar-value '+(num(i.value)?(i.value<0?"negative":i.value>0?"positive":""):"")+'">'+esc(fmt(i.value))+'</span></div>').join("");
+  node.onclick=onSelect?e=>{const b=e.target.closest("[data-bar]");if(b)onSelect(items[Number(b.dataset.bar)]);}:null;
+}
+function cell(v){return '<td class="'+(num(v)?(v<0?"negative":v>0?"positive":""):"heat-none")+'">'+esc(fmt(v))+'</td>';}
+function buildTree(rows,k,keys,expanded,target,prefix){
+  let html="";
+  function groupRow(label,sub,path,level){
+    const open=expanded.has(path),toggle='<button class="group-toggle" data-toggle="'+esc(path)+'">'+(open?"▾":"▸")+" "+esc(label)+" · "+sub.length+'</button>';
+    html+='<tr class="group-row"><td style="padding-left:'+Math.min(34,7+level*12)+'px">'+toggle+'</td>'+keys.map(m=>cell(total(sub,m))).join("")+'</tr>';
+    return open;
+  }
+  for(const [label,sub] of grouped(rows,k)){
+    const path=prefix+JSON.stringify([label]);
+    if(groupRow(label,sub,path,0)){
+      const productGroups=k==="tradeType"?[[label,sub]]:grouped(sub,"tradeType");
+      for(const [type,deals] of productGroups){
+        const child=prefix+JSON.stringify([label,type]);
+        if(k==="tradeType"||groupRow(type,deals,child,1)){
+          for(const r of deals)html+='<tr class="trade-child"><td title="'+esc(r.label||r.tradeId)+'">'+esc(r.tradeId)+" · "+esc(r.label||r.tradeType)+'</td>'+keys.map(m=>cell(r[m])).join("")+'</tr>';
+        }
+      }
+    }
+  }
+  if(rows.length)html+='<tr class="grand-row"><td>Total book</td>'+keys.map(m=>cell(total(rows,m))).join("")+'</tr>';
+  $(target).innerHTML=html||'<tr><td colspan="'+(keys.length+1)+'">No positions in selected scope.</td></tr>';
+}
+function expandAll(rows,k,set,prefix){
+  grouped(rows,k).forEach(([label,sub])=>{set.add(prefix+JSON.stringify([label]));grouped(sub,"tradeType").forEach(([type])=>set.add(prefix+JSON.stringify([label,type])));});
+}
+function renderExplorer(){
+  const rows=explorerRows(),g=$("groupBy").value,m=$("chartMeasure").value,risk=matching("overview");
+  buildTree(rows,g,metrics,expandedBook,"bookMatrix","book:");
+  barChart($("bookChart"),grouped(rows,g).map(([label,sub])=>({label,value:total(sub,m)})),i=>{expandedBook.add("book:"+JSON.stringify([i.label]));renderExplorer();});
+  $("explorerStatus").textContent=risk?risk.baseCurrency+" · REPRICED SENSITIVITIES":"BOOK POSITIONS · AWAITING RISK RUN";
+  $("bookNpv").textContent=fmt(total(rows,"baseNpv"));$("bookNpvFoot").textContent=$("riskCurrency").value+" · selected scope";
+  $("bookTrades").textContent=rows.length.toLocaleString("en-US");$("bookPortfolios").textContent=new Set(rows.map(r=>r.portfolio)).size+" portfolios";
+  $("bookScenario").textContent=fmt(total(rows,"pnl"));
+  $("bookCoverage").textContent=risk?risk.trades.filter(r=>num(r.baseNpv)).length+" / "+risk.trades.length:"—";
+}
+function renderGrid(mode){
+  const data=matching(mode),table=$(mode+"Table"),chart=$(mode+"Chart");
+  if(!data){table.innerHTML='<div class="risk-empty">Run this ladder for the selected book.</div>';chart.innerHTML='<div class="risk-empty">No risk run.</div>';return;}
+  const groups=mode==="rates"?data.settings.currencies.map(c=>[c,data.trades]):grouped(data.trades,"assetClass");
+  const matrix=groups.map(([label,rows])=>({label,vals:buckets.map(b=>{const key=mode==="rates"?label+"/"+b:b;return total(rows.map(r=>({v:r.buckets?.[key]})),"v");})}));
+  let html='<table class="data-table risk-matrix"><thead><tr><th>'+(mode==="rates"?"Currency":"Asset class")+'</th>'+buckets.map(b=>'<th>'+b+'</th>').join("")+'<th>Available sum</th></tr></thead><tbody>';
+  const heat=v=>'<td class="'+(num(v)?(v<0?"heat-neg":v>0?"heat-pos":""):"heat-none")+'">'+esc(fmt(v))+'</td>';
+  matrix.forEach(r=>{html+='<tr><td>'+esc(r.label)+'</td>'+r.vals.map(heat).join("")+heat(availableSum(r.vals))+'</tr>';});
+  const totals=buckets.map((_,i)=>availableSum(matrix.map(r=>r.vals[i])));
+  html+='<tr class="grand-row"><td>Available sum</td>'+totals.map(heat).join("")+heat(availableSum(totals))+'</tr></tbody></table>';
+  table.innerHTML=html;barChart(chart,matrix.map(r=>({label:r.label,value:availableSum(r.vals)})));
+  $(mode+"Detail").textContent=(mode==="rates"?"Direct rate quote DV01 by currency and tenor, +1bp.":"Expiry bucket "+(data.settings.volKind==="normalvol"?"normal volatility +1bp":"lognormal volatility +1 point")+".")+" Reporting currency "+data.baseCurrency+". Available sums omit unavailable buckets; they are not exact parallel shocks.";
+}
+const presetValues={custom:[-5,25,25,2],selloff:[-20,25,50,2],hike:[-10,100,50,3],fx:[-5,25,50,10],crisis:[-30,-100,200,8],rally:[10,-50,-25,-3]};
+const sliderIds=["shockEquity","shockRates","shockCredit","shockFx"];
+function showSlider(){sliderIds.forEach((id,i)=>{const n=Number($(id).value);$(id+"Value").textContent=(n>0?"+":"")+n+([1,2].includes(i)?"bp":"%");});}
+function sliderValues(){return {equity:Number($("shockEquity").value),rates:Number($("shockRates").value),credit:Number($("shockCredit").value),fx:Number($("shockFx").value)};}
+function setPreset(preset){sliderIds.forEach((id,i)=>$(id).value=presetValues[preset][i]);document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active",b.dataset.preset===preset));showSlider();}
+function renderScenario(){
+  const data=matching("scenario"),rows=data?.trades||[];
+  $("scenarioBefore").textContent=fmt(total(rows,"baseNpv"));$("scenarioAfter").textContent=fmt(total(rows,"scenarioNpv"));$("scenarioPnl").textContent=fmt(total(rows,"pnl"));$("scenarioResidual").textContent=fmt(total(rows,"interaction"));$("scenarioScope").textContent=data?(data.portfolio||"Whole book")+" · "+data.baseCurrency:"Awaiting scenario";
+  barChart($("scenarioFactors"),["equity","rates","credit","fx","interaction"].map(k=>({label:({equity:"Equities",rates:"Rates",credit:"Credit spreads",fx:"USD FX",interaction:"Interaction"})[k],value:total(rows,k)})));
+  barChart($("scenarioGroups"),grouped(rows,$("scenarioGroup").value).map(([label,sub])=>({label,value:total(sub,"pnl")})));
+  buildTree(rows,"assetClass",scMetrics,expandedScenario,"scenarioMatrix","scenario:");
+  $("scenarioResultNote").textContent=data?"Calculated shocks: equity "+data.settings.scenario.equity+"%, rates "+data.settings.scenario.rates+"bp, credit "+data.settings.scenario.credit+"bp, USD strength "+data.settings.scenario.fx+"%. Combined P&L is actual revaluation, interaction is the difference from isolated moves.":"No scenario run matches the selected scope.";
+}
+function renderDiagnostics(){
+  const d=matching(lastMode);$("diagnosticMode").textContent=d?d.mode.toUpperCase()+" · "+d.diagnostics.length+" SHOCK STEPS":"NO MATCHING RUN";
+  $("diagnostics").innerHTML=d?'<table class="data-table"><thead><tr><th>Shock</th><th>Changed quotes</th><th>Status</th><th>Detail</th></tr></thead><tbody>'+d.diagnostics.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+esc(x.quoteCount)+'</td><td class="'+(x.status==="ok"?"positive":"negative")+'">'+esc(x.status)+'</td><td>'+esc(x.message??("Valued trades: "+x.valuedTrades))+'</td></tr>').join("")+'</tbody></table>':'<div class="message">No matching diagnostics yet.</div>';
+}
+function renderAll(){renderExplorer();renderGrid("rates");renderGrid("vega");renderScenario();renderDiagnostics();$("riskMarket").textContent=Object.keys(overrides()).length+" shared quote overrides · historical";}
+async function loadInitial(){
+  try{
+    const [b,c,r]=await Promise.all([api("/api/blotter"),api("/api/portfolio-risk/config"),api("/api/portfolio-risk/results")]);
+    book=b;saved=r.results;$("riskDate").textContent=b.valuationDate;
+    $("riskScope").innerHTML='<option value="">Whole book</option>'+b.portfolios.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join("");
+    $("rateCurrencies").innerHTML=c.currencies.map(x=>'<option '+(["USD","EUR"].includes(x)?"selected":"")+'>'+esc(x)+'</option>').join("");
+    renderAll();
+  }catch(e){$("riskError").textContent=e.message;}
+}
+function busy(on){document.querySelectorAll(".risk-run").forEach(b=>b.disabled=on);$("riskScope").disabled=on;$("riskCurrency").disabled=on;}
+async function run(mode,extra={}){
+  if(activeJob)return;
+  $("riskError").textContent="";busy(true);$("progressWrap").hidden=false;$("riskProgress").style.width="0%";$("jobStatus").textContent="STARTING";$("jobDetail").textContent="Preparing calculation...";
+  try{
+    const data=await api("/api/portfolio-risk/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,portfolio:$("riskScope").value,currency:$("riskCurrency").value,marketEdits:overrides(),...extra})});
+    activeJob=data.jobId;lastMode=mode;
+    while(activeJob){
+      await new Promise(resolve=>setTimeout(resolve,900));
+      const job=await api("/api/portfolio-risk/job/"+encodeURIComponent(activeJob));
+      $("jobStatus").textContent=job.state.toUpperCase();$("jobDetail").textContent=job.step+" · "+job.done+"/"+job.total+" valuation steps";$("riskProgress").style.width=(100*job.done/job.total)+"%";
+      if(job.state==="failed")throw Error(job.error||"Risk calculation failed.");
+      if(job.state==="complete"){saved[mode]=job.result;activeJob=null;renderAll();$("jobDetail").textContent="Completed. See diagnostics for any unavailable or failed shocks.";break;}
+    }
+  }catch(e){$("riskError").textContent=e.message;$("jobStatus").textContent="FAILED";}
+  finally{activeJob=null;busy(false);}
+}
+function exportRows(name,rows,keys){const head=["Portfolio","Asset class","Product type","Trade ID","NPV currency",...keys],csv=[head,...rows.map(r=>[r.portfolio,r.assetClass,r.tradeType,r.tradeId,r.npvCurrency,...keys.map(k=>r[k]??"")])].map(r=>r.map(v=>'"'+String(typeof v==="string"&&/^[=+\-@]/.test(v)?"'"+v:v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$("bookMatrix").addEventListener("click",e=>{const b=e.target.closest("[data-toggle]");if(b){const k=b.dataset.toggle;expandedBook.has(k)?expandedBook.delete(k):expandedBook.add(k);renderExplorer();}});
+$("scenarioMatrix").addEventListener("click",e=>{const b=e.target.closest("[data-toggle]");if(b){const k=b.dataset.toggle;expandedScenario.has(k)?expandedScenario.delete(k):expandedScenario.add(k);renderScenario();}});
+$("expandBook").onclick=()=>{expandAll(explorerRows(),$("groupBy").value,expandedBook,"book:");renderExplorer();};$("collapseBook").onclick=()=>{expandedBook.clear();renderExplorer();};
+$("expandScenario").onclick=()=>{expandAll(matching("scenario")?.trades||[],"assetClass",expandedScenario,"scenario:");renderScenario();};$("collapseScenario").onclick=()=>{expandedScenario.clear();renderScenario();};
+$("groupBy").onchange=()=>{expandedBook.clear();renderExplorer();};$("chartMeasure").onchange=renderExplorer;$("scenarioGroup").onchange=renderScenario;
+$("riskScope").onchange=renderAll;$("riskCurrency").onchange=renderAll;
+$("runOverview").onclick=()=>run("overview");$("runRates").onclick=()=>run("rates",{currencies:[...$("rateCurrencies").selectedOptions].map(o=>o.value)});$("runVega").onclick=()=>run("vega",{volKind:$("volKind").value});$("runScenario").onclick=()=>run("scenario",{scenario:sliderValues()});
+$("exportBook").onclick=()=>exportRows("MM-book-risk.csv",explorerRows(),metrics);
+$("exportScenario").onclick=()=>exportRows("MM-scenario.csv",matching("scenario")?.trades||[],scMetrics);
+$("presetButtons").onclick=e=>{const b=e.target.closest("[data-preset]");if(b)setPreset(b.dataset.preset);};
+sliderIds.forEach(id=>$(id).oninput=()=>{showSlider();document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active",b.dataset.preset==="custom"));});$("resetScenario").onclick=()=>setPreset("custom");
+document.querySelectorAll("[data-grid-view]").forEach(b=>b.onclick=()=>{const [mode,view]=b.dataset.gridView.split(":");gridView[mode]=view;$(mode+"Table").classList.toggle("hidden",view!=="table");$(mode+"Chart").classList.toggle("hidden",view!=="chart");});
+document.querySelectorAll("[data-risk-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-risk-tab]").forEach(t=>t.classList.toggle("active",t===b));document.querySelectorAll(".risk-tab").forEach(p=>p.classList.add("hidden"));$("risk-tab-"+b.dataset.riskTab).classList.remove("hidden");});
+showSlider();loadInitial();
+</script>
 {% endblock %}
