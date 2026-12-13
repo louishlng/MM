@@ -201,7 +201,7 @@ def _run_ore(trade: dict[str, Any], market_data: str, fixing_data: str) -> dict[
     _date_yyyymmdd(valuation_date)
     portfolio = _portfolio_xml(trade)
     market = _market_file_text(market_data, _date_yyyymmdd(valuation_date))
-    with tempfile.TemporaryDirectory(prefix="ore-workbench-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="ore-workbench-", ignore_cleanup_errors=True) as temporary:
         run_dir = Path(temporary)
         input_dir = run_dir / "Input"
         output_dir = run_dir / "Output"
@@ -224,25 +224,30 @@ def _run_ore(trade: dict[str, Any], market_data: str, fixing_data: str) -> dict[
             encoding="utf-8",
         )
 
-        started = time.perf_counter()
-        parameters = ORE.Parameters()
-        parameters.fromFile(str(input_dir / "ore.xml"))
-        ore_app = ORE.OREApp(parameters, True)
-        success = ore_app.run()
-        elapsed_ms = round((time.perf_counter() - started) * 1000)
-        if success is False:
-            raise RuntimeError("ORE returned an unsuccessful run. Review the input configuration and quote coverage.")
-        reports: dict[str, list[dict[str, Any]]] = {}
-        for name in ore_app.getReportNames():
-            report = ore_app.getReport(name)
-            reports[str(name)] = _report_to_rows(report)
-        return {
-            "runId": str(uuid.uuid4()),
-            "tradeId": str(trade.get("tradeId")),
-            "valuationDate": valuation_date,
-            "elapsedMs": elapsed_ms,
-            "reports": reports,
-        }
+        return _run_ore_application(ORE, input_dir, trade, valuation_date)
+
+
+def _run_ore_application(ORE: Any, input_dir: Path, trade: dict[str, Any], valuation_date: str) -> dict[str, Any]:
+    """Run ORE in a nested scope so SWIG objects release file handles before temp cleanup."""
+    started = time.perf_counter()
+    parameters = ORE.Parameters()
+    parameters.fromFile(str(input_dir / "ore.xml"))
+    ore_app = ORE.OREApp(parameters, True)
+    success = ore_app.run()
+    elapsed_ms = round((time.perf_counter() - started) * 1000)
+    if success is False:
+        raise RuntimeError("ORE returned an unsuccessful run. Review the input configuration and quote coverage.")
+    reports: dict[str, list[dict[str, Any]]] = {}
+    for name in ore_app.getReportNames():
+        report = ore_app.getReport(name)
+        reports[str(name)] = _report_to_rows(report)
+    return {
+        "runId": str(uuid.uuid4()),
+        "tradeId": str(trade.get("tradeId")),
+        "valuationDate": valuation_date,
+        "elapsedMs": elapsed_ms,
+        "reports": reports,
+    }
 
 
 @app.get("/")
