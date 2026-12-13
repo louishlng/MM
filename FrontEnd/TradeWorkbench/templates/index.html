@@ -1,191 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pricer | ORE Valuation Workbench</title>
-<style>
-:root{
- color-scheme:dark;
- --canvas:#0a0c0d;--navy:#0b1214;--navy2:#102023;--white:#111617;
- --ink:#eff5f4;--muted:#97abaa;--line:#263535;--surface:#151c1d;--input:#0b1011;
- --teal:#30c8c9;--teal-soft:#113739;--violet:#bd85ef;--violet-soft:#2b1b39;
- --blue:#50c7d0;--blue-soft:#103237;--red:#ff858d;--amber:#e7bd68;
- --shadow:0 10px 30px #0005
-}
-*{box-sizing:border-box}
-html{scrollbar-color:#304748 #0b1011}
-body{margin:0;background:radial-gradient(ellipse at 100% 0%,#143133 0%,transparent 36%),var(--canvas);color:var(--ink);font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-.layout{min-height:100vh;display:grid;grid-template-columns:202px minmax(0,1fr)}
-.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:25px;padding:23px 12px 16px;background:radial-gradient(ellipse at 0 100%,#0d3337 0%,transparent 46%),linear-gradient(164deg,#122326 0%,#0b1214 30%,#0b0e0f 72%,#0d191a 100%);border-right:1px solid #233132;color:var(--muted)}
-.brand{display:flex;align-items:center;gap:10px;padding:0 10px;color:#f4ffff;font-weight:750;letter-spacing:.01em}
-.brandmark{width:33px;height:33px;border-radius:8px;background:#123b3e;border:1px solid #2b777a;color:#68e5de;display:grid;place-items:center;font-weight:850;font-size:12px;box-shadow:0 0 15px #26bdba18}
-.brand small{display:block;color:#7e9697;font-size:9px;font-weight:550;letter-spacing:.12em;margin-top:2px}
-.nav-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#7d9697;padding:0 10px;margin-bottom:7px}
-.nav-item{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:7px;color:#9cb0b0;margin:2px 0;font-weight:500;border:1px solid transparent;font-size:12px}
-.nav-item .ico{width:18px;text-align:center;font-size:14px;color:#8babab}
-.nav-item.active{color:#eaffff;background:linear-gradient(90deg,#164144,#132323 77%);border-color:#22474a;box-shadow:inset 2px 0 #42d0cc}
-.nav-item.active .ico{color:#64e1db}
-.sidebar-note{margin-top:auto;padding:12px;background:#18323366;border:1px solid #283f40;border-radius:9px;font-size:11px;color:#9fb3b4}
-.sidebar-note b{display:block;color:#ebf6f6;margin-bottom:4px}
-.sidebar-foot{font-size:9px;color:#819799;padding:0 9px}
-main{min-width:0;padding:24px clamp(14px,2vw,30px) 35px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px;padding-bottom:17px;border-bottom:1px solid #263333}
-.eyebrow{color:#59c8cb;font-size:10px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
-h1{font-size:25px;line-height:1.2;margin:5px 0 4px;letter-spacing:-.035em;font-weight:720}
-.subtitle{margin:0;color:var(--muted);font-size:12px}
-.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.engine-pill,.date-pill{display:inline-flex;align-items:center;gap:7px;background:#121b1c;border:1px solid #2e4142;border-radius:7px;padding:8px 10px;color:#acc0c0;font-size:10px;white-space:nowrap}
-.date-pill strong{color:#edf8f8;font-variant-numeric:tabular-nums}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block}
-.dot.ok{background:#43dbb4;box-shadow:0 0 8px #43dbb481}.dot.bad{background:var(--red)}
-.btn{border:1px solid transparent;border-radius:7px;padding:8px 11px;font:650 11px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.btn-primary{background:linear-gradient(105deg,#107478,#16959b);color:#f2ffff;border-color:#269ca0;box-shadow:0 3px 12px #14a4a01d}
-.btn-primary:hover{background:#198f94;border-color:#62d9d8}
-.btn-secondary{background:#1a2425;color:#c9dedf;border-color:#334344}
-.btn-secondary:hover,.btn-quiet:hover{background:#223536;border-color:#416064}
-.btn-quiet{background:transparent;color:#7edbd9;border-color:transparent}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn:focus-visible,.tab:focus-visible{outline:2px solid #72e4df;outline-offset:2px}
-.workbench{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:14px;align-items:start}
-.panel{min-width:0;background:linear-gradient(150deg,#141a1b,#101415 65%);border:1px solid #273637;border-radius:12px;box-shadow:var(--shadow);overflow:hidden;container-type:inline-size}
-.panel-head{padding:13px 15px;min-height:52px;border-bottom:1px solid #283536;display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(100deg,#162323,#121819 70%)}
-.panel-title{font-weight:700;font-size:13px;display:flex;align-items:center;gap:9px;min-width:0}
-.panel-title .mark{flex:0 0 27px;display:grid;place-items:center;border-radius:7px;width:27px;height:27px;background:#173c3e;color:#6edbd6;border:1px solid #285153;font-size:13px}
-.panel-meta{font-size:9px;color:#8aa5a5;text-align:right;letter-spacing:.035em}
-.panel-body{padding:13px 15px}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
-.section-head h2{font-size:12px;margin:0;color:#dcebea;font-weight:700}
-.section-head span{font-size:10px;color:#8da5a5;text-align:right}
-.form-grid,.compact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 13px}
-.field{min-width:0;display:flex;flex-direction:column;gap:4px}
-.form-grid .field,.compact-grid .field{display:grid;grid-template-columns:clamp(75px,35%,112px) minmax(0,1fr);align-items:center;gap:6px}
-.field.full{grid-column:1/-1}
-label{font-size:10px;font-weight:600;color:#a2b7b7;letter-spacing:.025em;line-height:1.25}
-input,select,textarea{width:100%;min-width:0;background:var(--input);border:1px solid #304142;border-radius:6px;padding:7px 8px;color:#e9f4f4;font:450 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;outline:none}
-input,select{height:32px}
-input::placeholder{color:#778e8f}
-select option{background:#111a1b;color:#e4eeee}
-input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 2px #30c8c925}
-.product-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;margin-bottom:8px}
-.product-toolbar .field{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:7px}
-.product-toolbar .field:first-child{grid-column:1/-1}
-.product-toolbar .btn{height:33px;white-space:nowrap}
-.helper{font-size:10px;color:var(--muted)}
-.rule{height:1px;background:#293536;margin:13px 0}
-.leg-card{border:1px solid #304042;border-radius:9px;margin-top:10px;overflow:hidden;background:#111819}
-.leg-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(105deg,#261e31,#171c21)}
-.leg-card+.leg-card .leg-top{background:linear-gradient(105deg,#133333,#161e1f)}
-.leg-label{display:flex;align-items:center;gap:7px;font-weight:650;font-size:11px;color:#dce9e8}
-.leg-chip{font-size:9px;text-transform:uppercase;letter-spacing:.05em;background:#372747;border:1px solid #60406e;color:#d5a5f4;border-radius:5px;padding:4px 7px}
-.leg-chip.float{background:#154043;border-color:#2f6466;color:#84e5e0}
-.leg-body{padding:10px}
-.market-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
-.market-toolbar .btn{padding:7px 9px;font-size:10px}
-.market-toolbar input[type=search]{max-width:160px;padding:6px 8px;height:29px}
-.file-input{display:none}
-.market-grid-wrap{height:242px;overflow:auto;border:1px solid #304041;border-radius:7px;background:#0e1415}
-.market-table,.data-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
-.market-table th,.data-table th{position:sticky;top:0;background:#1a2728;color:#a7bcbc;text-align:left;font-size:10px;letter-spacing:.035em;z-index:1}
-.market-table th,.market-table td{padding:5px 6px;border-bottom:1px solid #263536}
-.market-table tr:nth-child(even),.data-table tr:nth-child(even){background:#121b1c}
-.market-table input{height:27px;padding:5px 6px;border-radius:5px;font:10px ui-monospace,SFMono-Regular,Consolas,monospace}
-.market-table .quote-name{min-width:160px}
-.market-table .market-value{width:86px}
-.market-table .row-action{color:#8fa9aa;cursor:pointer;border:0;background:none}
-.file-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;padding:9px;border:1px dashed #34484a;border-radius:7px;background:#101819}
-.file-row span{font-size:10px;color:#a1b8b8}
-.validation{font-size:11px;color:var(--red);min-height:15px;margin-top:6px}
-.result-content{padding:14px 15px}
-.result-placeholder{min-height:390px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;color:#a1b6b6;background:radial-gradient(ellipse at 50% 55%,#16424745,transparent 64%);border:1px dashed #304648;border-radius:9px}
-.placeholder-icon{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#153e42,#222c38);border:1px solid #305458;color:#69e0de;font-size:24px;margin-bottom:13px;box-shadow:0 0 24px #19c4bd17}
-.result-placeholder h2{font-size:15px;color:#e0efee;margin:0 0 7px}
-.result-placeholder p{max-width:310px;font-size:11px;line-height:1.7;margin:0}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.kpi{min-width:0;border:1px solid #314243;border-radius:9px;padding:12px 10px;background:linear-gradient(145deg,#1c2627,#121819)}
-.kpi .kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:.065em;color:#adc1c1;font-weight:650}
-.kpi .kpi-value{font-size:clamp(15px,1.85vw,23px);font-weight:750;letter-spacing:-.035em;color:#f2f9f9;margin:7px 0 3px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.kpi .kpi-foot{font-size:9px;color:#93acac}
-.kpi.violet{background:radial-gradient(ellipse at 100% 100%,#64408480,transparent 75%),linear-gradient(145deg,#22202c,#121819);border-color:#4b3957}
-.kpi.teal{background:radial-gradient(ellipse at 100% 100%,#167c7870,transparent 75%),linear-gradient(145deg,#13262a,#111819);border-color:#326163}
-.result-tabs{display:flex;gap:4px;border:1px solid #2d4040;background:#0d1415;border-radius:8px;margin:15px 0 12px;padding:4px;overflow:auto}
-.tab{border:1px solid transparent;background:transparent;color:#a2b7b7;padding:8px 10px;border-radius:5px;font:650 11px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex:1}
-.tab:hover{color:#dfefef;background:#152325}
-.tab.active{color:#c3ffff;border-color:#2f6568;background:linear-gradient(100deg,#1a4447,#183133);box-shadow:0 0 8px #28b0ab15}
-.result-section h3,.report-block h3{font-size:12px;color:#e0eded;margin:0 0 9px;font-weight:650}
-.data-wrap{max-height:310px;overflow:auto;border:1px solid #2f4041;border-radius:7px;background:#0e1516}
-.data-table{white-space:nowrap}
-.data-table th,.data-table td{padding:8px 9px;border-bottom:1px solid #263536}
-.data-table tr:last-child td{border:0}
-.chart{height:140px;display:flex;align-items:flex-end;gap:7px;padding:16px 10px 7px;border:1px solid #2e4546;border-radius:8px;background:repeating-linear-gradient(to top,transparent 0,transparent 26px,#36545745 27px,#36545745 28px),radial-gradient(ellipse at 70% 100%,#13545466,transparent 74%),#0e191a}
-.bar-group{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
-.bar{width:min(32px,80%);min-height:3px;border-radius:4px 4px 1px 1px;background:linear-gradient(#50d9d7,#1b777c);box-shadow:0 0 9px #28c4c528}
-.bar-label{font-size:9px;color:#a2babb}
-.message{margin:8px 0;padding:8px 10px;border-radius:7px;border:1px solid #304244;background:#142324;color:#a7bebe;font-size:11px}
-.message.error{background:#351c23;border-color:#66383e;color:#ffafb5}
-.message.success{background:#122c29;border-color:#27524e;color:#73e4ca}
-.hidden{display:none!important}
-.footer-note{font-size:10px;color:#9eb4b4;margin-top:12px}
-@container(max-width:550px){.form-grid,.compact-grid{grid-template-columns:1fr}.form-grid .field,.compact-grid .field{grid-template-columns:112px minmax(0,1fr)}}
-@container(max-width:335px){.product-toolbar{grid-template-columns:1fr}.product-toolbar .field:first-child{grid-column:auto}.product-toolbar .btn{width:100%}.kpis{grid-template-columns:1fr}.kpi .kpi-value{font-size:22px}.panel-meta{display:none}}
-@media(max-width:1320px){.layout{grid-template-columns:60px minmax(0,1fr)}.sidebar{padding:17px 6px;gap:22px}.brand{justify-content:center;padding:0}.brand-copy,.nav-label,.nav-item .nav-text,.sidebar-note,.sidebar-foot{display:none}.nav-item{justify-content:center;padding:10px 6px}}
-@media(max-width:930px){.workbench{grid-template-columns:1fr}.result-placeholder{min-height:250px}.topbar{align-items:flex-start}}
-@media(max-width:620px){.layout{grid-template-columns:47px minmax(0,1fr)}.sidebar{padding:14px 5px}.brandmark{width:30px;height:30px}.nav-item{padding:9px 4px}main{padding:15px 10px}.topbar{display:block;margin-bottom:14px}.top-actions{margin-top:11px}h1{font-size:22px}.panel-head,.panel-body,.result-content{padding:11px}.panel-title{font-size:12px}.section-head span{font-size:9px}.form-grid .field,.compact-grid .field{grid-template-columns:94px minmax(0,1fr)}.market-grid-wrap{height:215px}}
-
-.sample-layout{display:grid;gap:8px}
-.sample-section{background:#101819;border:1px solid var(--line);border-radius:8px;margin:8px 0;overflow:hidden}
-.sample-section summary{cursor:pointer;padding:8px 10px;color:#c5dcdb;font-size:11px;font-weight:650;background:#182425}
-.sample-section .form-grid{padding:10px}
-.sample-path{font-size:10px;color:#8fa8a9;overflow-wrap:anywhere}
-.sample-status{font-size:11px;color:#a7bebe;margin:8px 0}
-.market-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin:7px 0}
-.market-tools input,.market-tools select{max-width:none}
-.market-pagination{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:9px 0;font-size:10px}
-.market-pagination .btn{padding:5px 9px}
-.market-table td:last-child{text-align:right}
-.market-table .mkt-edit{min-width:105px;max-width:150px;text-align:right}
-.market-table .mkt-date{white-space:nowrap}
-.market-table .mkt-label{overflow-wrap:anywhere;min-width:150px}
-.quote-changed{color:#f6d48f!important;border-color:#8f6e34!important}
-.xml-preview{max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:10px/1.5 Consolas,monospace;padding:10px;color:#b7d1d1}
-.model-summary{font-size:11px;padding:10px;color:#b1c7c7;line-height:1.55}
-.model-summary strong{color:#d4ebeb}
-.risk-panel{margin-top:14px}
-.risk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:13px}
-.risk-card{border:1px solid var(--line);background:linear-gradient(140deg,#162425,#101718);border-radius:9px;padding:13px}
-.risk-card h3{font-size:12px;margin:0 0 6px;color:#d7e8e7}
-.risk-card p{font-size:11px;color:#a2b9b9;margin:8px 0 0}
-.risk-card .badge{display:inline-block;border:1px solid #415154;padding:3px 7px;border-radius:5px;font:10px/1.2 inherit;color:#a6babe}
-.nav-item[href]{text-decoration:none}
-.result-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.result-toolbar select{flex:1;min-width:130px}
-.report-count{font-size:10px;color:var(--muted);margin:8px 0}
-.data-table td.numeric{text-align:right}
-.currency-select{max-width:120px}
-@container(max-width:335px){.market-tools{grid-template-columns:1fr}.market-pagination{flex-wrap:wrap}}
-</style>
-</head>
-<body>
-<div class="layout">
-  <aside class="sidebar">
-    <div class="brand"><div class="brandmark">ORE</div><div class="brand-copy">PRICER<small>ORE ANALYTICS</small></div></div>
-    <div>
-      <div class="nav-label">Workspace</div>
-      <a class="nav-item active" href="#valuation"><span class="ico">▦</span><span class="nav-text">Trade Valuation</span></a>
-      <a class="nav-item" href="#market"><span class="ico">⌁</span><span class="nav-text">Market Data</span></a>
-      <a class="nav-item" href="#results-panel"><span class="ico">▥</span><span class="nav-text">Deal Reports</span></a>
-      <div class="nav-label" style="margin-top:24px">Risk analytics</div>
-      <a class="nav-item" href="#portfolio-risk"><span class="ico">⌗</span><span class="nav-text">Portfolio Risk</span></a>
-    </div>
-    <div class="sidebar-note"><b>Sample pricing</b>Historical ORE market and instrument examples. Edit trade inputs and run a single deal.</div>
-    <div class="sidebar-foot">PRICER · V1.1.0 · LOCAL</div>
-  </aside>
-  <main>
+{% extends "base.html" %}
+{% block title %}MM | Trade Valuation{% endblock %}
+{% block content %}
     <header class="topbar" id="valuation">
-      <div><div class="eyebrow">Risk analytics / Trade workbench</div><h1>Multi-asset Pricer</h1>
-        <p class="subtitle">Sample booking, market data, model configuration and deal-level ORE reports.</p></div>
+      <div><div class="eyebrow">Risk analytics / Trade workbench</div><div class="page-heading"><h1>MM Pricer</h1><span class="version-badge">MM 1.2.0</span></div>
+        <p class="subtitle">Sample booking, market data, model configuration and deal-level MM reports.</p></div>
       <div class="top-actions">
-        <div class="engine-pill"><i id="engineDot" class="dot"></i><span id="engineLabel">Checking ORE engine</span></div>
+        <div class="engine-pill"><i id="engineDot" class="dot"></i><span id="engineLabel">Checking MM engine</span></div>
         <div class="date-pill">VALUATION <strong id="headerDate">2025-02-10</strong></div>
       </div>
     </header>
@@ -197,7 +17,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
           <div class="product-toolbar">
             <div class="field"><label for="assetClass">ASSET CLASS</label><select id="assetClass"><option value="rates">Interest rates</option><option value="fx">Foreign exchange</option><option value="equity">Equity</option><option value="structured">Structured products</option></select></div>
             <div class="field"><label for="productType">SAMPLE TRADE</label><select id="productType"></select></div>
-            <button class="btn btn-primary" id="runOre" disabled>Run in ORE →</button>
+            <button class="btn btn-primary" id="runOre" disabled>Run in MM →</button>
           </div>
           <div id="inputMessage" class="validation" role="status"></div>
           <div class="form-grid">
@@ -209,27 +29,27 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
           <details class="sample-section"><summary>Pricing model &amp; engine configuration</summary><div id="modelInfo" class="model-summary"></div></details>
           <details class="sample-section"><summary>Original sample XML</summary><pre class="xml-preview" id="sampleXml"></pre></details>
           <div class="rule"></div>
-          <div class="section-head" id="market"><h2>Market data</h2><span id="marketCount">Auto-loading historical snapshot…</span></div>
+          <div class="section-head" id="market"><h2>Market data snapshot</h2><span id="marketCount">Auto-loading historical snapshot…</span></div>
           <div class="message" id="marketStatus">The Products example market and historical fixings are loaded automatically.</div>
-          <div class="market-tools">
+          <div class="market-toolbar"><a class="btn btn-primary" href="{{ url_for('market_data') }}">Open Market Data Explorer →</a><span class="helper" id="sharedQuoteInfo">Shared quote overrides</span></div><details class="sample-section"><summary>Quick quote overrides</summary><div class="leg-body"><div class="market-tools">
             <div class="field"><label for="marketFamily">QUOTE FAMILY</label><select id="marketFamily"><option value="">All quote families</option></select></div>
             <div class="field"><label for="quoteSearch">SEARCH QUOTES</label><input id="quoteSearch" type="search" placeholder="Currency, curve, tenor, ticker"></div>
           </div>
           <div class="market-toolbar"><button class="btn btn-secondary" id="resetQuotes">Reset edits</button><span class="helper" id="quoteEdits">0 quotes edited</span></div>
-          <div class="market-grid-wrap"><table class="market-table"><thead><tr><th>AS OF</th><th>ORE QUOTE LABEL</th><th>VALUE (RAW UNIT)</th></tr></thead><tbody id="marketRows"></tbody></table></div>
+          <div class="market-grid-wrap"><table class="market-table"><thead><tr><th>AS OF</th><th>MM QUOTE LABEL</th><th>VALUE (RAW UNIT)</th></tr></thead><tbody id="marketRows"></tbody></table></div>
           <div class="market-pagination"><span id="marketPage">0 quotes</span><div><button class="btn btn-secondary" id="prevPage">Previous</button> <button class="btn btn-secondary" id="nextPage">Next</button></div></div>
-          <div class="file-row"><span><b>Historical fixings</b><br><span id="fixingLabel">Loading...</span></span><span class="helper">Sample data</span></div>
+          <div class="file-row"><span><b>Historical fixings</b><br><span id="fixingLabel">Loading...</span></span><span class="helper">Sample data</span></div></div></details>
         </div>
       </section>
       <section class="panel" id="results-panel">
         <div class="panel-head"><div class="panel-title"><span class="mark">◫</span> Deal-level results</div><span class="panel-meta" id="resultMeta">AWAITING VALUATION</span></div>
         <div class="result-content">
-          <div id="placeholder" class="result-placeholder"><div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Choose an instrument, review its market data and run the valuation. Results are returned by the ORE engine.</p></div>
+          <div id="placeholder" class="result-placeholder"><div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Choose an instrument, review its market data and run the valuation. Results are returned by the MM engine.</p></div>
           <div id="results" class="hidden">
             <div id="runMessage" class="message success"></div>
             <div class="kpis">
-              <div class="kpi violet"><div class="kpi-label">Trade NPV</div><div class="kpi-value" id="npvValue">—</div><div class="kpi-foot" id="npvCurrency">ORE report</div></div>
-              <div class="kpi teal"><div class="kpi-label">Cashflow rows</div><div class="kpi-value" id="flowCount">—</div><div class="kpi-foot">Returned by ORE</div></div>
+              <div class="kpi violet"><div class="kpi-label">Trade NPV</div><div class="kpi-value" id="npvValue">—</div><div class="kpi-foot" id="npvCurrency">MM report</div></div>
+              <div class="kpi teal"><div class="kpi-label">Cashflow rows</div><div class="kpi-value" id="flowCount">—</div><div class="kpi-foot">Returned by MM</div></div>
               <div class="kpi"><div class="kpi-label">Run time</div><div class="kpi-value" id="runTime">—</div><div class="kpi-foot">Milliseconds</div></div>
             </div>
             <div class="result-tabs">
@@ -237,28 +57,24 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
             </div>
             <div id="tab-summary" class="result-section"><h3>NPV report</h3><div class="data-wrap" id="summaryTable"></div></div>
             <div id="tab-cashflows" class="result-section hidden"><h3>Cashflow report</h3><div class="data-wrap" id="cashflowTable"></div></div>
-            <div id="tab-reports" class="result-section hidden"><h3>ORE reports</h3><div class="result-toolbar"><select id="reportSelect" aria-label="ORE report"></select><button class="btn btn-secondary" id="downloadReport">Export CSV</button></div><div id="reportCount" class="report-count"></div><div id="reportTable" class="data-wrap"></div></div>
+            <div id="tab-reports" class="result-section hidden"><h3>MM reports</h3><div class="result-toolbar"><select id="reportSelect" aria-label="MM report"></select><button class="btn btn-secondary" id="downloadReport">Export CSV</button></div><div id="reportCount" class="report-count"></div><div id="reportTable" class="data-wrap"></div></div>
             <div class="result-toolbar"><button class="btn btn-secondary" id="downloadJson">Export run JSON</button></div><div class="footer-note" id="runFooter"></div>
           </div>
         </div>
       </section>
     </div>
-    <section class="panel risk-panel" id="portfolio-risk">
-      <div class="panel-head"><div class="panel-title"><span class="mark">⌗</span> Portfolio risk</div><span class="panel-meta">PLANNED ANALYTICS · NO CALCULATED VALUES</span></div>
-      <div class="risk-grid">
-        <div class="risk-card"><span class="badge">Planned</span><h3>Portfolio aggregation</h3><p>NPV by asset class, currency and counterparty.</p></div>
-        <div class="risk-card"><span class="badge">Planned</span><h3>Sensitivities</h3><p>Delta, DV01, gamma, vega and cross sensitivities.</p></div>
-        <div class="risk-card"><span class="badge">Planned</span><h3>Stress &amp; scenarios</h3><p>Historical and hypothetical shocks and P&amp;L.</p></div>
-        <div class="risk-card"><span class="badge">Planned</span><h3>VaR &amp; expected shortfall</h3><p>Portfolio market risk and tail loss.</p></div>
-        <div class="risk-card"><span class="badge">Planned</span><h3>Exposure &amp; XVA</h3><p>Expected exposure, PFE, CVA, DVA and collateral.</p></div>
-        <div class="risk-card"><span class="badge">Planned</span><h3>Margin &amp; capital</h3><p>Initial margin, SIMM and capital analytics.</p></div>
-      </div>
-    </section>
-  </main>
-</div>
+    
+  
+{% endblock %}
+{% block scripts %}
 <script>
 const $ = id => document.getElementById(id);
 let catalogue=[], current=null, market=[], edits={}, page=0, matching=[], lastResult=null, pending=false, sampleLoading=false, sampleRequest=0;
+const MARKET_STORAGE="mm-market-edits-v12";
+function loadSharedEdits(){try{const saved=JSON.parse(sessionStorage.getItem(MARKET_STORAGE)||"{}");edits={};for(const [k,v] of Object.entries(saved||{})){if(/^\d+$/.test(k)&&Number(k)<market.length&&typeof v==="string"&&v.trim()&&Number.isFinite(Number(v)))edits[k]=v;}}catch{edits={};}}
+function saveSharedEdits(){try{sessionStorage.setItem(MARKET_STORAGE,JSON.stringify(edits));}catch(e){$("inputMessage").textContent="Unable to save shared quote overrides in browser storage.";}}
+function syncQuoteCount(){$("sharedQuoteInfo").textContent=Object.keys(edits).length.toLocaleString("en-US")+" quote overrides shared with Market Data";}
+
 const pageSize=100;
 const esc = v => String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 function grouped(v){
@@ -277,7 +93,7 @@ async function fetchJson(url,options){const r=await fetch(url,options);const d=a
 function showError(error){$("inputMessage").textContent=error.message;}
 function clearResult(){
   lastResult=null; $("results").classList.add("hidden"); $("placeholder").classList.remove("hidden");
-  $("placeholder").innerHTML='<div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Review the selected trade and run ORE to see its deal-level results.</p>';
+  $("placeholder").innerHTML='<div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Review the selected trade and run MM to see its deal-level results.</p>';
   $("resultMeta").textContent="AWAITING VALUATION";
 }
 function populateProducts(){
@@ -296,19 +112,19 @@ async function loadTrade(){
     if(seq!==sampleRequest)return;
     current=data;$("tradeId").value=data.tradeId;$("headerDate").textContent=data.valuationDate;$("currency").value=data.currency;
     const verified=["IR_Swap_Vanilla:0","FX_Forward:0","Equity_Option_European:0","Scripted_BasketOption:0"].includes(data.id);
-    $("productStatus").innerHTML='<strong>'+esc(data.tradeType)+'</strong> · '+(verified?"Verified sample valuation":"ORE sample · individual valuation not yet verified")+'<br><span class="sample-path">'+esc(data.source)+'</span>';
+    $("productStatus").innerHTML='<strong>'+esc(data.tradeType)+'</strong> · '+(verified?"Verified sample valuation":"MM sample · individual valuation not yet verified")+'<br><span class="sample-path">'+esc(data.source)+'</span>';
     const groups={}; data.fields.forEach(f=>(groups[f.group||"Trade"]??=[]).push(f));
     $("bookingFields").innerHTML=Object.entries(groups).map(([name,fields])=>'<details class="sample-section" open><summary>'+esc(name)+'</summary><div class="form-grid">'+fields.map(f=>'<div class="field"><label for="field-'+esc(f.key)+'" title="'+esc(name+" / "+f.label)+'">'+esc(f.label)+'</label><input id="field-'+esc(f.key)+'" data-field="'+esc(f.key)+'" '+(f.numeric?'data-numeric="true" inputmode="decimal"':'')+' value="'+esc(f.numeric?grouped(f.value):f.value)+'"></div>').join("")+'</div></details>').join("");
-    $("modelInfo").innerHTML=data.models.length?data.models.map(m=>'<p><strong>'+esc(m.product)+'</strong><br>Model: '+esc(m.model||"Configured")+'<br>Engine: '+esc(m.engine||"Configured")+(m.parameters.length?'<br>'+m.parameters.map(p=>esc(p.name)+': '+esc(p.value)).join('<br>'):'')+'</p>').join(""):'Model routing is defined by ORE in the Products pricingengine.xml and script library. No direct trade-type entry was found.';
+    $("modelInfo").innerHTML=data.models.length?data.models.map(m=>'<p><strong>'+esc(m.product)+'</strong><br>Model: '+esc(m.model||"Configured")+'<br>Engine: '+esc(m.engine||"Configured")+(m.parameters.length?'<br>'+m.parameters.map(p=>esc(p.name)+': '+esc(p.value)).join('<br>'):'')+'</p>').join(""):'Model routing is defined by MM in the Products pricingengine.xml and script library. No direct trade-type entry was found.';
     $("sampleXml").textContent=data.sampleXml;
   }catch(e){if(seq===sampleRequest)showError(e);}
   finally{if(seq===sampleRequest){sampleLoading=false;updateRun();}}
 }
 async function loadMarket(){
   try{
-    const data=await fetchJson("/api/product-market");market=data.rows;
+    const data=await fetchJson("/api/product-market");market=data.rows;loadSharedEdits();syncQuoteCount();
     $("marketFamily").innerHTML='<option value="">All quote families</option>'+Object.entries(data.families).sort().map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.toLocaleString("en-US")+')</option>').join("");
-    $("marketStatus").textContent=data.source+" · "+data.valuationDate+" · Quotes retain their native ORE units. Edit values in the grid to override this run.";
+    $("marketStatus").textContent=data.source+" · "+data.valuationDate+" · Quotes retain their native MM units. Edit values in the grid to override this run.";
     $("marketCount").textContent=market.length.toLocaleString("en-US")+" quotes loaded";
     $("fixingLabel").textContent=data.fixingCount.toLocaleString("en-US")+" rows auto-loaded";
     filterMarket();
@@ -331,17 +147,17 @@ $("marketRows").addEventListener("change",e=>{
   const input=e.target;if(!input.matches("[data-row]"))return;const i=Number(input.dataset.row),v=input.value.replace(/,/g,"").trim();
   if(!v||!Number.isFinite(Number(v))||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(v)){showError(Error("Enter a finite numeric quote."));renderMarket();return;}
   if(Number(v)===Number(market[i][2]))delete edits[i];else edits[i]=v;
-  clearResult();renderMarket();
+  saveSharedEdits();syncQuoteCount();clearResult();renderMarket();
 });
 $("bookingFields").addEventListener("change",e=>{if(e.target.matches("[data-numeric]"))e.target.value=grouped(e.target.value);clearResult();});
 $("tradeId").addEventListener("change",clearResult);$("currency").addEventListener("change",clearResult);
 $("marketFamily").addEventListener("change",filterMarket);$("quoteSearch").addEventListener("input",filterMarket);
 $("prevPage").addEventListener("click",()=>{page--;renderMarket();});$("nextPage").addEventListener("click",()=>{page++;renderMarket();});
-$("resetQuotes").addEventListener("click",()=>{edits={};clearResult();renderMarket();});
+$("resetQuotes").addEventListener("click",()=>{edits={};saveSharedEdits();syncQuoteCount();clearResult();renderMarket();});
 $("assetClass").addEventListener("change",populateProducts);$("productType").addEventListener("change",loadTrade);
 function reportKey(reports,regex){return Object.keys(reports).find(k=>regex.test(k));}
 function table(rows,container){
-  if(!rows||!rows.length){container.innerHTML='<div class="message">No rows returned by ORE for this report.</div>';return;}
+  if(!rows||!rows.length){container.innerHTML='<div class="message">No rows returned by MM for this report.</div>';return;}
   const headers=Object.keys(rows[0]);container.innerHTML='<table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.slice(0,500).map(r=>'<tr>'+headers.map(h=>'<td class="'+(typeof r[h]==="number"?"numeric":"")+'">'+esc(reportValue(r[h],h))+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
 }
 function selectReport(){
@@ -351,8 +167,8 @@ function selectReport(){
 }
 function renderResults(data){
   lastResult=data;$("placeholder").classList.add("hidden");$("results").classList.remove("hidden");
-  $("resultMeta").textContent="ORE RUN · "+data.valuationDate;
-  $("runMessage").textContent="ORE completed: "+data.tradeId+" · "+data.tradeType;
+  $("resultMeta").textContent="MM RUN · "+data.valuationDate;
+  $("runMessage").textContent="MM completed: "+data.tradeId+" · "+data.tradeType;
   $("runTime").textContent=financial(data.elapsedMs,0);
   const reports=data.reports||{},nk=reportKey(reports,/^npv(?:\.csv)?$/i)||reportKey(reports,/npv/i),ck=reportKey(reports,/cashflow|^flows(?:\.csv)?$/i);
   const npv=reports[nk]||[],flows=reports[ck]||[];table(npv,$("summaryTable"));table(flows,$("cashflowTable"));
@@ -365,25 +181,24 @@ function renderResults(data){
   $("npvValue").textContent=amount==null?"—":financial(amount,2);
   $("npvCurrency").textContent=valueKey?data.reportingCurrency+" · reporting currency":(currencyKey?String(row[currencyKey])+" · trade currency":"See NPV report");
   $("reportSelect").innerHTML=Object.keys(reports).map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join("");selectReport();
-  $("runFooter").textContent="Run "+data.runId+" · Actual ORE reports; not simulated values.";
+  $("runFooter").textContent="Run "+data.runId+" · Actual MM reports; not simulated values.";
 }
 function saveFile(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $("reportSelect").addEventListener("change",selectReport);
 $("downloadReport").addEventListener("click",()=>{const k=$("reportSelect").value,rows=lastResult?.reports[k]||[];if(!rows.length)return;const keys=Object.keys(rows[0]),quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';saveFile(k.replace(/[^\w.-]/g,"_")+".csv",[keys.map(quote).join(","),...rows.map(r=>keys.map(x=>quote(r[x])).join(","))].join("\n"),"text/csv");});
-$("downloadJson").addEventListener("click",()=>{if(lastResult)saveFile("ore-"+lastResult.runId+".json",JSON.stringify(lastResult,null,2),"application/json");});
+$("downloadJson").addEventListener("click",()=>{if(lastResult)saveFile("mm-"+lastResult.runId+".json",JSON.stringify(lastResult,null,2),"application/json");});
 document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));document.querySelectorAll(".result-section").forEach(s=>s.classList.add("hidden"));$("tab-"+tab.dataset.tab).classList.remove("hidden");}));
 $("runOre").addEventListener("click",async()=>{
   if(!current||pending)return;
   const sample=current,fields={};document.querySelectorAll("[data-field]").forEach(i=>{fields[i.dataset.field]=i.value;});
   const body={sampleId:sample.id,tradeId:$("tradeId").value,currency:$("currency").value,fields,marketEdits:{...edits}};
-  pending=true;updateRun();$("runOre").textContent="Running ORE…";$("inputMessage").textContent="";$("resultMeta").textContent="VALUATION IN PROGRESS";$("assetClass").disabled=true;$("productType").disabled=true;
+  pending=true;updateRun();$("runOre").textContent="Running MM…";$("inputMessage").textContent="";$("resultMeta").textContent="VALUATION IN PROGRESS";$("assetClass").disabled=true;$("productType").disabled=true;
   try{const data=await fetchJson("/api/price-product",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});renderResults(data);}
-  catch(e){clearResult();$("resultMeta").textContent="RUN FAILED";$("placeholder").innerHTML='<div class="placeholder-icon">!</div><h2>ORE run failed</h2><p>'+esc(e.message)+'</p>';showError(e);}
-  finally{pending=false;$("assetClass").disabled=false;$("productType").disabled=false;$("runOre").textContent="Run in ORE →";updateRun();}
+  catch(e){clearResult();$("resultMeta").textContent="RUN FAILED";$("placeholder").innerHTML='<div class="placeholder-icon">!</div><h2>MM run failed</h2><p>'+esc(e.message)+'</p>';showError(e);}
+  finally{pending=false;$("assetClass").disabled=false;$("productType").disabled=false;$("runOre").textContent="Run in MM →";updateRun();}
 });
-fetchJson("/api/health").then(d=>{$("engineLabel").textContent=d.engine==="available"?"ORE engine ready":"ORE engine unavailable";$("engineDot").className="dot "+(d.engine==="available"?"ok":"bad");}).catch(()=>{$("engineLabel").textContent="Engine unavailable";});
+fetchJson("/api/health").then(d=>{$("engineLabel").textContent=d.engine==="available"?"MM engine ready":"MM engine unavailable";$("engineDot").className="dot "+(d.engine==="available"?"ok":"bad");}).catch(()=>{$("engineLabel").textContent="Engine unavailable";});
 fetchJson("/api/instruments").then(d=>{catalogue=d.samples;$("headerDate").textContent=d.valuationDate;populateProducts();}).catch(showError);
 loadMarket();
 </script>
-</body>
-</html>
+{% endblock %}
