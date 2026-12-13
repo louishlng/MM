@@ -44,6 +44,17 @@ h1{font-size:24px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.025em}
 .section-head h2{font-size:12px;margin:0;color:#314059;font-weight:750}
 .section-head span{font-size:10px;color:#8995a7}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 12px}
+.form-grid .field,.compact-grid .field{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px}
+.form-grid label,.compact-grid label{font-size:9px;line-height:1.25}
+.form-grid input,.form-grid select,.compact-grid input,.compact-grid select{padding:8px 9px}
+.product-toolbar{display:grid;grid-template-columns:minmax(145px,1fr) minmax(230px,1.45fr) auto;gap:10px;align-items:end;margin-bottom:8px}
+.product-toolbar .field{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:7px}
+.product-toolbar .btn{height:35px;white-space:nowrap}
+.result-tabs{background:#f7f8fc;border:1px solid var(--line);border-radius:10px;padding:4px;margin:16px 0 13px}
+.result-tabs .tab{border-radius:7px;padding:9px 13px}
+.result-tabs .tab.active{background:#fff;box-shadow:0 2px 7px #17284412}
+@media(max-width:800px){.product-toolbar{grid-template-columns:1fr 1.3fr}.product-toolbar #runOre{grid-column:1/-1}}
+
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field.full{grid-column:1/-1}
 label{font-size:10px;font-weight:700;color:#66748a;letter-spacing:.025em}
@@ -105,7 +116,7 @@ input:focus,select:focus,textarea:focus{border-color:#8c80e7;box-shadow:0 0 0 3p
 .hidden{display:none!important}
 .footer-note{font-size:9px;color:#97a2b2;margin-top:12px}
 @media(max-width:1120px){.layout{grid-template-columns:72px minmax(0,1fr)}.sidebar{padding:20px 9px}.brand{justify-content:center;padding:0}.brand-copy,.nav-label,.nav-item .nav-text,.sidebar-note,.sidebar-foot{display:none}.nav-item{justify-content:center;padding:12px 8px}.workbench{grid-template-columns:1fr}.result-placeholder{min-height:250px}}
-@media(max-width:680px){main{padding:17px 12px}.topbar{display:block}.top-actions{margin-top:13px;flex-wrap:wrap}.layout{grid-template-columns:54px minmax(0,1fr)}.workbench{display:block}.panel{margin-bottom:14px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.kpis{grid-template-columns:1fr}.market-grid-wrap{height:245px}}
+@media(max-width:680px){.form-grid .field,.compact-grid .field{grid-template-columns:95px minmax(0,1fr)}.product-toolbar{grid-template-columns:1fr}.product-toolbar #runOre{grid-column:auto}.result-tabs{overflow-x:auto}.result-tabs .tab{white-space:nowrap}main{padding:17px 12px}.topbar{display:block}.top-actions{margin-top:13px;flex-wrap:wrap}.layout{grid-template-columns:54px minmax(0,1fr)}.workbench{display:block}.panel{margin-bottom:14px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.kpis{grid-template-columns:1fr}.market-grid-wrap{height:245px}}
 </style>
 </head>
 <body>
@@ -144,9 +155,10 @@ input:focus,select:focus,textarea:focus{border-color:#8c80e7;box-shadow:0 0 0 3p
         </div>
         <div class="panel-body">
           <div class="section-head"><h2>Asset class &amp; product</h2><span>v1.1.0 catalogue</span></div>
-          <div class="form-grid" style="margin-bottom:14px">
+          <div class="product-toolbar">
             <div class="field"><label for="assetClass">ASSET CLASS</label><select id="assetClass"><option value="rates">Interest rates</option><option value="fx">Foreign exchange</option><option value="equity">Equity</option><option value="bonds">Bonds</option><option value="credit">Credit</option><option value="commodities">Commodities</option><option value="inflation">Inflation</option><option value="structured">Structured products</option></select></div>
             <div class="field"><label for="productType">PRODUCT</label><select id="productType"><option value="Swap">Vanilla interest rate swap · ready</option><option disabled>FRA · planned</option><option disabled>Cap / floor · planned</option><option disabled>FX forward / option · planned</option><option disabled>Equity option · planned</option><option disabled>Bond / repo · planned</option><option disabled>CDS · planned</option><option disabled>Commodity swap / option · planned</option><option disabled>Inflation swap · planned</option></select></div>
+            <button class="btn btn-primary" id="runOre">Run in ORE →</button>
           </div>
           <div class="message" id="capabilityMessage">Rates · Vanilla fixed-versus-floating swap is currently connected to the ORE pricing API. Other asset-class booking forms are being added in v1.1.0.</div>
           <div class="section-head"><h2>Trade booking</h2><span>Swap fields · active for this product</span></div>
@@ -190,7 +202,6 @@ input:focus,select:focus,textarea:focus{border-color:#8c80e7;box-shadow:0 0 0 3p
           </div>
           <div class="market-grid-wrap"><table class="market-table"><thead><tr><th>AS OF</th><th>ORE QUOTE LABEL</th><th>VALUE</th><th></th></tr></thead><tbody id="marketRows"><tr><td colspan="4" style="text-align:center;color:#94a1b4;padding:22px">Load the ORE example snapshot or import your market data file.</td></tr></tbody></table></div>
           <div class="file-row"><span><b>Fixings file</b><br><span id="fixingLabel">No fixing data loaded</span></span><label class="btn btn-secondary" for="fixingUpload">Import fixings</label><input class="file-input" id="fixingUpload" type="file" accept=".txt,.csv"></div>
-          <div class="run-row"><button class="btn btn-primary" id="runOre">Run valuation in ORE <span aria-hidden="true">→</span></button></div>
           <div id="inputMessage" class="validation"></div>
         </div>
       </section>
