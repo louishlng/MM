@@ -272,6 +272,11 @@ def trade_blotter():
     return render_template("blotter.html", active_page="blotter")
 
 
+@app.get("/advanced-risk")
+def advanced_risk():
+    return render_template("advanced_risk.html", active_page="advanced")
+
+
 @app.get("/api/health")
 def health():
     try:
@@ -293,7 +298,7 @@ def market_template():
         "valuationDate": "2016-02-05",
         "marketData": market_path.read_text(encoding="utf-8"),
         "fixingData": fixing_path.read_text(encoding="utf-8") if fixing_path.is_file() else "",
-        "label": "ORE example snapshot · 05 Feb 2016",
+        "label": "ORE example snapshot � 05 Feb 2016",
     })
 
 
@@ -325,6 +330,10 @@ register_blotter_routes(app, _run_ore_application, RUN_LOCK)
 from portfolio_analytics import register_risk_routes
 
 register_risk_routes(app, _run_ore_application, RUN_LOCK)
+
+from advanced_risk import register_advanced_routes
+
+register_advanced_routes(app, _run_ore_application, RUN_LOCK)
 
 
 def main() -> None:
