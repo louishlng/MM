@@ -89,7 +89,7 @@ input:focus,select:focus,textarea:focus{border-color:#8c80e7;box-shadow:0 0 0 3p
 .result-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:17px 0 13px}
 .tab{border:0;background:transparent;color:#8793a5;padding:9px 11px;font:650 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;border-bottom:2px solid transparent}
 .tab.active{color:var(--violet);border-color:var(--violet)}
-.result-section h3{font-size:11px;margin:0 0 9px}
+.result-section h3,.report-block h3{font-size:11px;margin:0 0 9px}
 .data-wrap{max-height:310px;overflow:auto;border:1px solid var(--line);border-radius:9px}
 .data-table{border-collapse:collapse;width:100%;font-size:10px;white-space:nowrap}
 .data-table th{position:sticky;top:0;background:#f7f9fc;color:#6f7d93;text-align:left;z-index:1}
@@ -178,7 +178,7 @@ input:focus,select:focus,textarea:focus{border-color:#8c80e7;box-shadow:0 0 0 3p
           <div class="section-head"><h2>Market data snapshot</h2><span id="marketCount">No snapshot loaded</span></div>
           <div class="market-toolbar">
             <button class="btn btn-secondary" id="loadSample">Load ORE example</button>
-            <label class="btn btn-secondary" for="marketUpload">Import market file</label><input class="file-input" id="marketUpload" type="file" accept=".txt,.csv">
+            <label class="btn btn-secondary" for="marketUpload">Import market file</label><input class="file-input" id="marketUpload" type="file" accept=".txt">
             <button class="btn btn-quiet" id="addQuote">+ Add quote</button>
             <input id="quoteSearch" type="search" placeholder="Filter quote labels">
           </div>
@@ -316,7 +316,7 @@ function renderResults(data){
   $("summaryHead").innerHTML=npv.length?"<tr>"+Object.keys(npv[0]).map(function(k){return "<th>"+escapeHtml(k)+"</th>";}).join("")+"</tr>":"";
   makeTable(cashflows,$("cashflowTable"),1000);
   $("allReports").innerHTML=Object.keys(data.reports||{}).map(function(name,index){
-    var section=document.createElement("section");section.className="result-section";section.style.marginBottom="14px";
+    var section=document.createElement("section");section.className="report-block";section.style.marginBottom="14px";
     section.innerHTML="<h3>"+escapeHtml(name)+"</h3>";var wrap=document.createElement("div");wrap.className="data-wrap";makeTable(data.reports[name],wrap,100);section.appendChild(wrap);return section.outerHTML;
   }).join("")||'<div class="message">No reports returned.</div>';
   buildCashflowChart(cashflows);
