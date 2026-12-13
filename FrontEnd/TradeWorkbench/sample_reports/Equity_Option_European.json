@@ -1,0 +1,186 @@
+{
+  "elapsedMs": 4201,
+  "reportingCurrency": "USD",
+  "reports": {
+    "npv": [
+      {
+        "BaseCurrency": "USD",
+        "CounterParty": "CPTY",
+        "Maturity": "2025-02-20",
+        "MaturityTime": 0.0273972602739726,
+        "NPV": 2528489.110691427,
+        "NPV(Base)": 2528489.110691427,
+        "NettingSet": "NS",
+        "Notional": 2170000.0,
+        "Notional(Base)": 2170000.0,
+        "NotionalCurrency": "USD",
+        "NpvCurrency": "USD",
+        "TradeId": "EquityOption",
+        "TradeType": "EquityOption"
+      }
+    ],
+    "cashflow": [
+      {
+        "Accrual": 3.4028234663852886e+38,
+        "AccrualEndDate": "null date",
+        "AccrualStartDate": "null date",
+        "AccruedAmount": 3.4028234663852886e+38,
+        "Amount": 2531572.645573024,
+        "Amount(Base)": 3.4028234663852886e+38,
+        "BaseCurrency": "USD",
+        "CapStrike": 3.4028234663852886e+38,
+        "CapVolatility": 3.4028234663852886e+38,
+        "CashflowNo": 1,
+        "Coupon": 3.4028234663852886e+38,
+        "Currency": "USD",
+        "DiscountFactor": 0.9987819686363771,
+        "DiscountFactor(Base)": 3.4028234663852886e+38,
+        "EffectiveCapVolatility": 3.4028234663852886e+38,
+        "EffectiveFloorVolatility": 3.4028234663852886e+38,
+        "FXRate(Local-Base)": 1.0,
+        "FloorStrike": 3.4028234663852886e+38,
+        "FloorVolatility": 3.4028234663852886e+38,
+        "FlowType": "ExpectedFlow",
+        "LegNo": 0,
+        "Notional": 3.4028234663852886e+38,
+        "PayDate": "2025-02-20",
+        "PresentValue": 2528489.1106914263,
+        "PresentValue(Base)": 2528489.1106914263,
+        "TradeId": "EquityOption",
+        "Type": "EquityOption",
+        "fixingDate": "null date",
+        "fixingValue": 3.4028234663852886e+38
+      }
+    ],
+    "risk_factors": [
+      {
+        "RiskFactorName": "USD",
+        "RiskFactorType": "DiscountCurve"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "EquitySpot"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "DividendYield"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "EquityVolatility"
+      }
+    ],
+    "tradewise_risk_factors": [
+      {
+        "RiskFactorName": "USD",
+        "RiskFactorType": "DiscountCurve",
+        "TradeId": "EquityOption"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "EquitySpot",
+        "TradeId": "EquityOption"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "DividendYield",
+        "TradeId": "EquityOption"
+      },
+      {
+        "RiskFactorName": "RIC:.SPX",
+        "RiskFactorType": "EquityVolatility",
+        "TradeId": "EquityOption"
+      }
+    ],
+    "market_objects": [
+      {
+        "MarketObjectName": "USD",
+        "MarketObjectType": "DiscountCurve"
+      },
+      {
+        "MarketObjectName": "USD-FedFunds|USD-SOFR",
+        "MarketObjectType": "IndexCurve"
+      },
+      {
+        "MarketObjectName": "RIC:.SPX",
+        "MarketObjectType": "EquityCurves"
+      },
+      {
+        "MarketObjectName": "RIC:.SPX",
+        "MarketObjectType": "EquityVols"
+      }
+    ],
+    "tradewise_market_objects": [
+      {
+        "MarketObjectName": "USD",
+        "MarketObjectType": "DiscountCurve",
+        "TradeId": "EquityOption"
+      },
+      {
+        "MarketObjectName": "USD-FedFunds",
+        "MarketObjectType": "IndexCurve",
+        "TradeId": "EquityOption"
+      },
+      {
+        "MarketObjectName": "USD-SOFR",
+        "MarketObjectType": "IndexCurve",
+        "TradeId": "EquityOption"
+      },
+      {
+        "MarketObjectName": "RIC:.SPX",
+        "MarketObjectType": "EquityCurves",
+        "TradeId": "EquityOption"
+      },
+      {
+        "MarketObjectName": "RIC:.SPX",
+        "MarketObjectType": "EquityVols",
+        "TradeId": "EquityOption"
+      }
+    ],
+    "underlying_indices": [
+      {
+        "AssetType": "EQ",
+        "Indices": "RIC:.SPX"
+      }
+    ],
+    "pricingstats": [
+      {
+        "AverageTiming": 36,
+        "CumulativeTiming": 36,
+        "NumberOfPricings": 1,
+        "TradeId": "EquityOption",
+        "TradeType": "EquityOption"
+      }
+    ]
+  },
+  "runId": "e7a93945-ea8c-4263-9d0d-4cd25725b3aa",
+  "sampleId": "Equity_Option_European:0",
+  "tradeId": "EquityOption",
+  "tradeType": "EquityOption",
+  "valuationDate": "2025-02-10",
+  "reportRowCounts": {
+    "additional_results": 20,
+    "additional_results_path_level": 0,
+    "assetmodel_calibration": 0,
+    "assetmodel_calibration_detail": 0,
+    "cashflow": 1,
+    "counterparties": 1,
+    "dividends": 0,
+    "fixings": 3496,
+    "market_objects": 4,
+    "marketdata": 51299,
+    "netting_sets": 1,
+    "npv": 1,
+    "pricingstats": 1,
+    "risk_factors": 4,
+    "runtimes": 4,
+    "swap_indices": 0,
+    "todaysmarketcalibration": 7979,
+    "todaysmarketcalibration_cashflows": 10370,
+    "trade_types": 1,
+    "tradewise_market_objects": 5,
+    "tradewise_risk_factors": 4,
+    "underlying_indices": 1
+  },
+  "note": "Actual ORE 1.8.18.0 output; archived deal-level report subset. Full reports are available from the live run."
+}
