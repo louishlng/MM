@@ -57,3 +57,30 @@ All 118 sample variants are available for examination and valuation attempts. On
 - GET /api/health: binding availability
 
 The original single-swap API remains available for existing clients. The sample pricer uses the Products example configuration independently of the original API example.
+
+## Trade Blotter and portfolio valuation (v1.2.0)
+
+The Trade Blotter page is available at /trade-blotter. The local SQLite book is initialized with seven historical example deals across IR_1, FX_1, EQ_1 and STRUCT_1. It persists across server restarts in the ignored `.mm_data/` directory. On Trade Valuation, the Portfolio field defaults to the asset class's sample portfolio. Choose or enter an assignment and click Save to Trade Blotter. Trade IDs must be unique. Portfolio assignments can also be changed from the blotter.
+
+Use the valuation toolbar to run all portfolios or one selected portfolio in a common reporting currency. The engine receives a single combined portfolio XML, with portfolio_id stored in each trade envelope's AdditionalFields. Results are joined to the stored book by trade ID. The latest run is stored locally; booking or reassigning invalidates that run, and a scoped run does not mix values from earlier runs.
+
+The pivot table supports Portfolio, NPV currency, asset class, trade type, counterparty, netting set and contract currencies as dimensions. Measures include reporting-currency net, gross, positive and negative NPV, same-currency local NPV, booked and valued trade counts, cashflow rows and risk-factor reference counts. Local NPV is never summed across differing NPV currencies. Click a cell to drill down, and export the pivot or trade details as CSV. Risk-factor references are counts, not computed sensitivities.
+
+Verified historical sample run (10 February 2025, USD reporting currency, unchanged quotes):
+
+| Portfolio | NPV currency | Trades | Reporting NPV (USD) |
+|---|---|---:|---:|
+| EQ_1 | USD | 2 | 5,056,939.49 |
+| FX_1 | USD | 2 | 192,585.11 |
+| IR_1 | EUR | 2 | 529,672.15 |
+| STRUCT_1 | USD | 1 | 6,010.74 |
+| Total | Mixed | 7 | 5,785,207.48 |
+
+The actual sample result is saved in `sample_reports/portfolio_blotter.json`. All seven trades returned matching reporting-currency NPVs; the run returned 62 cashflow rows and 35 trade-wise risk-factor reference rows. Booking, duplicate ID rejection, portfolio assignment, stale-run invalidation and a separate scoped FX valuation were also checked. Advanced portfolio risk calculations (sensitivities, VaR, stress, XVA and margin) remain planned.
+
+### Trade Blotter API
+
+- GET /api/blotter: book, portfolio names and latest valid run summary
+- POST /api/blotter/trades: book a sample trade and assign a portfolio
+- PATCH /api/blotter/assignment: change a trade's portfolio
+- POST /api/blotter/value: run the complete book or one portfolio
