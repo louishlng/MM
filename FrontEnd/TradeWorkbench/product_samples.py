@@ -138,6 +138,15 @@ def product_market():
                     "source": "ORE Products historical example"})
 
 
+@bp.get("/api/product-fixings")
+def product_fixings():
+    with (INPUT / "fixings.csv").open(encoding="utf-8-sig", newline="") as stream:
+        rows = [row for row in csv.reader(stream)
+                if len(row) == 3 and not row[0].startswith("#")]
+    return jsonify({"rows": rows, "valuationDate": DATE,
+                    "source": "Products example historical fixings"})
+
+
 def edited_trade(sample_id, trade_id, edits):
     sample, trade = load_trade(sample_id)
     if not isinstance(trade_id, str) or not trade_id.strip() or len(trade_id) > 100:
