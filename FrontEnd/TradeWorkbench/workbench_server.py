@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shutil
 import tempfile
 import threading
@@ -42,11 +43,15 @@ def _market_file_text(raw: str, valuation_date: str) -> str:
         if len(columns) != 3:
             raise ValueError("Market data line " + str(line_number) + " must have date, quote label and value.")
         try:
-            float(columns[2])
+            quote_value = float(columns[2])
         except ValueError as exc:
             raise ValueError("Market data line " + str(line_number) + " has a non-numeric quote value.") from exc
+        if not math.isfinite(quote_value):
+            raise ValueError("Market data line " + str(line_number) + " must have a finite quote value.")
         if len(columns[0]) != 8 or not columns[0].isdigit():
             raise ValueError("Market data line " + str(line_number) + " must use ORE date format YYYYMMDD.")
+        if columns[0] != valuation_date:
+            raise ValueError("Market data date " + columns[0] + " does not match valuation date " + valuation_date + ".")
         rows.append(" ".join(columns))
     if not rows:
         raise ValueError("No market data quotes were found.")
