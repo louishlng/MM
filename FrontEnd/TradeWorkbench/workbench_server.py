@@ -297,6 +297,11 @@ def price():
         return jsonify({"error": "ORE valuation failed: " + str(exc)}), 500
 
 
+from product_samples import register_product_routes
+
+register_product_routes(app, _run_ore_application, RUN_LOCK)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local ORE trade workbench")
     parser.add_argument("--input-dir", type=Path, default=DEFAULT_INPUT_DIR,
