@@ -295,7 +295,8 @@ async function loadTrade(){
     const data=await fetchJson("/api/instruments/"+encodeURIComponent(id));
     if(seq!==sampleRequest)return;
     current=data;$("tradeId").value=data.tradeId;$("headerDate").textContent=data.valuationDate;$("currency").value=data.currency;
-    $("productStatus").innerHTML='<strong>'+esc(data.tradeType)+'</strong> · Historical ORE sample<br><span class="sample-path">'+esc(data.source)+'</span>';
+    const verified=["IR_Swap_Vanilla:0","FX_Forward:0","Equity_Option_European:0","Scripted_BasketOption:0"].includes(data.id);
+    $("productStatus").innerHTML='<strong>'+esc(data.tradeType)+'</strong> · '+(verified?"Verified sample valuation":"ORE sample · individual valuation not yet verified")+'<br><span class="sample-path">'+esc(data.source)+'</span>';
     const groups={}; data.fields.forEach(f=>(groups[f.group||"Trade"]??=[]).push(f));
     $("bookingFields").innerHTML=Object.entries(groups).map(([name,fields])=>'<details class="sample-section" open><summary>'+esc(name)+'</summary><div class="form-grid">'+fields.map(f=>'<div class="field"><label for="field-'+esc(f.key)+'" title="'+esc(name+" / "+f.label)+'">'+esc(f.label)+'</label><input id="field-'+esc(f.key)+'" data-field="'+esc(f.key)+'" '+(f.numeric?'data-numeric="true" inputmode="decimal"':'')+' value="'+esc(f.numeric?grouped(f.value):f.value)+'"></div>').join("")+'</div></details>').join("");
     $("modelInfo").innerHTML=data.models.length?data.models.map(m=>'<p><strong>'+esc(m.product)+'</strong><br>Model: '+esc(m.model||"Configured")+'<br>Engine: '+esc(m.engine||"Configured")+(m.parameters.length?'<br>'+m.parameters.map(p=>esc(p.name)+': '+esc(p.value)).join('<br>'):'')+'</p>').join(""):'Model routing is defined by ORE in the Products pricingengine.xml and script library. No direct trade-type entry was found.';
