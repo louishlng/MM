@@ -23,8 +23,6 @@
           <div class="form-grid">
             <div class="field"><label for="tradeId">TRADE ID</label><input id="tradeId"></div>
             <div class="field"><label for="currency">REPORTING CCY</label><select id="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>JPY</option></select></div>
-          </div>
-          <div class="form-grid" style="margin-top:9px">
             <div class="field"><label for="portfolioId">PORTFOLIO</label><input id="portfolioId" list="portfolioChoices" value="IR_1" maxlength="64"><datalist id="portfolioChoices"><option value="IR_1"><option value="FX_1"><option value="EQ_1"><option value="STRUCT_1"></datalist></div>
           </div>
           <div class="booking-action-row"><button class="btn btn-secondary" id="bookTrade" disabled>+ Save to Trade Blotter</button><a class="btn btn-quiet" href="{{ url_for('trade_blotter') }}">Open blotter →</a><span id="bookingMessage" role="status"></span></div>
@@ -35,11 +33,12 @@
           <div class="rule"></div>
           <div class="section-head" id="market"><h2>Market data snapshot</h2><span id="marketCount">Auto-loading historical snapshot…</span></div>
           <div class="message" id="marketStatus">The Products example market and historical fixings are loaded automatically.</div>
-          <div class="market-toolbar"><a class="btn btn-primary" href="{{ url_for('market_data') }}">Open Market Data Explorer →</a><span class="helper" id="sharedQuoteInfo">Shared quote overrides</span></div><details class="sample-section"><summary>Quick quote overrides</summary><div class="leg-body"><div class="market-tools">
+          <div class="market-toolbar"><a class="btn btn-primary" href="{{ url_for('market_data') }}">Open Market Data Explorer →</a><span class="helper" id="sharedQuoteInfo">Shared quote overrides</span></div><details class="sample-section"><summary>Quick quote overrides</summary><div class="leg-body"><div class="market-tools compact-strip filter-strip">
             <div class="field"><label for="marketFamily">QUOTE FAMILY</label><select id="marketFamily"><option value="">All quote families</option></select></div>
             <div class="field"><label for="quoteSearch">SEARCH QUOTES</label><input id="quoteSearch" type="search" placeholder="Currency, curve, tenor, ticker"></div>
+            <button class="btn btn-secondary" id="resetQuotes">Reset edits</button>
           </div>
-          <div class="market-toolbar"><button class="btn btn-secondary" id="resetQuotes">Reset edits</button><span class="helper" id="quoteEdits">0 quotes edited</span></div>
+          <div class="helper compact-caption" id="quoteEdits">0 quotes edited</div>
           <div class="market-grid-wrap"><table class="market-table"><thead><tr><th>AS OF</th><th>MM QUOTE LABEL</th><th>VALUE (RAW UNIT)</th></tr></thead><tbody id="marketRows"></tbody></table></div>
           <div class="market-pagination"><span id="marketPage">0 quotes</span><div><button class="btn btn-secondary" id="prevPage">Previous</button> <button class="btn btn-secondary" id="nextPage">Next</button></div></div>
           <div class="file-row"><span><b>Historical fixings</b><br><span id="fixingLabel">Loading...</span></span><span class="helper">Sample data</span></div></div></details>
