@@ -20,6 +20,7 @@
     <div class="brand"><div class="brandmark"><img src="{{ url_for('static', filename='mm-icon.svg') }}" alt="MM"></div><div class="brand-copy">MM<small>DERIVATIVES ANALYTICS</small></div></div>
     <div>
       <div class="nav-label">Workspace</div>
+      <a class="nav-item{% if active_page == 'control' %} active{% endif %}" href="{{ url_for('control.page') }}" title="Risk Control Center" aria-label="Risk Control Center"><span class="ico">◎</span><span class="nav-text">Risk Control Center</span></a>
       <a class="nav-item{% if active_page == 'blotter' %} active{% endif %}" href="{{ url_for('trade_blotter') }}" {% if active_page == 'blotter' %}aria-current="page"{% endif %} title="Trade Blotter" aria-label="Trade Blotter"><span class="ico">▤</span><span class="nav-text">Trade Blotter</span></a>
       <a class="nav-item{% if active_page == 'pricer' %} active{% endif %}" href="{{ url_for('index') }}" {% if active_page == 'pricer' %}aria-current="page"{% endif %} title="Trade Valuation" aria-label="Trade Valuation"><span class="ico">▦</span><span class="nav-text">Trade Valuation</span></a>
       <a class="nav-item{% if active_page == 'market' %} active{% endif %}" href="{{ url_for('market_data') }}" {% if active_page == 'market' %}aria-current="page"{% endif %} title="Market Data" aria-label="Market Data"><span class="ico">⌁</span><span class="nav-text">Market Data</span></a>
@@ -29,7 +30,7 @@
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Light mode</span></button>
     <div class="sidebar-note"><b>MM Workbench</b>Trade valuation, market analytics and portfolio risk.</div>
-    <div class="sidebar-foot">MM · V1.4.0 · LOCAL</div>
+    <div class="sidebar-foot">MM · V1.5.0 · LOCAL</div>
   </aside>
   <main>{% block content %}{% endblock %}</main>
 </div>
@@ -56,3 +57,4 @@
 {% block scripts %}{% endblock %}
 </body>
 </html>
+

@@ -57,6 +57,13 @@ Retain the compact MM light/dark theme, inline labels, single-row filters on des
 6. Regulatory Capital (FRTB, SA-CCR, CVA)
 7. Administration (Models, Portfolios, Batch, Audit)
 
+## Usability — mandatory development principle
+
+- Design for traders and independent risk managers, not engine specialists: sensible defaults, guided tasks, contextual definitions, readable financial units, discoverable exceptions and progressive disclosure of advanced inputs.
+- Minimize clicks and unnecessary scrolling; compact one-row filters, keyboard-accessible controls, clear focus, responsive layouts, accessible contrast in both themes.
+- Every dashboard number must expose scope, currency, date, coverage and source, with drill-down and a clear action. Never hide missing or stale data.
+- Provide safe pre-trade previews, explicit confirmations for state changes, recoverable errors, status/progress, CSV/JSON export and actionable help. Validate representative end-to-end user journeys before release.
+
 ## Engineering and release acceptance criteria
 
 - Preserve previous version branches/tags; deliver each release independently and avoid destructive changes to local books.
@@ -75,3 +82,4 @@ Retain the compact MM light/dark theme, inline labels, single-row filters on des
 By v2.0.0, MM can support a traceable workflow from pre-trade valuation and incremental risk through booking, lifecycle, market data, portfolio risk, limits, P&L, stress, counterparty/collateral, XVA and capital analysis, with decision-ready dashboards and evidence-driven AI explanations. Production readiness requires independent model validation, data controls, security, performance, operational and regulatory acceptance; it is not implied by implementing the software.
 
 **Current next milestone: v1.5.0 — Risk Control Center.**
+

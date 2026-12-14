@@ -2,7 +2,7 @@
 {% block title %}MM | Trade Valuation{% endblock %}
 {% block content %}
     <header class="topbar" id="valuation">
-      <div><div class="eyebrow">Risk analytics / Trade workbench</div><div class="page-heading"><h1>MM Pricer</h1><span class="version-badge">MM 1.4.0</span></div>
+      <div><div class="eyebrow">Risk analytics / Trade workbench</div><div class="page-heading"><h1>MM Pricer</h1><span class="version-badge">MM 1.5.0</span></div>
         <p class="subtitle">Sample booking, market data, model configuration and deal-level MM reports.</p></div>
       <div class="top-actions">
         <div class="engine-pill"><i id="engineDot" class="dot"></i><span id="engineLabel">Checking MM engine</span></div>
@@ -25,7 +25,7 @@
             <div class="field"><label for="currency">REPORTING CCY</label><select id="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>JPY</option><option>HKD</option></select></div>
             <div class="field"><label for="portfolioId">PORTFOLIO</label><input id="portfolioId" list="portfolioChoices" value="IR_1" maxlength="64"><datalist id="portfolioChoices"><option value="IR_1"><option value="FX_1"><option value="EQ_1"><option value="STRUCT_1"></datalist></div>
           </div>
-          <div class="booking-action-row"><button class="btn btn-secondary" id="bookTrade" disabled>+ Save to Trade Blotter</button><a class="btn btn-quiet" href="{{ url_for('trade_blotter') }}">Open blotter →</a><span id="bookingMessage" role="status"></span></div>
+          <div class="booking-action-row"><button class="btn btn-secondary" id="preTrade" disabled>Preview portfolio risk</button><label class="helper"><input id="previewFull" type="checkbox"> Full risk</label><button class="btn btn-secondary" id="bookTrade" disabled>+ Save to Trade Blotter</button><a class="btn btn-quiet" href="{{ url_for('trade_blotter') }}">Open blotter →</a><span id="bookingMessage" role="status"></span></div>
           <div class="sample-status" id="productStatus">Select a sample to load its trade fields.</div>
           <div id="bookingFields" class="sample-layout"></div>
           <details class="sample-section"><summary>Pricing model &amp; engine configuration</summary><div id="modelInfo" class="model-summary"></div></details>
@@ -48,7 +48,7 @@
       <section class="panel" id="results-panel">
         <div class="panel-head"><div class="panel-title"><span class="mark">◫</span> Deal-level results</div><span class="panel-meta" id="resultMeta">AWAITING VALUATION</span></div>
         <div class="result-content">
-          <div id="placeholder" class="result-placeholder"><div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Choose an instrument, review its market data and run the valuation. Results are returned by the MM engine.</p></div>
+          <div id="previewPanel" class="hidden"><div class="section-head"><h2>Hypothetical pre-trade risk</h2><span>NOT BOOKED</span></div><div class="message" id="previewMessage"></div><div class="data-wrap" id="previewMetrics"></div><h3>Applicable limit checks</h3><div class="data-wrap" id="previewLimits"></div></div><div id="placeholder" class="result-placeholder"><div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Choose an instrument, review its market data and run the valuation. Results are returned by the MM engine.</p></div>
           <div id="results" class="hidden">
             <div id="runMessage" class="message success"></div>
             <div class="kpis">
@@ -110,11 +110,11 @@ function reportValue(v,key){
   if(/npv|amount|notional|cashflow|price|pnl|valuebase|coupon|expense|stderr/i.test(key)) return financial(v,2);
   return v.toLocaleString("en-US",{maximumFractionDigits:10});
 }
-function updateRun(){ $("runOre").disabled=pending||sampleLoading||booking||!current||(!market.length&&current.tradeType!=="CustomAutocallableFCN"); $("bookTrade").disabled=booking||pending||sampleLoading||!current; }
+function updateRun(){ $("preTrade").disabled=pending||sampleLoading||booking||!current; $("runOre").disabled=pending||sampleLoading||booking||!current||(!market.length&&current.tradeType!=="CustomAutocallableFCN"); $("bookTrade").disabled=booking||pending||sampleLoading||!current; }
 async function fetchJson(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d;}
 function showError(error){$("inputMessage").textContent=error.message;}
 function clearResult(){
-  lastResult=null; $("results").classList.add("hidden"); $("placeholder").classList.remove("hidden");
+  $("previewPanel").classList.add("hidden"); lastResult=null; $("results").classList.add("hidden"); $("placeholder").classList.remove("hidden");
   $("placeholder").innerHTML='<div class="placeholder-icon">⌁</div><h2>Ready to price</h2><p>Review the selected trade and run MM to see its deal-level results.</p>';
   $("resultMeta").textContent="AWAITING VALUATION";
 }
@@ -189,6 +189,7 @@ function selectReport(){
   table(rows,$("reportTable"));
 }
 function renderResults(data){
+  $("previewPanel").classList.add("hidden");
   lastResult=data; const isFCN=data.tradeType==="CustomAutocallableFCN"; $("scheduleTab").classList.toggle("hidden",!isFCN); table(data.reports["observation_schedule.csv"]||[],$("scheduleTable"));table(data.reports["daily_call_schedule.csv"]||[],$("dailyScheduleTable"));document.querySelector(".tab[data-tab=summary]").click();$("placeholder").classList.add("hidden");$("results").classList.remove("hidden");
   $("resultMeta").textContent="MM RUN · "+data.valuationDate;
   $("runMessage").textContent="MM completed: "+data.tradeId+" · "+data.tradeType;
@@ -232,9 +233,19 @@ $("runOre").addEventListener("click",async()=>{
   catch(e){clearResult();$("resultMeta").textContent="RUN FAILED";$("placeholder").innerHTML='<div class="placeholder-icon">!</div><h2>MM run failed</h2><p>'+esc(e.message)+'</p>';showError(e);}
   finally{pending=false;$("assetClass").disabled=false;$("productType").disabled=false;$("runOre").textContent="Run in MM →";updateRun();}
 });
+$("preTrade").addEventListener("click",async()=>{
+  if(!current||pending||booking)return;const fields={};document.querySelectorAll("[data-field]").forEach(i=>fields[i.dataset.field]=i.value);
+  const body={sampleId:current.id,tradeId:$("tradeId").value,portfolio:$("portfolioId").value,currency:$("currency").value,fields,marketEdits:{...edits},fullRisk:$("previewFull").checked,stress:true};
+  clearResult();$("placeholder").classList.add("hidden");$("previewPanel").classList.remove("hidden");$("previewMetrics").innerHTML="";$("previewLimits").innerHTML="";
+  pending=true;updateRun();$("previewMessage").textContent="Repricing before and after positions. No trade is being booked.";
+  $("assetClass").disabled=true;$("productType").disabled=true;
+  try{const d=await fetchJson("/api/control/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});$("previewMessage").textContent=d.portfolio+" | "+d.currency+" | "+d.valuationDate+" | "+d.note;table(d.metrics,$("previewMetrics"));table(d.limits,$("previewLimits"));$("resultMeta").textContent="HYPOTHETICAL PREVIEW";}
+  catch(e){$("previewMessage").textContent=e.message;showError(e);}finally{pending=false;updateRun();$("assetClass").disabled=false;$("productType").disabled=false;}
+});
 fetchJson("/api/health").then(d=>{$("engineLabel").textContent=d.engine==="available"?"MM engine ready":"MM engine unavailable";$("engineDot").className="dot "+(d.engine==="available"?"ok":"bad");}).catch(()=>{$("engineLabel").textContent="Engine unavailable";});
 fetchJson("/api/instruments").then(d=>{catalogue=d.samples;$("headerDate").textContent=d.valuationDate;populateProducts();}).catch(showError);
 loadMarket();
 loadPortfolioNames();
 </script>
 {% endblock %}
+

@@ -52,7 +52,7 @@ def dates(start, end):
             yield d
         d += timedelta(days=1)
 
-def parse(trade):
+def parse(trade, risk_scenario=False):
     t, m = trade.find("FCNTerms"), trade.find("MarketAndModel")
     stocks = trade.findall("./Underlyings/Stock")
     if len(stocks) != 3 or t is None or m is None:
@@ -96,7 +96,7 @@ def parse(trade):
     spots = [num(s,"Spot",.0001,1e9) for s in stocks]
     vols = [num(s,"VolatilityPercent",0,300)/100 for s in stocks]
     divs = [num(s,"DividendYieldPercent",-20,100)/100 for s in stocks]
-    if asof == td and any(abs(x-y)>1e-10 for x,y in zip(initial,spots)):
+    if not risk_scenario and asof == td and any(abs(x-y)>1e-10 for x,y in zip(initial,spots)):
         raise ValueError("On trade date, valuation spots must equal the contractual initial closes.")
     a,b,c = (num(m,k,-.9999,.9999) for k in ("Correlation12","Correlation13","Correlation23"))
     l22=math.sqrt(1-a*a); l32=(c-a*b)/l22; residual=1-b*b-l32*l32
@@ -133,9 +133,9 @@ def parse(trade):
             raise ValueError("Missing historical close for "+missing.isoformat()+"; supply closing prices in ticker order.")
     return locals()
 
-def price_trade(trade, currency="HKD"):
+def price_trade(trade, currency="HKD", risk_scenario=False):
     start=time.perf_counter()
-    p=parse(trade)
+    p=parse(trade, risk_scenario=risk_scenario)
     if currency not in ("HKD","USD"):
         raise ValueError("Custom FCN reporting currency is HKD or USD (using entered HKD per USD).")
     asof=p["asof"]; total=p["notes"]*p["nominal"]; sign=1 if p["t"].findtext("Position")=="Long" else -1
@@ -145,7 +145,7 @@ def price_trade(trade, currency="HKD"):
     call=[rounded(v*p["call"],4) for v in p["initial"]]
     a,b,l22,l32,l33=p["chol"]; r=p["r"]; rate=r+p["credit"]
     def df(d): return math.exp(-rate*max((d-asof).days,0)/365)
-    rng=random.Random(int(p["seed"]))
+    master_rng=random.Random(int(p["seed"]))
     eligible=p["events"]; future=[]; previous=asof
     for d,j,n,N,pay in eligible:
         if d>asof:
@@ -174,6 +174,7 @@ def price_trade(trade, currency="HKD"):
         add(bucket,j,"Physical expense",settlement,-p["phys_exp"])
         return True,worst
     for _ in range(paths):
+        rng=random.Random(master_rng.getrandbits(64))  # same stream per path even when another path calls early
         bucket={}; s=list(p["spots"]); called=False; terminal=len(periods)-1; terminal_day=expiry; accrued=rounded(nominal*p["coupon"]); redemption_pay=settlement
         # Historical event path before today. Subsequent fixings are unnecessary once called.
         for d,j,n,N,pay in fixed:
@@ -221,3 +222,4 @@ def price_portfolio(portfolio,currency,npv_only=False):
     result=dict(results[0]); result["elapsedMs"]=sum(v["elapsedMs"] for v in results); result["tradeId"]="FCN_PORTFOLIO"
     result["reports"]={name: [row for v in results for row in v["reports"][name]] for name in results[0]["reports"] if not npv_only or name=="npv.csv"}
     return result
+

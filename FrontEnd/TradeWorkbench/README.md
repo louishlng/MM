@@ -195,3 +195,41 @@ Custom FCNs have a different as-of date and separate market inputs from the ORE
 2025 Products snapshot; mixed ORE/FCN valuation is deliberately rejected.
 Native ORE risk bumps, VaR, PFE, XVA and margin are not yet routed for this model.
 The ORE Products sample routes and original trade book remain unchanged.
+
+
+## MM v1.5.0 — Risk Control Center
+
+Open **Risk Control Center**. Choose a portfolio/reporting currency, label and
+capture an immutable valuation. Optional stress and full-risk selections perform
+actual repricing; full risk can be slow. Select a prior snapshot, group the cube,
+drill through a group, export the complete input/market/provenance JSON or cube CSV.
+Quotes are from the ORE sample dated 2025-02-10 (not live); custom FCN has its own
+explicit dated market input. The local control database is
+`.mm_data/risk_control.sqlite3` and never replaces the original blotter.
+
+Create a limit with scope, currency, measure, amount and warning threshold.
+Capture evaluates applicable limits and persists breaches. Acknowledge with
+reviewer/action; resolution requires later valid measurement below threshold.
+Unmeasured/stale metrics are not zero. Local reviewer labels are not authentication.
+Disable limits to preserve their audit history. Whole-book limits require a
+whole-book snapshot; a scoped preview does not validate other scopes. PFE and
+margin native reports are preserved only when an advanced run exactly matches
+scope/revision/date/currency/market signature; no unsafe aggregation of PFE.
+
+Pre-trade: on Trade Valuation enter a unique hypothetical ID and portfolio and
+choose **Preview portfolio risk**. Before/after marks, stress and optional Greeks
+and assumed delta-normal VaR/ES are computed on coherent inputs and limits are
+checked without saving a booking or breach. VaR/ES assumptions are displayed;
+pre-trade PFE/IM and regulatory capital are not implemented here.
+
+Custom FCN sensitivity uses per-path reproducible random streams (changed from
+v1.4), +/−1% underlying spot, +1 vol point, +1bp rate/dividend/issuer spread,
+and +0.01 pair correlation if PSD. Model risk and barrier discontinuity remain;
+base valuation may differ from the archived v1.4 FCN sample due to the stream
+change. No aggregate VaR/ES claimed for FCN. Separate engine, dates and market
+inputs remain mandatory.
+
+Core checks: `python -m unittest test_control_core -v`. Reference report
+`sample_reports/risk_control_reference.json` derives from archived actual
+ORE blotter values; missing risk results remain null. End-to-end ORE repricing
+requires the installed Windows ORE runtime and repository example inputs.

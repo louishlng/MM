@@ -1,0 +1,102 @@
+{
+  "source": "Archived actual v1.2 ORE portfolio_blotter.json; not current book or new valuation. Demonstration threshold only.",
+  "valuationDate": "2025-02-10",
+  "currency": "USD",
+  "metrics": {
+    "grossNotional": 120034573.69981,
+    "grossNpv": 6273117.214518555,
+    "absNetNpv": 5785207.48275176,
+    "absDelta": null,
+    "absDv01": null,
+    "absVega": null,
+    "absCS01": null,
+    "absFX": null,
+    "stressLoss": null,
+    "var": null,
+    "es": null
+  },
+  "cube": [
+    {
+      "group": "EQ_1",
+      "count": 2,
+      "valued": 2,
+      "npv": 5056939.491030647,
+      "grossNotional": 4340000.0,
+      "grossNpv": 5056939.491030647,
+      "absNetNpv": 5056939.491030647,
+      "absDelta": null,
+      "absDv01": null,
+      "absVega": null,
+      "absCS01": null,
+      "absFX": null,
+      "stressLoss": null,
+      "var": null,
+      "es": null
+    },
+    {
+      "group": "FX_1",
+      "count": 2,
+      "valued": 2,
+      "npv": 192585.10665451587,
+      "grossNotional": 2200000.0,
+      "grossNpv": 192585.10665451587,
+      "absNetNpv": 192585.10665451587,
+      "absDelta": null,
+      "absDv01": null,
+      "absVega": null,
+      "absCS01": null,
+      "absFX": null,
+      "stressLoss": null,
+      "var": null,
+      "es": null
+    },
+    {
+      "group": "IR_1",
+      "count": 2,
+      "valued": 2,
+      "npv": 529672.1458448464,
+      "grossNotional": 113489573.69981,
+      "grossNpv": 1017581.8776116414,
+      "absNetNpv": 529672.1458448464,
+      "absDelta": null,
+      "absDv01": null,
+      "absVega": null,
+      "absCS01": null,
+      "absFX": null,
+      "stressLoss": null,
+      "var": null,
+      "es": null
+    },
+    {
+      "group": "STRUCT_1",
+      "count": 1,
+      "valued": 1,
+      "npv": 6010.739221750462,
+      "grossNotional": 5000.0,
+      "grossNpv": 6010.739221750462,
+      "absNetNpv": 6010.739221750462,
+      "absDelta": null,
+      "absDv01": null,
+      "absVega": null,
+      "absCS01": null,
+      "absFX": null,
+      "stressLoss": null,
+      "var": null,
+      "es": null
+    }
+  ],
+  "checks": [
+    {
+      "limitId": "reference",
+      "name": "Illustrative whole-book gross NPV limit",
+      "scope": "",
+      "metric": "grossNpv",
+      "currency": "USD",
+      "threshold": 6000000,
+      "warning": 80,
+      "value": 6273117.214518555,
+      "utilization": 104.55195357530927,
+      "status": "BREACH"
+    }
+  ]
+}

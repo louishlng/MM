@@ -2,7 +2,7 @@
 {% block title %}MM | Trade Blotter{% endblock %}
 {% block content %}
 <header class="topbar">
-  <div><div class="eyebrow">Trade management / Portfolio valuation</div><div class="page-heading"><h1>Trade Blotter</h1><span class="version-badge">MM 1.4.0</span></div>
+  <div><div class="eyebrow">Trade management / Portfolio valuation</div><div class="page-heading"><h1>Trade Blotter</h1><span class="version-badge">MM 1.5.0</span></div>
     <p class="subtitle">Manage booked derivatives, value portfolios and group actual deal-level results.</p></div>
   <div class="top-actions"><div class="date-pill">AS OF <strong id="asof">2025-02-10</strong></div><a class="btn btn-primary" href="{{ url_for('index') }}">+ Book trade</a></div>
 </header>
@@ -183,3 +183,4 @@ $("valueBook").addEventListener("click",async()=>{
 loadBook();
 </script>
 {% endblock %}
+

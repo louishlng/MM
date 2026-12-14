@@ -335,6 +335,9 @@ from advanced_risk import register_advanced_routes
 
 register_advanced_routes(app, _run_ore_application, RUN_LOCK)
 
+from risk_control import register_control_routes
+register_control_routes(app, _run_ore_application, RUN_LOCK)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local ORE trade workbench")
@@ -349,3 +352,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

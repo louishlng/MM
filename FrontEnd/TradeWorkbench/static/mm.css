@@ -546,3 +546,18 @@ input,select{height:29px;padding:4px 7px}
 
 /* Custom equity FCN booking and schedules. */
 .fcn-input-table{max-height:260px;overflow:auto}.fcn-input-table input{min-width:88px;text-align:right}.fcn-input-table td:nth-child(2) input,.fcn-input-table td:nth-child(3) input{text-align:left;min-width:110px}.fcn-input-table th{position:sticky;top:0}.sample-section textarea{min-height:52px;resize:vertical}.sample-section .field.full textarea{width:100%}#fcnMetrics .kpi-value{font-size:clamp(14px,1.8vw,21px)}
+
+
+/* MM risk control usability */
+.control-options label,.booking-action-row label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.control-options input[type=checkbox],.booking-action-row input[type=checkbox]{width:14px;height:14px;accent-color:var(--teal)}
+.control-chip{display:inline-flex;align-items:center;padding:3px 6px;border-radius:4px;background:var(--surface);border:1px solid var(--line);font-size:10px;font-weight:700;color:var(--ink)}
+.control-chip.breach,.control-chip.open{color:var(--red);border-color:var(--red)}
+.control-chip.warning,.control-chip.acknowledged{color:var(--amber);border-color:var(--amber)}
+.control-chip.normal,.control-chip.resolved{color:var(--success-text);border-color:var(--success-text)}
+.control-chip.unavailable{color:var(--muted)}
+.control-view .quote-chart-link{border:0;background:none;color:var(--teal);font:inherit;cursor:pointer;text-align:left;padding:0}
+.control-view .quote-chart-link:hover{text-decoration:underline}
+#cards.explorer-overview{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
+#ackForm .form-grid{padding:0}
+#previewPanel .message{white-space:normal}
