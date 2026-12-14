@@ -52,7 +52,7 @@ def dates(start, end):
             yield d
         d += timedelta(days=1)
 
-def parse(trade, risk_scenario=False):
+def parse(trade, risk_scenario=False, lifecycle_review=False):
     t, m = trade.find("FCNTerms"), trade.find("MarketAndModel")
     stocks = trade.findall("./Underlyings/Stock")
     if len(stocks) != 3 or t is None or m is None:
@@ -61,7 +61,7 @@ def parse(trade, risk_scenario=False):
         raise ValueError("This FCN supports HKD settlement and Long/Short position.")
     td, issue, first, expiry, settlement = [day(t,k) for k in ("TradeDate","IssueDate","FirstCallDate","ExpiryDate","SettlementDate")]
     asof = day(m,"ValuationDate")
-    if not td <= issue < first < expiry <= settlement or not td <= asof <= expiry:
+    if not td <= issue < first < expiry <= settlement or not (td <= asof and (lifecycle_review or asof <= expiry)):
         raise ValueError("Require trade <= issue < first call < expiry <= settlement; valuation date from trade through expiry.")
     if not business(first) or not business(expiry) or not business(settlement):
         raise ValueError("First call, expiry and settlement must be Hong Kong business days.")
@@ -126,7 +126,7 @@ def parse(trade, risk_scenario=False):
         for n,d in enumerate(ds,1):
             if first<=d<expiry: daily.append((d,j,n,len(ds),advance(d,int(lag))))
     events=daily+[(expiry,len(periods)-1,0,0,settlement)]
-    if any(d<=asof and d not in fix for d,*_ in events):
+    if not lifecycle_review and any(d<=asof and d not in fix for d,*_ in events):
         missing=next(d for d,*_ in events if d<=asof and d not in fix)
         # An already called note does not require subsequent closes.
         if not any(d<=asof and d in fix and all(x>=rounded(y*call,4) for x,y in zip(fix[d],initial)) for d,*_ in daily if d<missing):
@@ -154,7 +154,7 @@ def price_trade(trade, currency="HKD", risk_scenario=False):
             previous=d
     fixed=[(d,j,n,N,pay) for d,j,n,N,pay in eligible if d<=asof]
     flow={}; terminal_counts=[0]*len(periods); calls=[0]*len(periods); loss=0; settle_stock=[0]*3
-    total_pv=total_sq=0.0; coupon_sum=0.0
+    total_pv=total_sq=0.0; coupon_sum=0.0; expected_days=0.; day_counts={}; delivery_qty=[0.]*3
     def add(bucket,j,kind,pay,amount):
         if pay>asof:
             key=(j,kind,pay); bucket[key]=bucket.get(key,0)+amount
@@ -166,6 +166,7 @@ def price_trade(trade, currency="HKD", risk_scenario=False):
         quantity=Decimal(str(nominal))/Decimal(str(strike[worst]))
         whole=int(quantity.to_integral_value(rounding=ROUND_DOWN))
         frac=rounded(quantity-whole,4)
+        delivery_qty[worst]+=whole
         # Physical share delivery: conditional expected settlement value under GBM;
         # fractional cash is fixed at expiry and paid on settlement.
         stock=whole*s[worst]*math.exp((r-p["divs"][worst])*(settlement-expiry).days/365)
@@ -196,6 +197,8 @@ def price_trade(trade, currency="HKD", risk_scenario=False):
         if called:
             calls[terminal]+=1;add(bucket,terminal,"Cash redemption",redemption_pay,nominal-p["cash_exp"])
         terminal_counts[terminal]+=1
+        expected_days+=max(0,(redemption_pay-asof).days)
+        day_counts[(terminal_day.isoformat(),"AUTOCALL" if called else "MATURITY")]=day_counts.get((terminal_day.isoformat(),"AUTOCALL" if called else "MATURITY"),0)+1
         for j,(_,_,pay) in enumerate(periods[:terminal]):
             add(bucket,j,"Fixed coupon",pay,rounded(nominal*p["coupon"]))
         add(bucket,terminal,"Fixed coupon",redemption_pay,accrued)
@@ -207,13 +210,13 @@ def price_trade(trade, currency="HKD", risk_scenario=False):
     se=math.sqrt(max(0,(total_sq-total_pv*total_pv/paths)/(paths-1))/paths)*abs(scales)
     purchase=total*p["issue_price"]*df(p["issue"])*sign if asof<p["issue"] else 0
     tid=trade.get("id")
-    report=[{"TradeId":tid,"TradeType":TYPE,"Maturity":settlement.isoformat(),"NPV":pv,"NpvCurrency":"HKD","NPV(Base)":pv*fx,"BaseCurrency":currency,"Notional":total,"NotionalCurrency":"HKD","Notional(Base)":total*fx,"NotePricePercent":pv/total*sign*100,"SubscriptionPV":purchase,"NetTradePV":pv-purchase,"MCStdError":se,"AutocallProbability":sum(calls)/paths,"PhysicalDeliveryProbability":loss/paths}]
+    report=[{"TradeId":tid,"TradeType":TYPE,"Maturity":settlement.isoformat(),"NPV":pv,"NpvCurrency":"HKD","NPV(Base)":pv*fx,"BaseCurrency":currency,"Notional":total,"NotionalCurrency":"HKD","Notional(Base)":total*fx,"NotePricePercent":pv/total*sign*100,"SubscriptionPV":purchase,"NetTradePV":pv-purchase,"MCStdError":se,"AutocallProbability":sum(calls)/paths,"PhysicalDeliveryProbability":loss/paths,"ExpectedDaysToRedemption":expected_days/paths}]
     cashflows=[{"TradeId":tid,"Period":k[0]+1,"PayDate":k[2].isoformat(),"Type":k[1],"Currency":"HKD","ExpectedAmount":v/paths*scales,"ExpectedPV":v/paths*scales*df(k[2])} for k,v in sorted(flow.items(),key=lambda kv:(kv[0][2],kv[0][0],kv[0][1]))]
     schedule=[{"Period":j+1,"StartDate":st.isoformat(),"EndDate":en.isoformat(),"ScheduledPayDate":pay.isoformat(),"TradingDays":N,"FullCouponPerNote":rounded(nominal*p["coupon"]),"AutocallProbability":calls[j]/paths,"TerminationProbability":terminal_counts[j]/paths} for j,(st,en,pay,N) in enumerate(p["schedules"])]
     daily=[{"Period":j+1,"CallDate":d.isoformat(),"ElapsedTradingDays":n,"PeriodTradingDays":N,"EarlySettlementDate":pay.isoformat(),"AccruedCouponPerNote":rounded(nominal*p["coupon"]*n/N)} for d,j,n,N,pay in p["daily"]]
-    market=[{"Ticker":s,"InitialSpot":p["initial"][i],"Spot":p["spots"][i],"Strike":strike[i],"AutocallLevel":call[i],"VolatilityPercent":p["vols"][i]*100,"DividendYieldPercent":p["divs"][i]*100,"PhysicalDeliveryProbability":settle_stock[i]/paths} for i,s in enumerate(p["tickers"])]
+    market=[{"Ticker":s,"InitialSpot":p["initial"][i],"Spot":p["spots"][i],"Strike":strike[i],"AutocallLevel":call[i],"VolatilityPercent":p["vols"][i]*100,"DividendYieldPercent":p["divs"][i]*100,"PhysicalDeliveryProbability":settle_stock[i]/paths,"ExpectedDeliveredShares":delivery_qty[i]/paths*scales} for i,s in enumerate(p["tickers"])]
     model=[{"Model":"Correlated GBM, daily closes; ORE Hong Kong calendar","Paths":paths,"Seed":int(p["seed"]),"HKDRatePercent":r*100,"IssuerSpreadBP":p["credit"]*10000,"Correlation12":a,"Correlation13":b,"Correlation23":num(p["m"],"Correlation23"),"MarketData":"Illustrative or user-entered; not calibrated","MCStdErrorHKD":se,"ExpectedCouponsHKD":coupon_sum/paths*scales}]
-    return {"runId":uuid.uuid4().hex[:12],"tradeId":tid,"tradeType":TYPE,"valuationDate":asof.isoformat(),"reportingCurrency":currency,"elapsedMs":round((time.perf_counter()-start)*1000),"engine":"MM custom Monte Carlo (ORE calendar)","reports":{"npv.csv":report,"cashflow.csv":cashflows,"observation_schedule.csv":schedule,"daily_call_schedule.csv":daily,"underlying_market.csv":market,"model.csv":model}}
+    return {"runId":uuid.uuid4().hex[:12],"tradeId":tid,"tradeType":TYPE,"valuationDate":asof.isoformat(),"reportingCurrency":currency,"elapsedMs":round((time.perf_counter()-start)*1000),"engine":"MM custom Monte Carlo (ORE calendar)","reports":{"npv.csv":report,"cashflow.csv":cashflows,"observation_schedule.csv":schedule,"daily_call_schedule.csv":daily,"underlying_market.csv":market,"model.csv":model,"redemption_distribution.csv":[{"TradeId":tid,"ObservationDate":d,"Kind":k,"Probability":n/paths} for (d,k),n in sorted(day_counts.items())]}}
 
 def price_portfolio(portfolio,currency,npv_only=False):
     results=[price_trade(trade,currency) for trade in portfolio]

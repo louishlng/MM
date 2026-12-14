@@ -569,3 +569,9 @@ input,select{height:29px;padding:4px 7px}
 .gov-view .risk-matrix-wrap{max-height:430px}
 .gov-view .risk-note{overflow-wrap:anywhere}
 @media(max-height:800px){.sidebar{gap:10px}.sidebar-note{display:none}}
+
+/* Usability: readable navigation by default, user-controlled compact mode. */
+.sidebar .nav-item{white-space:normal}.nav-item:focus-visible,.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.barrier-track{position:relative}.barrier-marker{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);z-index:2}.barrier-marker.call{background:var(--teal)}
+.gov-view h3{font-size:13px;margin:12px 0 6px}
+@media(min-width:1050px) and (max-width:1320px){.layout{grid-template-columns:185px minmax(0,1fr)}.sidebar{padding:14px 9px}.brand{justify-content:flex-start}.brand-copy,.nav-label,.nav-item .nav-text,.sidebar-foot{display:block}.nav-item{justify-content:flex-start;padding:8px 7px}.theme-label{display:inline}.theme-toggle{justify-content:flex-start}}

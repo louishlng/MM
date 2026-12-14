@@ -341,6 +341,9 @@ register_control_routes(app, _run_ore_application, RUN_LOCK)
 from market_governance import register_governance_routes
 register_governance_routes(app, _run_ore_application, RUN_LOCK)
 
+from structured_risk import register_structured_routes
+register_structured_routes(app, _run_ore_application, RUN_LOCK)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local ORE trade workbench")

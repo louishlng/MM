@@ -299,3 +299,28 @@ attribution, comprehensive pre-trade PFE/IM, and production operational controls
 are not yet complete. The current release provides supported snapshot-based
 analytics and explicit unavailable states; it does not claim bank-wide
 production readiness.
+
+## MM v1.7.0 — Structured Product Risk
+
+Book a custom FCN and open Structured Product Risk. Review as-of date, barrier
+distance, observation calendar and missing fixing status. Record three actual
+closing prices with a source/operator, or a valid non-expiry disruption; prior
+missing closes block determination. Fixing corrections append evidence.
+Cash/physical obligations are determined from actual supplied closes; confirm
+only due payment/share delivery separately, with reference. No accounting
+posting, security transfer or automatic trade amendment. The register does not
+change original booking; for other valuation pages use snapshot-specific input.
+
+Price the selected FCN with dated spots and confirmed fixings, using its booked
+vol/dividend/rate/correlation assumptions. Optional actual per-factor Greeks,
+combined stress, common-random-number 3×3 parallel spot/volatility stress grid,
+redemption distribution, expected cashflows, expected days to redemption, and
+expected signed shares. Forecasts are not confirmed cashflows; post-expiry use
+lifecycle only. Aggregate gross linked nominal by ticker is concentration only,
+not additive across basket constituents. Model support remains three HKD stocks,
+daily worst-of autocall, no knock-in, fixed coupon and physical settlement.
+
+Four deterministic lifecycle tests verify missing-close, early call/coupon,
+physical share quantities and exact confirmation matching; these are synthetic
+contract fixtures, not actual market observations. Archived FCN sample report
+remains a v1.4 valuation; new pricing requires user ORE calendar/bindings.

@@ -1,0 +1,127 @@
+{
+  "note": "Synthetic deterministic contract example; not actual stock closing prices or a new ORE run.",
+  "result": {
+    "status": "PHYSICAL",
+    "asOf": "2026-01-07",
+    "missingFixing": null,
+    "terminal": {
+      "kind": "PHYSICAL",
+      "date": "2026-01-05",
+      "period": 0,
+      "pay": "2026-01-07",
+      "worst": 0,
+      "closes": [
+        50,
+        100,
+        120
+      ],
+      "coupon": 100.0
+    },
+    "observations": [
+      {
+        "date": "2026-01-02",
+        "period": 1,
+        "status": "NO CALL",
+        "closes": [
+          90,
+          105,
+          100
+        ],
+        "worstPerformancePct": 90.0,
+        "settlementCandidate": "2026-01-06"
+      },
+      {
+        "date": "2026-01-05",
+        "period": 1,
+        "status": "EXPIRY PHYSICAL",
+        "closes": [
+          50,
+          100,
+          120
+        ],
+        "worstPerformancePct": 50.0,
+        "settlementCandidate": "2026-01-07"
+      }
+    ],
+    "cash": [
+      {
+        "eventId": "-1:Subscription:2026-01-01",
+        "period": 0,
+        "type": "Subscription",
+        "date": "2026-01-01",
+        "currency": "HKD",
+        "amount": -20000.0,
+        "status": "DUE / UNCONFIRMED"
+      },
+      {
+        "eventId": "0:Final / accrued coupon:2026-01-07",
+        "period": 1,
+        "type": "Final / accrued coupon",
+        "date": "2026-01-07",
+        "currency": "HKD",
+        "amount": 200.0,
+        "status": "DUE / UNCONFIRMED"
+      },
+      {
+        "eventId": "0:Fractional share cash:2026-01-07",
+        "period": 1,
+        "type": "Fractional share cash",
+        "date": "2026-01-07",
+        "currency": "HKD",
+        "amount": 0.0,
+        "status": "DUE / UNCONFIRMED"
+      },
+      {
+        "eventId": "0:Physical settlement expense:2026-01-07",
+        "period": 1,
+        "type": "Physical settlement expense",
+        "date": "2026-01-07",
+        "currency": "HKD",
+        "amount": 0,
+        "status": "DUE / UNCONFIRMED"
+      }
+    ],
+    "delivery": [
+      {
+        "eventId": "0:Physical delivery:2026-01-07",
+        "period": 1,
+        "date": "2026-01-07",
+        "ticker": "A",
+        "shares": 250,
+        "status": "DUE / UNCONFIRMED"
+      }
+    ],
+    "barriers": [
+      {
+        "ticker": "A",
+        "initial": 100,
+        "spot": 100,
+        "performancePct": 100.0,
+        "strike": 80.0,
+        "autocall": 100.0,
+        "toAutocallPct": 0.0,
+        "toStrikePct": -19.999999999999996
+      },
+      {
+        "ticker": "B",
+        "initial": 100,
+        "spot": 100,
+        "performancePct": 100.0,
+        "strike": 80.0,
+        "autocall": 100.0,
+        "toAutocallPct": 0.0,
+        "toStrikePct": -19.999999999999996
+      },
+      {
+        "ticker": "C",
+        "initial": 100,
+        "spot": 100,
+        "performancePct": 100.0,
+        "strike": 80.0,
+        "autocall": 100.0,
+        "toAutocallPct": 0.0,
+        "toStrikePct": -19.999999999999996
+      }
+    ]
+  }
+}

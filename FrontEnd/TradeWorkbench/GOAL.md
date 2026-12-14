@@ -96,3 +96,9 @@ By v2.0.0, MM can support a traceable workflow from pre-trade valuation and incr
 - Independent validation and full runtime testing remain required; historical
   ORE date ingestion and official accounting P&L are not complete.
 - Next planned milestone: v1.7.0 Structured Product Risk Management.
+
+### v1.7 checkpoint
+Structured risk dashboard, booked FCN lifecycle/evidence/confirmation, model
+probability and delivery reports, per-factor sensitivities, spot-vol stress grid
+and underlying concentration. Actual cashflows/market closes must be supplied;
+no settlement execution or broader structured lifecycle support claimed.
