@@ -130,16 +130,17 @@ def record_breaches(conn,capture,checks):
     for c in checks:
         prior=next((b for b in breach_list(conn) if b["limitId"]==c["limitId"] and b["state"]!="RESOLVED"),None)
         if c["status"]=="UNAVAILABLE":continue
+        if prior and prior.get("lastValuationDate","")>capture["valuationDate"]:continue # archived dates cannot clear newer breaches
         if c["status"]=="BREACH":
             if prior:
-                r={**prior,"lastSeen":stamp(),"lastCapture":capture["id"],"lastValue":c["value"]}
+                r={**prior,"lastSeen":stamp(),"lastCapture":capture["id"],"lastValue":c["value"],"lastValuationDate":capture["valuationDate"]}
                 conn.execute("UPDATE breaches SET record=? WHERE id=?",(encode(r),r["id"]))
             else:
-                r={**c,"id":uid(),"state":"OPEN","created":stamp(),"lastSeen":stamp(),"lastCapture":capture["id"],"lastValue":c["value"],"notes":[]}
+                r={**c,"id":uid(),"state":"OPEN","created":stamp(),"lastSeen":stamp(),"lastCapture":capture["id"],"lastValue":c["value"],"lastValuationDate":capture["valuationDate"],"notes":[]}
                 conn.execute("INSERT INTO breaches VALUES (?,?,?,?)",(r["id"],r["limitId"],r["created"],encode(r)))
                 append_audit(conn,"BREACH_OPENED",{"breachId":r["id"],"captureId":capture["id"]})
         elif prior:
-            r={**prior,"state":"RESOLVED","resolvedAt":stamp(),"lastCapture":capture["id"],"lastValue":c["value"]}
+            r={**prior,"state":"RESOLVED","resolvedAt":stamp(),"lastCapture":capture["id"],"lastValue":c["value"],"lastValuationDate":capture["valuationDate"]}
             conn.execute("UPDATE breaches SET record=? WHERE id=?",(encode(r),r["id"]))
             append_audit(conn,"BREACH_RESOLVED_BY_MEASUREMENT",{"breachId":r["id"],"captureId":capture["id"]})
 
@@ -149,7 +150,8 @@ def store_capture(conn,capture):
     summary.update(tradeCount=len(capture["trades"]),valuedCount=sum(finite(x.get("npvBase")) is not None for x in capture["values"].values()),
                    npv=strict([capture["values"].get(t["tradeId"],{}).get("npvBase") for t in capture["trades"]]),metrics=m)
     conn.execute("INSERT INTO captures VALUES (?,?,?,?)",(capture["id"],capture["created"],encode(summary),packed(capture)))
-    checks=evaluate(capture,limit_list(conn));record_breaches(conn,capture,checks)
+    checks=evaluate(capture,limit_list(conn))
+    if capture.get("monitoring",True):record_breaches(conn,capture,checks)
     append_audit(conn,"VALUATION_SNAPSHOT_CREATED",{"captureId":capture["id"],"marketId":capture["marketId"],"revision":capture["revision"]})
     return summary
 

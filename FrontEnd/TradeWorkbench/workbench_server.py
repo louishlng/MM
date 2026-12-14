@@ -338,6 +338,9 @@ register_advanced_routes(app, _run_ore_application, RUN_LOCK)
 from risk_control import register_control_routes
 register_control_routes(app, _run_ore_application, RUN_LOCK)
 
+from market_governance import register_governance_routes
+register_governance_routes(app, _run_ore_application, RUN_LOCK)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local ORE trade workbench")

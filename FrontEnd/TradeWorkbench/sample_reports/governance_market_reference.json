@@ -1,0 +1,291 @@
+{
+  "note": "Actual archived source excerpt; +1bp override and independent inputs are explicit illustrative demonstration, not actual vendor marks or different market dates.",
+  "opening": {
+    "source": "ORE Products historical example (12-row excerpt)",
+    "asOf": "2025-02-10",
+    "rows": [
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/10Y",
+        "-0.00037613"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/11Y",
+        "-0.00037939"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/12Y",
+        "-0.00038816"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/15M",
+        "-0.00008557"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/15Y",
+        "-0.00039342"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/18M",
+        "-0.00010794"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/1Y",
+        "-0.00006241"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/20Y",
+        "-0.00041160"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/21M",
+        "-0.00012539"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/25Y",
+        "-0.00043253"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/2Y",
+        "-0.00013737"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/30Y",
+        "-0.00043968"
+      ]
+    ]
+  },
+  "closing": {
+    "source": "ORE Products historical example (12-row excerpt)",
+    "asOf": "2025-02-10",
+    "rows": [
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/10Y",
+        "-0.00027613000000000003"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/11Y",
+        "-0.00037939"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/12Y",
+        "-0.00038816"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/15M",
+        "-0.00008557"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/15Y",
+        "-0.00039342"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/18M",
+        "-0.00010794"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/1Y",
+        "-0.00006241"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/20Y",
+        "-0.00041160"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/21M",
+        "-0.00012539"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/25Y",
+        "-0.00043253"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/2Y",
+        "-0.00013737"
+      ],
+      [
+        "2025-02-10",
+        "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/30Y",
+        "-0.00043968"
+      ]
+    ]
+  },
+  "quality": {
+    "asOf": "2025-02-10",
+    "expectedDate": "2025-02-10",
+    "count": 12,
+    "flagged": 0,
+    "duplicateRows": 0,
+    "families": {
+      "BASIS_SWAP": 12
+    },
+    "issues": []
+  },
+  "comparison": [
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/10Y",
+      "family": "BASIS_SWAP",
+      "opening": -3.7613000000000003,
+      "closing": -2.7613000000000003,
+      "change": 0.9999999999999999,
+      "unit": "bp",
+      "status": "CHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/11Y",
+      "family": "BASIS_SWAP",
+      "opening": -3.7939000000000003,
+      "closing": -3.7939000000000003,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/12Y",
+      "family": "BASIS_SWAP",
+      "opening": -3.8816,
+      "closing": -3.8816,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/15M",
+      "family": "BASIS_SWAP",
+      "opening": -0.8556999999999999,
+      "closing": -0.8556999999999999,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/15Y",
+      "family": "BASIS_SWAP",
+      "opening": -3.9342,
+      "closing": -3.9342,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/18M",
+      "family": "BASIS_SWAP",
+      "opening": -1.0794,
+      "closing": -1.0794,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/1Y",
+      "family": "BASIS_SWAP",
+      "opening": -0.6241,
+      "closing": -0.6241,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/20Y",
+      "family": "BASIS_SWAP",
+      "opening": -4.116,
+      "closing": -4.116,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/21M",
+      "family": "BASIS_SWAP",
+      "opening": -1.2539,
+      "closing": -1.2539,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/25Y",
+      "family": "BASIS_SWAP",
+      "opening": -4.3252999999999995,
+      "closing": -4.3252999999999995,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/2Y",
+      "family": "BASIS_SWAP",
+      "opening": -1.3737,
+      "closing": -1.3737,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    },
+    {
+      "identifier": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/30Y",
+      "family": "BASIS_SWAP",
+      "opening": -4.3968,
+      "closing": -4.3968,
+      "change": 0.0,
+      "unit": "bp",
+      "status": "UNCHANGED"
+    }
+  ],
+  "ipv": [
+    {
+      "date": "2025-02-10",
+      "quote": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/10Y",
+      "mmValue": -0.00037613,
+      "independentValue": -0.00027613000000000003,
+      "bid": null,
+      "ask": null,
+      "difference": -9.999999999999999e-05,
+      "tolerance": 5e-05,
+      "status": "EXCEPTION"
+    },
+    {
+      "date": "2025-02-10",
+      "quote": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/11Y",
+      "mmValue": -0.00037939,
+      "independentValue": -0.00037939,
+      "bid": null,
+      "ask": null,
+      "difference": 0.0,
+      "tolerance": 5e-05,
+      "status": "PASS"
+    },
+    {
+      "date": "2025-02-10",
+      "quote": "BASIS_SWAP/BASIS_SPREAD/1D/1D/USD/SOFR_FedFunds/12Y",
+      "mmValue": -0.00038816,
+      "independentValue": -0.00038816,
+      "bid": null,
+      "ask": null,
+      "difference": 0.0,
+      "tolerance": 5e-05,
+      "status": "PASS"
+    }
+  ]
+}

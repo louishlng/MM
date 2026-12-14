@@ -172,7 +172,7 @@ def calculate(trades,b,scope,currency,edits,runner,name,full=False,compute_stres
              "var":assumed_var(sens,[t["tradeId"] for t in trades]) if engine=="ORE" and full else {},
              "provenance":provenance(engine),"marketEdits":edits,"marketId":digest(market),
              "npvReport":result.get("reports",{}).get("npv",result.get("reports",{}).get("npv.csv",[]))}
-    return capture,market
+    return safe_json(capture),market
 
 def public_capture(capture,conn,dim="portfolio"):
     return {**{k:v for k,v in capture.items() if k not in ("trades","marketEdits","values","npvReport","advancedReferences")},
@@ -206,13 +206,18 @@ def register_control_routes(app,runner,run_lock):
         p=request.get_json(silent=True) or {};scope=p.get("portfolio","");scope=portfolio_name(scope) if scope else ""
         currency=reporting(p.get("currency","USD"));name=text_field(p.get("name") or "Portfolio valuation","snapshot name")
         with run_lock:
-            b,trades,saved=load_book(app,scope);edits=normalize_edits(p.get("marketEdits",{})) if mode_for(trades)=="ORE" else {}
+            b,trades,saved=load_book(app,scope)
+            if p.get("fcnInputs"):
+                from market_governance import fcn_inputs
+                trades=fcn_inputs(trades,p["fcnInputs"])
+            edits=normalize_edits(p.get("marketEdits",{})) if mode_for(trades)=="ORE" else {}
             capture,market=calculate(trades,b,scope,currency,edits,runner,name,bool(p.get("fullRisk")),bool(p.get("stress",True)))
+            capture["monitoring"]=bool(p.get("monitoring",True))
             capture["advancedReferences"]={k:v for k,v in saved.items() if k.startswith("advanced_") and capture["engine"]=="ORE" and v.get("revision")==b["revision"] and (v.get("portfolio") or "")==scope and v.get("currency")==currency and v.get("date")==capture["valuationDate"] and v.get("marketSignature")==signature(edits)}
             with database(app.config["BLOTTER_DB"]) as book_conn:
                 if revision(book_conn)!=b["revision"]:raise ValueError("Book changed during calculation. Retry; no snapshot saved.")
             with db() as conn:
-                market_store(conn,market);summary=store_capture(conn,capture)
+                market_store(conn,market);summary=store_capture(conn,safe_json(capture))
                 return jsonify(summary),201
     @bp.get("/api/control/capture/<cid>")
     @handle

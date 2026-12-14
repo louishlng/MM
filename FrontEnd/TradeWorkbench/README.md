@@ -233,3 +233,69 @@ Core checks: `python -m unittest test_control_core -v`. Reference report
 `sample_reports/risk_control_reference.json` derives from archived actual
 ORE blotter values; missing risk results remain null. End-to-end ORE repricing
 requires the installed Windows ORE runtime and repository example inputs.
+
+## MM v1.6.0 — P&L and Market Data Governance
+
+Open **Market Governance** and **P&L Management**. Both retain light/dark mode,
+compact filter rows, drill-down, and report export.
+
+- Capture current effective source quotes (including explicitly identified
+  browser scenario overrides) without changing the sample file. Every snapshot
+  stores quote rows, source date, source digest and creation time; repeated
+  content is deduplicated. Compare snapshots by quote in financial display units.
+  Same-date snapshots are not historical returns. Quality checks flag invalid
+  values, duplicates and dates versus the selected reference. No automatic repair.
+- IPV uses exact date/identifier and user-supplied independent quote CSV
+  (`date,quote,independentValue,bid,ask`; bid/ask optional together). The threshold
+  is absolute in the native quote unit; use comparable quote families. The
+  report records missing/ambiguous quotes and exceptions. Actual independent
+  vendor data is not included.
+- Propose a source-row override with proposer and reason, review with a different
+  reviewer label, then explicitly apply the approved quote to browser session
+  overrides. The audit register is local, not an authenticated four-eyes
+  production workflow; existing quick quote edits remain hypothetical scenarios.
+- Calibration replay runs native ORE full analytics against the saved inputs
+  when engine/configuration/source hashes match. Inspect and export reported
+  calibration, curve and market reports. Availability is not independent validation.
+- P&L Management bridges two comparable immutable valuation snapshots. It
+  classifies unchanged, amended, new and removed trades, presents mark change
+  and coverage, and optionally accepts a complete signed user-supplied cash
+  movement ledger (`tradeId,amount`). This is not an accounting ledger
+  reconciliation. Prior-date/MTD/YTD panels display available dated mark changes
+  only; if no recent earlier boundary snapshot exists, show unavailable.
+  The ORE Products sample has one fixed source valuation date; same-date
+  comparisons are scenario/revaluation effects, not historical daily P&L.
+- Full revaluation attribution replays unchanged trades sequentially by market
+  quote family, explicitly reports replay residuals, and keeps inventory effects
+  separate. FCN replays time/fixings, spot, vol, dividend, rate, spread, FX and
+  correlation inputs. Attribution is order-dependent, not a sensitivity-based
+  Taylor expansion. Missing runtime/configuration or incomplete coverage does not
+  fabricate factor P&L. Compare results with independent valuation CSV
+  (`tradeId,date,currency,npv`) using exact date and currency.
+- Optional FCN inputs in Risk Control Center capture allow market-only snapshot
+  changes by trade ID, without altering booked economics. Specify actual
+  supplied closes for elapsed observations (and dates), model fields or per
+  ticker spot/vol/dividends. For example:
+  `{"MM-EQ-FCN-001":{"MarketAndModel":{"ValuationDate":"2026-05-13"},"Underlyings":{"0005.HK":{"Spot":101}}}}`.
+  FCN and ORE dates/engines remain separate.
+- Select **Record limit breaches** when a snapshot is intended for monitoring;
+  uncheck for exploratory scenarios. Acknowledgment is not resolution.
+  No actual trade or previous snapshot is altered.
+
+Reference data/reports: `sample_reports/governance_market_reference.json`
+(actual historical source excerpt with labelled illustrative +1bp override/IPV
+inputs); `sample_reports/ipv_example.csv` (illustrative independent inputs);
+`sample_reports/pnl_reference.json` (identical archived ORE marks used as a
+zero-change control fixture, not two engine runs). Do not treat these as current
+prices or production results. 11 dependency-free unit checks:
+`python -m unittest test_control_core test_governance_core -v`.
+Full new ORE/FCN end-to-end execution and UI verification require the actual
+local MM installation; independent model and policy validation remain essential.
+
+### Known scope gaps
+Historical ORE time-series ingestion / arbitrary-date valuation, authenticated
+enterprise maker-checker, real accounting cashflows, sensitivity-based P&L
+attribution, comprehensive pre-trade PFE/IM, and production operational controls
+are not yet complete. The current release provides supported snapshot-based
+analytics and explicit unavailable states; it does not claim bank-wide
+production readiness.

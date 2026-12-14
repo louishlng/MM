@@ -24,13 +24,15 @@
       <a class="nav-item{% if active_page == 'blotter' %} active{% endif %}" href="{{ url_for('trade_blotter') }}" {% if active_page == 'blotter' %}aria-current="page"{% endif %} title="Trade Blotter" aria-label="Trade Blotter"><span class="ico">▤</span><span class="nav-text">Trade Blotter</span></a>
       <a class="nav-item{% if active_page == 'pricer' %} active{% endif %}" href="{{ url_for('index') }}" {% if active_page == 'pricer' %}aria-current="page"{% endif %} title="Trade Valuation" aria-label="Trade Valuation"><span class="ico">▦</span><span class="nav-text">Trade Valuation</span></a>
       <a class="nav-item{% if active_page == 'market' %} active{% endif %}" href="{{ url_for('market_data') }}" {% if active_page == 'market' %}aria-current="page"{% endif %} title="Market Data" aria-label="Market Data"><span class="ico">⌁</span><span class="nav-text">Market Data</span></a>
-      <div class="nav-label" style="margin-top:24px">Risk analytics</div>
+      <a class="nav-item{% if active_page == 'governance' %} active{% endif %}" href="{{ url_for('governance.market_page') }}" title="Market Governance" aria-label="Market Governance"><span class="ico">◫</span><span class="nav-text">Market Governance</span></a>
+      <div class="nav-label" style="margin-top:15px">Risk analytics</div>
+      <a class="nav-item{% if active_page == 'pnl' %} active{% endif %}" href="{{ url_for('governance.pnl_page') }}" title="P&L Management" aria-label="P&L Management"><span class="ico">∑</span><span class="nav-text">P&amp;L Management</span></a>
       <a class="nav-item{% if active_page == 'risk' %} active{% endif %}" href="{{ url_for('portfolio_risk') }}" {% if active_page == 'risk' %}aria-current="page"{% endif %} title="Portfolio Risk" aria-label="Portfolio Risk"><span class="ico">⌗</span><span class="nav-text">Portfolio Risk</span></a>
       <a class="nav-item{% if active_page == 'advanced' %} active{% endif %}" href="{{ url_for('advanced_risk') }}" {% if active_page == 'advanced' %}aria-current="page"{% endif %} title="Advanced Risk" aria-label="Advanced Risk"><span class="ico">◈</span><span class="nav-text">Advanced Risk</span></a>
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Light mode</span></button>
     <div class="sidebar-note"><b>MM Workbench</b>Trade valuation, market analytics and portfolio risk.</div>
-    <div class="sidebar-foot">MM · V1.5.0 · LOCAL</div>
+    <div class="sidebar-foot">MM · V1.6.0 · LOCAL</div>
   </aside>
   <main>{% block content %}{% endblock %}</main>
 </div>

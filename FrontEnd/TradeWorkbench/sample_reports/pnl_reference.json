@@ -1,0 +1,85 @@
+{
+  "openingId": "reference_open",
+  "closingId": "reference_close",
+  "currency": "USD",
+  "scope": "",
+  "valuationDate": "2025-02-10",
+  "comparisonType": "Same-as-of valuation comparison",
+  "openingMark": 5785207.48275176,
+  "closingMark": 5785207.48275176,
+  "markChange": 0.0,
+  "rows": [
+    {
+      "tradeId": "MM-EQ-001",
+      "portfolio": "EQ_1",
+      "tradeType": "EquityOption",
+      "category": "EXISTING",
+      "openingMark": 2528489.110691427,
+      "closingMark": 2528489.110691427,
+      "markChange": 0.0
+    },
+    {
+      "tradeId": "MM-EQ-002",
+      "portfolio": "EQ_1",
+      "tradeType": "EquityForward",
+      "category": "EXISTING",
+      "openingMark": 2528450.3803392206,
+      "closingMark": 2528450.3803392206,
+      "markChange": 0.0
+    },
+    {
+      "tradeId": "MM-FX-001",
+      "portfolio": "FX_1",
+      "tradeType": "FxForward",
+      "category": "EXISTING",
+      "openingMark": 75278.05374881814,
+      "closingMark": 75278.05374881814,
+      "markChange": 0.0
+    },
+    {
+      "tradeId": "MM-FX-002",
+      "portfolio": "FX_1",
+      "tradeType": "FxOption",
+      "category": "EXISTING",
+      "openingMark": 117307.05290569772,
+      "closingMark": 117307.05290569772,
+      "markChange": 0.0
+    },
+    {
+      "tradeId": "MM-IR-001",
+      "portfolio": "IR_1",
+      "tradeType": "Swap",
+      "category": "EXISTING",
+      "openingMark": -243954.86588339752,
+      "closingMark": -243954.86588339752,
+      "markChange": 0.0
+    },
+    {
+      "tradeId": "MM-IR-002",
+      "portfolio": "IR_1",
+      "tradeType": "ForwardRateAgreement",
+      "category": "EXISTING",
+      "openingMark": 773627.0117282439,
+      "closingMark": 773627.0117282439,
+      "markChange": 0.0
+    },
+    {
+      "tradeId": "MM-STRUCT-001",
+      "portfolio": "STRUCT_1",
+      "tradeType": "ScriptedTrade",
+      "category": "EXISTING",
+      "openingMark": 6010.739221750462,
+      "closingMark": 6010.739221750462,
+      "markChange": 0.0
+    }
+  ],
+  "categories": [
+    {
+      "category": "EXISTING",
+      "change": 0.0
+    }
+  ],
+  "officialPnl": null,
+  "note": "Market value change only; paid coupons, settlements, premiums and realized cash movements are not available from an accounting ledger.",
+  "referenceNote": "Control fixture: identical archived actual ORE marks reused for opening and closing, invented capture IDs/timestamps only. No new ORE run, no historical gain/loss or cash ledger."
+}

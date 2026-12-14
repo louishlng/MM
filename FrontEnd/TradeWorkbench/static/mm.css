@@ -561,3 +561,11 @@ input,select{height:29px;padding:4px 7px}
 #cards.explorer-overview{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
 #ackForm .form-grid{padding:0}
 #previewPanel .message{white-space:normal}
+/* Governance and P&L compact usability, both MM themes */
+.gov-check{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;color:var(--muted);font-size:10px;white-space:nowrap}
+.gov-check input{width:14px;height:14px;accent-color:var(--teal)}
+.gov-text{display:block;width:100%;margin:6px 0 8px;min-height:58px;resize:vertical;font-family:ui-monospace,Consolas,monospace}
+.gov-view .compact-strip{margin-bottom:6px}
+.gov-view .risk-matrix-wrap{max-height:430px}
+.gov-view .risk-note{overflow-wrap:anywhere}
+@media(max-height:800px){.sidebar{gap:10px}.sidebar-note{display:none}}

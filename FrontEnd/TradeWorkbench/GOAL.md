@@ -81,5 +81,18 @@ Retain the compact MM light/dark theme, inline labels, single-row filters on des
 
 By v2.0.0, MM can support a traceable workflow from pre-trade valuation and incremental risk through booking, lifecycle, market data, portfolio risk, limits, P&L, stress, counterparty/collateral, XVA and capital analysis, with decision-ready dashboards and evidence-driven AI explanations. Production readiness requires independent model validation, data controls, security, performance, operational and regulatory acceptance; it is not implied by implementing the software.
 
-**Current next milestone: v1.5.0 — Risk Control Center.**
+**Original next milestone: v1.5.0 — Risk Control Center (see release checkpoint below).**
 
+
+## Release checkpoint (14 December 2026)
+
+- v1.5.0 implementation: separate preserved release branch, local risk-control
+  storage, scenario/Greeks repricing, snapshots, cube, limits, breach audit,
+  pre-trade preview and FCN risk factors.
+- v1.6.0 implementation: separate cumulative release branch with market
+  governance, independent quote/mark verification, snapshot P&L bridge,
+  full repricing attribution, market override review, native diagnostics,
+  market-only FCN inputs and historical report persistence.
+- Independent validation and full runtime testing remain required; historical
+  ORE date ingestion and official accounting P&L are not complete.
+- Next planned milestone: v1.7.0 Structured Product Risk Management.
