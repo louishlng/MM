@@ -7,16 +7,16 @@
 <section class="panel risk-analytics-panel">
 <div class="panel-head"><div class="panel-title"><span class="mark">◎</span> Calculation scope &amp; configuration</div><span class="panel-meta" id="nativeStatus">READY</span></div>
 <div class="panel-body">
-<div class="blotter-control-grid">
+<div class="blotter-control-grid compact-strip">
 <div class="field"><label for="caseId">ANALYTIC</label><select id="caseId"></select></div>
-<div class="field"><label for="advPortfolio">BOOKED PORTFOLIO (BOOKED MODES ONLY)</label><select id="advPortfolio"></select></div>
-<div class="field"><label for="paths">SIMULATION PATHS</label><select id="paths"><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></div>
-<div class="field"><label for="pfeQuantile">PFE CONFIDENCE</label><select id="pfeQuantile"><option value=".95">95%</option><option value=".975">97.5%</option><option value=".99">99%</option></select></div>
+<div class="field"><label for="advPortfolio" title="Booked modes only">BOOKED PORTFOLIO</label><select id="advPortfolio"></select></div>
+<div class="field"><label for="paths">PATHS</label><select id="paths"><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></div>
+<div class="field"><label for="pfeQuantile">PFE CONF.</label><select id="pfeQuantile"><option value=".95">95%</option><option value=".975">97.5%</option><option value=".99">99%</option></select></div>
 </div>
 <div class="message" id="caseDescription"></div>
 <div id="creditInputs" class="risk-module hidden">
 <div class="section-head"><h2>Booked EUR/USD IR &amp; FX simulation assumptions</h2><span>Illustrative, not calibrated credit/model inputs</span></div>
-<div class="blotter-control-grid">
+<div class="blotter-control-grid compact-assumptions">
 <div class="field"><label for="irSigma">IR LGM SIGMA (DECIMAL)</label><input type="number" id="irSigma" value=".01" min=".0001" max=".20" step=".001"></div>
 <div class="field"><label for="fxSigma">FX MODEL VOL (DECIMAL)</label><input type="number" id="fxSigma" value=".10" min=".001" max="1" step=".01"></div>
 <div class="field"><label for="reversion">MEAN REVERSION</label><input type="number" id="reversion" value=".03" min="0" max="1" step=".01"></div>
@@ -29,7 +29,7 @@
 </div></section>
 <div class="explorer-overview"><div class="kpi teal"><div class="kpi-label">As of</div><div class="kpi-value" id="resultDate">—</div><div class="kpi-foot" id="resultScope">No result</div></div><div class="kpi"><div class="kpi-label">Currency</div><div class="kpi-value" id="resultCcy">—</div><div class="kpi-foot" id="resultSource">Selected calculation</div></div><div class="kpi violet"><div class="kpi-label" id="metricLabel">Key metric</div><div class="kpi-value" id="metricValue">—</div><div class="kpi-foot" id="metricFoot">Select report</div></div><div class="kpi"><div class="kpi-label">Reports</div><div class="kpi-value" id="resultCount">—</div><div class="kpi-foot" id="resultPaths">Native outputs</div></div></div>
 <section class="panel risk-analytics-panel"><div class="panel-head"><div class="panel-title"><span class="mark">◫</span> Analytics report explorer</div><span class="panel-meta" id="reportStatus">NO REPORT</span></div><div class="panel-body">
-<div class="market-toolbar"><select id="nativeReport" style="max-width:400px" aria-label="Report"></select><input id="reportSearch" type="search" placeholder="Filter report rows" style="max-width:200px"><button class="btn btn-secondary" id="exportNative">Export complete report CSV</button></div>
+<div class="market-toolbar compact-strip"><select id="nativeReport" style="max-width:400px" aria-label="Report"></select><input id="reportSearch" type="search" placeholder="Filter report rows" style="max-width:200px"><button class="btn btn-secondary" id="exportNative">Export complete report CSV</button></div>
 <p class="risk-note" id="runProvenance"></p>
 <div class="risk-workspace"><div><div class="section-head"><h2 id="chartLabel">Report visualization</h2><span id="chartUnit">Native units</span></div><div class="risk-plot" id="nativeChart"></div><div id="chartLegend" class="risk-note"></div></div><div><div class="section-head"><h2>Native report table</h2><span id="nativeRowCount">0 rows</span></div><div class="risk-matrix-wrap"><table class="data-table"><thead id="nativeHead"></thead><tbody id="nativeBody"></tbody></table></div><div class="market-pagination"><span id="nativePage"></span><div><button class="btn btn-secondary" id="nativePrev">Previous</button> <button class="btn btn-secondary" id="nativeNext">Next</button></div></div></div></div>
 <p class="risk-note">PFE is the reported netting set/trade quantile; PFE across sets is not summed. XVA and SIMM reports include totals and component rows, which must not be double-counted. VaR tables retain ORE's signed quantile convention. A 128/256-path simulation is illustrative, particularly for tail quantiles. SIMM uses the bundled historical version.</p>
@@ -37,8 +37,8 @@
 </div>
 <div id="adv-bookvar" class="hidden">
 <section class="panel risk-analytics-panel"><div class="panel-head"><div class="panel-title"><span class="mark">⌁</span> Booked portfolio factor VaR / ES</div><span class="panel-meta">DELTA-NORMAL · ASSUMPTION-BASED</span></div><div class="panel-body">
-<div class="blotter-control-grid"><div class="field"><label for="varScope">PORTFOLIO</label><select id="varScope"><option value="">Whole book</option></select></div><div class="field"><label for="varCcy">REPORTING CCY</label><select id="varCcy"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></div><div class="field"><label for="varConf">CONFIDENCE</label><select id="varConf"><option value=".99">99%</option><option value=".975">97.5%</option><option value=".95">95%</option></select></div><div class="field"><label for="varDays">HOLDING PERIOD (DAYS)</label><input id="varDays" type="number" min="1" max="250" value="1"></div></div>
-<div class="section-head" style="margin-top:15px"><h2>Assumed daily factor standard deviations</h2><span>Independent factors; zero correlations</span></div><div class="blotter-control-grid">
+<div class="blotter-control-grid compact-strip"><div class="field"><label for="varScope">PORTFOLIO</label><select id="varScope"><option value="">Whole book</option></select></div><div class="field"><label for="varCcy">REPORTING CCY</label><select id="varCcy"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></div><div class="field"><label for="varConf">CONFIDENCE</label><select id="varConf"><option value=".99">99%</option><option value=".975">97.5%</option><option value=".95">95%</option></select></div><div class="field"><label for="varDays">HORIZON (DAYS)</label><input id="varDays" type="number" min="1" max="250" value="1"></div></div>
+<div class="section-head" style="margin-top:15px"><h2>Assumed daily factor standard deviations</h2><span>Independent factors; zero correlations</span></div><div class="blotter-control-grid compact-assumptions">
 <div class="field"><label for="vol_delta">EQUITY MOVE (%)</label><input id="vol_delta" type="number" min="0" step=".1" value="1.5"></div>
 <div class="field"><label for="vol_dv01">IR MOVE (BP)</label><input id="vol_dv01" type="number" min="0" step=".1" value="5"></div>
 <div class="field"><label for="vol_cs01">CDS SPREAD MOVE (BP)</label><input id="vol_cs01" type="number" min="0" step=".1" value="5"></div>
@@ -69,10 +69,10 @@ function showResult(data){current=data;page=0;$("reportSearch").value="";
   renderReport();
 }
 function lineChart(rows,keys){const valid=rows.filter(r=>keys.some(k=>num(r[k])));if(!valid.length)return false;
-  const W=640,H=320,L=78,R=15,T=18,B=47,all=valid.flatMap(r=>keys.map(k=>r[k]).filter(num)),max=Math.max(0,...all),min=Math.min(0,...all),range=max-min||1,pw=W-L-R,ph=H-T-B,sy=v=>T+(max-v)/range*ph,sx=i=>L+i/Math.max(1,valid.length-1)*pw,colors=["#58d8c7","#bd89ed","#f6b768","#77b9ff"];let svg="";
-  for(let j=0;j<=4;j++){const v=min+range*j/4,y=sy(v);svg+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#2a4244"/><text x="'+(L-7)+'" y="'+(y+3)+'" fill="#a8bebe" text-anchor="end" font-size="10">'+esc(fmt(v))+'</text>';}
+  const W=640,H=320,L=78,R=15,T=18,B=47,all=valid.flatMap(r=>keys.map(k=>r[k]).filter(num)),max=Math.max(0,...all),min=Math.min(0,...all),range=max-min||1,pw=W-L-R,ph=H-T-B,sy=v=>T+(max-v)/range*ph,sx=i=>L+i/Math.max(1,valid.length-1)*pw,colors=["var(--series-1)","var(--series-2)","var(--series-3)","var(--series-4)"];let svg="";
+  for(let j=0;j<=4;j++){const v=min+range*j/4,y=sy(v);svg+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="var(--chart-grid)"/><text x="'+(L-7)+'" y="'+(y+3)+'" fill="var(--muted)" text-anchor="end" font-size="10">'+esc(fmt(v))+'</text>';}
   keys.forEach((k,j)=>{const points=valid.map((r,i)=>num(r[k])?sx(i)+","+sy(r[k]):null).filter(Boolean);svg+='<polyline fill="none" stroke="'+colors[j%colors.length]+'" stroke-width="2.1" points="'+points.join(" ")+'"/>';});
-  for(let i of new Set([0,Math.floor((valid.length-1)/2),valid.length-1]))svg+='<text x="'+sx(i)+'" y="'+(H-B+19)+'" text-anchor="middle" fill="#a8bebe" font-size="10">'+esc(valid[i].Date??valid[i].Time??i)+'</text>';
+  for(let i of new Set([0,Math.floor((valid.length-1)/2),valid.length-1]))svg+='<text x="'+sx(i)+'" y="'+(H-B+19)+'" text-anchor="middle" fill="var(--muted)" font-size="10">'+esc(valid[i].Date??valid[i].Time??i)+'</text>';
   $("nativeChart").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'+svg+'</svg>';$("chartLegend").innerHTML=keys.map((k,j)=>'<span style="color:'+colors[j%colors.length]+'">● '+esc(k)+'</span>').join("　");return true;
 }
 function bars(node,items){let max=Math.max(1,...items.filter(x=>num(x.value)).map(x=>Math.abs(x.value)));node.innerHTML=items.map(x=>'<div class="risk-bar-item"><span>'+esc(x.label)+'</span><div class="risk-bar-track"><div class="risk-bar-fill '+(x.value<0?"loss":"")+'" style="width:'+(num(x.value)?100*Math.abs(x.value)/max:0)+'%"></div></div><span class="risk-bar-value">'+esc(fmt(x.value))+'</span></div>').join("")||'<div class="risk-empty">No numeric chart series</div>';}
