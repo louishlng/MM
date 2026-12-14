@@ -17,19 +17,22 @@ def schema(c):
 def library(c):
     return PRESETS+[json.loads(r[0]) for r in c.execute("SELECT record FROM scenarios ORDER BY created DESC")]
 def ore_shocked(edits,shocks):
-    existing={k:v for k,v in shocks.items() if k not in ("commodity","correlation")}
+    existing={k:v for k,v in shocks.items() if k not in ("commodity","correlation","logvol","normalvol")}
     current=dict(edits);coverage={}
     # Apply individually in fixed order and detect missing risk factor quotes.
     for k,v in existing.items():
         current,n=apply_shocks(current,[{"kind":k,"size":v}]);coverage[k]=n
-    for k in ("commodity","correlation"):
+    for k in ("commodity","correlation","logvol","normalvol"):
         if k not in shocks:continue
         count=0
         for i,q in enumerate(quote_info()):
             if q["value"] is None:continue
-            if (k=="commodity" and q["family"] in ("COMMODITY","COMMODITY_FWD") and q["kind"]=="PRICE") or (k=="correlation" and q["family"]=="CORRELATION" and q["kind"]=="RATE"):
-                x=float(current.get(str(i),q["value"]));v=x*(1+shocks[k]/100) if k=="commodity" else x+shocks[k]
-                if not math.isfinite(v) or (k=="correlation" and not -1<=v<=1):raise ValueError("Shock creates invalid correlation/market quote; not clipped.")
+            parts=q.get("parts",[])
+            is_relative_smile=q["family"]=="FX_OPTION" and parts and parts[-1].upper().endswith(("RR","BF"))
+            absolute_vol=(k=="logvol" and q["kind"]=="RATE_LNVOL" or k=="normalvol" and q["kind"]=="RATE_NVOL") and not is_relative_smile
+            if (k=="commodity" and q["family"] in ("COMMODITY","COMMODITY_FWD") and q["kind"]=="PRICE") or (k=="correlation" and q["family"]=="CORRELATION" and q["kind"]=="RATE") or absolute_vol:
+                x=float(current.get(str(i),q["value"]));v=x*(1+shocks[k]/100) if k=="commodity" else x+shocks[k]/100 if k=="logvol" else x+shocks[k]/10000 if k=="normalvol" else x+shocks[k]
+                if not math.isfinite(v) or (k=="correlation" and not -1<=v<=1) or (absolute_vol and v<0):raise ValueError("Shock creates invalid correlation/absolute volatility/market quote; not clipped.")
                 current[str(i)]=format(v,".17g");count+=1
         coverage[k]=count
     missing=[k for k,n in coverage.items() if not n]

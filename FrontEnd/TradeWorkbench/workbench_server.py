@@ -347,6 +347,9 @@ register_structured_routes(app, _run_ore_application, RUN_LOCK)
 from enterprise_stress import register_stress_routes
 register_stress_routes(app, _run_ore_application, RUN_LOCK)
 
+from counterparty_risk import register_ccr_routes
+register_ccr_routes(app, _run_ore_application, RUN_LOCK)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local ORE trade workbench")

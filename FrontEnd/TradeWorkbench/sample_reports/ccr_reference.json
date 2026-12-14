@@ -1,0 +1,174 @@
+{
+  "note": "Synthetic verification fixture (demo netting sets a,b; not linked to a booked MM capture). Not ORE output, real counterparties or market simulation.",
+  "asOf": "2026-05-12",
+  "currency": "USD",
+  "current": [
+    {
+      "setKey": "a",
+      "counterparty": "C",
+      "nettingSet": "N1",
+      "identified": true,
+      "noteOnly": false,
+      "trades": [
+        {
+          "tradeId": "a1",
+          "npv": 100
+        },
+        {
+          "tradeId": "a2",
+          "npv": -70
+        }
+      ],
+      "parent": "DEMO-PARENT",
+      "tradeCount": 2,
+      "coverage": 2,
+      "netMark": 30.0,
+      "grossPositive": 100.0,
+      "grossNegative": 70.0,
+      "legalNetting": true,
+      "csa": true,
+      "agreement": {
+        "legalNetting": true,
+        "csa": true,
+        "receiveThreshold": 5,
+        "postThreshold": 5,
+        "mta": 1,
+        "frequencyDays": 1,
+        "settlementLagDays": 1,
+        "mporDays": 2
+      },
+      "collateral": {
+        "received": 20.0,
+        "posted": 0.0,
+        "signed": 20.0,
+        "grossReceived": 20.0,
+        "grossPosted": 0.0,
+        "ineligible": 0.0
+      },
+      "preCollateralExposure": 30.0,
+      "currentExposure": 10.0,
+      "negativeExposure": 0,
+      "variationMarginCall": 5.0,
+      "fundingOutflow": 0,
+      "status": "NETTED / USER ATTESTED"
+    },
+    {
+      "setKey": "b",
+      "counterparty": "C",
+      "nettingSet": "N2",
+      "identified": true,
+      "noteOnly": false,
+      "trades": [
+        {
+          "tradeId": "b1",
+          "npv": 50
+        }
+      ],
+      "parent": "DEMO-PARENT",
+      "tradeCount": 1,
+      "coverage": 1,
+      "netMark": 50.0,
+      "grossPositive": 50.0,
+      "grossNegative": 0,
+      "legalNetting": true,
+      "csa": false,
+      "agreement": {
+        "legalNetting": true,
+        "csa": false,
+        "receiveThreshold": 5,
+        "postThreshold": 5,
+        "mta": 1,
+        "frequencyDays": 1,
+        "settlementLagDays": 1,
+        "mporDays": 2
+      },
+      "collateral": null,
+      "preCollateralExposure": 50.0,
+      "currentExposure": 50.0,
+      "negativeExposure": 0,
+      "variationMarginCall": null,
+      "fundingOutflow": null,
+      "status": "NETTED / USER ATTESTED"
+    }
+  ],
+  "profile": {
+    "sets": [
+      {
+        "setKey": "a",
+        "counterparty": "C",
+        "curve": [
+          {
+            "date": "2026-06-01",
+            "EE": 1.125,
+            "ENE": 11.625,
+            "PFE": 7.0,
+            "paths": 40
+          },
+          {
+            "date": "2026-07-01",
+            "EE": 4.75,
+            "ENE": 5.25,
+            "PFE": 17.0,
+            "paths": 40
+          }
+        ],
+        "peakPfe": 17.0,
+        "timeWeightedEE": 3.9875000000000003,
+        "illustrativeIndependentCVA": 0.006535930410451659,
+        "horizonYears": 0.136986301369863
+      },
+      {
+        "setKey": "b",
+        "counterparty": "C",
+        "curve": [
+          {
+            "date": "2026-06-01",
+            "EE": 21.75,
+            "ENE": 2.75,
+            "PFE": 54.0,
+            "paths": 40
+          },
+          {
+            "date": "2026-07-01",
+            "EE": 29.75,
+            "ENE": 0.75,
+            "PFE": 64.0,
+            "paths": 40
+          }
+        ],
+        "peakPfe": 64.0,
+        "timeWeightedEE": 29.799999999999997,
+        "illustrativeIndependentCVA": 0.048832537518806306,
+        "horizonYears": 0.136986301369863
+      }
+    ],
+    "jointGroups": [
+      {
+        "setKey": "GROUP:DEMO-PARENT",
+        "counterparty": "DEMO-PARENT",
+        "curve": [
+          {
+            "date": "2026-06-01",
+            "EE": 22.875,
+            "ENE": 14.375,
+            "PFE": 61.0,
+            "paths": 40
+          },
+          {
+            "date": "2026-07-01",
+            "EE": 34.5,
+            "ENE": 6.0,
+            "PFE": 81.0,
+            "paths": 40
+          }
+        ],
+        "peakPfe": 81.0,
+        "timeWeightedEE": 33.7875,
+        "illustrativeIndependentCVA": 0.05536846792925797,
+        "horizonYears": 0.136986301369863
+      }
+    ],
+    "confidence": 0.95,
+    "marginMode": "static"
+  }
+}

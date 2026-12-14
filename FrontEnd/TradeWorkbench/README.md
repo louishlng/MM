@@ -349,3 +349,64 @@ the replayed baseline; results do not modify the blotter or official breach
 state. Native PFE/margin scenario simulation and actual historical shock feed
 are not implemented. Three dependency-free tests cover validation, missing
 coverage and reverse grid crossing.
+
+## MM v1.9.0 — Counterparty & Collateral Risk
+
+Open **Counterparty & Collateral** and select one immutable valuation snapshot.
+Review netting sets with exact counterparty and netting identity; missing identities
+are grouped by trade rather than implicitly netted. Gross positive/negative
+marks and coverage are always retained. FCN issuer-note gross marks are separate
+from OTC closeout marks and cannot be put under this CSA offset model.
+
+1. **Agreements & hierarchy:** version legal-netting and CSA attestations,
+   effective date, source/reviewer, thresholds, MTA, margin frequency,
+   settlement lag, MPOR and parent group. These are local entered assumptions,
+   not legal advice or authenticated enforceability. No cross-set netting.
+2. **Collateral & margin:** record dated balances by exact set and currency,
+   either explicit zero or CSV:
+   `asset,currency,direction,amount,fxToBase,haircutPct,eligible`.
+   Direction RECEIVED/POSTED and eligible true/false. Report gross and effective
+   collateral separately with explicit FX, haircuts and eligibility. Offset only
+   under attested legal/CSA scope with matching dated balance. Missing balance
+   means unavailable. Estimated VM call uses thresholds and MTA, positive
+   receive / negative post, not an actual margin call or IM.
+3. **Exposure paths:** use matching captured native Advanced Risk reports via
+   export, or import supplied netted simulated marks with
+   `setKey,asOf,date,pathId,currency,npv`. Source/date/currency validation,
+   rectangular path grids, minimum tail-sample size, and exact common dates/path
+   IDs for joint group aggregation. Compute empirical EE, ENE, PFE, time-weighted
+   EE and peak PFE per set. Full parent-group PFE uses pathwise sums of positive
+   residuals only when all group sets are covered and the operator attests aligned
+   joint model paths; standalone PFE is not summed. Static collateral or
+   simplified lagged VM with calendar-day margin frequency/lag/MPOR freeze.
+   Illustrative flat independent-default CVA proxy and joint mark/haircut/hazard
+   sensitivity are not a stochastic wrong-way-risk model, regulatory CVA or SA-CCR.
+4. **Credit limits:** version current-exposure and peak-PFE thresholds by set
+   or parent and reporting currency, record utilization and exceptions with
+   immutable reports; no automatic booking approval. Incomplete group PFE is
+   unavailable. Stressed checks are hypothetical.
+5. **Liquidity:** estimate cash-equivalent VM by settlement-lag date and add
+   user-supplied planned payments/receipts (`date,currency,amount,source`).
+   Project balances/peak funding gap, default exclude contingent receipts.
+   Missing margin coverage is shown; native or supplied IM/funding amounts must
+   be entered separately, no invented calls or actual transfers.
+
+**Usability:** searchable navigation, remembered expanded/compact sidebar,
+keyboard focus, shortcut from captured risk to stress or CCR, explicit selected
+snapshot and coverage, editable assumptions, CSV schemas/templates, progress,
+saved report selection and exports. Vol shocks to absolute ORE vols no longer
+shift FX RR/BF quote spreads in v1.9; invalid negative absolute vols are rejected.
+FCN rolled-date spots must be entered explicitly.
+
+Reference `sample_reports/ccr_reference.json` plus
+`sample_reports/ccr_paths_example.csv` use synthetic demo set IDs and path marks
+only to validate arithmetic and show expected report layout. They do not belong
+to the actual book or constitute a calibrated simulation. The existing archived
+ORE native reports remain separate. Full ORE/Flask runtime and browser
+verification require the user's local installed runtime; production independent
+validation, legal reviews, authentication, native collateralized joint
+simulation, authenticated approvals, stochastic WWR, complete XVA and regulatory
+capital are outstanding.
+
+Regression command (26 dependency-free core tests):
+`python -m unittest test_control_core test_governance_core test_lifecycle_core test_stress_core test_counterparty_core -v`.

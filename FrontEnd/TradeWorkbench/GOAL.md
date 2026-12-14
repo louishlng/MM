@@ -109,3 +109,16 @@ vectors, asynchronous replay-based enterprise stress, cancellation,
 portfolio/scenario heatmap, trade contribution, loss budgets, discrete reverse
 stress and matching-run comparison. No unsupported historical calibration,
 PFE/margin revaluation or global reverse-stress optimization claimed.
+
+### v1.9 checkpoint
+Versioned counterparty hierarchy/legal-netting/CSA assumptions, dated collateral,
+current exposure/VM, path-import EE/ENE/PFE and independent CVA proxy, joint
+group aggregation on aligned complete paths, stressed haircut/mark/hazard
+sensitivity, current/PFE credit limits and indicative liquidity forecast.
+Preserve matching native ORE reports; no claims of regulatory or legal approval.
+Searchable navigation, remembered sidebar, captured-snapshot shortcuts, clear
+scope and coverage, input templates and saved report workflows improve usability.
+
+**Next planned milestone: v2.0.0 — Institutional Risk Platform**, with prior
+release branches preserved. Independent engine/model validation and full
+Windows/browser integration testing remain prerequisites.
