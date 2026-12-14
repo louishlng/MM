@@ -601,3 +601,13 @@ input,select{height:29px;padding:4px 7px}
 @media(max-width:700px){[data-nav="expanded"] .layout{grid-template-columns:155px minmax(0,1fr)}.nav-tools input{font-size:11px}.sidebar-note{display:none!important}}
 .risk-plot svg .gridline{stroke:var(--chart-grid)}.risk-plot svg text{fill:var(--muted);font-size:10px}
 .gov-view .form-grid{gap:7px 12px}
+
+/* Institutional v2 workspace */
+.login-main{display:grid;place-items:center;min-height:100vh;padding:16px}.login-card{width:min(420px,100%)}.login-card form .field{margin:12px 0}
+.session-toolbar{display:flex;flex-direction:column;gap:5px;padding:4px 7px;color:var(--muted);font-size:10px}
+[data-nav="collapsed"] .session-toolbar span{display:none}
+@media print{.sidebar,.top-actions,.result-tabs,.compact-strip,.market-toolbar,button,a.btn,.skip-link{display:none!important}.layout{display:block!important}main{padding:0!important}body{background:#fff!important;color:#111!important}.panel,.kpi{box-shadow:none!important;break-inside:avoid}.panel-head,.panel-body,.kpi,.risk-matrix-wrap{background:white!important;color:#111!important}.risk-matrix-wrap{overflow:visible!important;max-height:none!important}.data-table{color:#111!important}.data-table th,.data-table td{color:#111!important;background:white!important;border-color:#ddd!important}.gov-view.hidden{display:none!important}}
+
+.table-sort{border:0;background:transparent;padding:0;color:inherit;font:inherit;text-align:inherit;cursor:pointer;white-space:nowrap}.table-sort:hover{text-decoration:underline;color:var(--teal)}
+.mm-feedback{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:5px 8px;overflow-wrap:anywhere}.mm-feedback:empty{display:none}
+.gov-check input:focus-visible,.table-sort:focus-visible{outline:2px solid var(--teal);outline-offset:2px}

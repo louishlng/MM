@@ -1,0 +1,105 @@
+{
+  "method": "Jinja rendered HTML static DOM audit and actual isolated fixture HTTP routes; browser interactive tests not completed",
+  "pages": {
+    "/": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/trade-blotter": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/market-data": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/portfolio-risk": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/advanced-risk": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/risk-control": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/market-governance": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/pnl": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/structured-risk": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/stress-testing": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/counterparty-risk": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/institution": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    },
+    "/capital": {
+      "duplicateIds": [],
+      "unlabelledStaticInputs": [],
+      "brokenInternalLinks": [],
+      "navCount": 13,
+      "activeNav": 1
+    }
+  },
+  "http_checks": "13 page routes and synthetic SA-CCR kernel passed",
+  "browser": "Chromium executable missing; cloud browser connection refused",
+  "core_tests": 36,
+  "fixed": [
+    "Advanced Risk reportSearch accessible label",
+    "Capital SCVA accessible label",
+    "CCR report header and legacy audit recovery",
+    "Context carryover and sortable shared tables"
+  ]
+}

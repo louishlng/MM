@@ -1,0 +1,126 @@
+{
+  "note": "Synthetic arithmetic regression fixtures, not real positions, model mapped risk data, approved inputs or regulatory returns.",
+  "SA_CCR": {
+    "inputs": {
+      "nettingSet": "SYNTHETIC",
+      "marketValue": 100,
+      "collateral": 20,
+      "addon": 50,
+      "attested": true
+    },
+    "result": {
+      "replacementCost": 80.0,
+      "multiplier": 1.0,
+      "pfe": 50.0,
+      "ead": 182.0,
+      "aggregateAddon": 50.0,
+      "scope": "Unmargined netting-set kernel; add-on and collateral externally mapped"
+    }
+  },
+  "FRTB": {
+    "inputs": {
+      "attested": true,
+      "sensitivities": "riskClass,measure,bucket,factor,sensitivity,riskWeight\nGIRR,DELTA,USD,A,100,0.1\nGIRR,DELTA,USD,B,100,0.1",
+      "correlations": "riskClass,measure,level,left,right,correlation\nGIRR,DELTA,WITHIN,USD/A,USD/B,0.5"
+    },
+    "result": {
+      "scenarioTotals": [
+        {
+          "scenario": "LOW",
+          "deltaVega": 16.583123951777
+        },
+        {
+          "scenario": "MEDIUM",
+          "deltaVega": 17.320508075688775
+        },
+        {
+          "scenario": "HIGH",
+          "deltaVega": 18.027756377319946
+        }
+      ],
+      "bucketDetails": [
+        {
+          "scenario": "LOW",
+          "riskClass": "GIRR",
+          "measure": "DELTA",
+          "bucket": "USD",
+          "bucketCharge": 16.583123951777,
+          "weightedNet": 20.0
+        },
+        {
+          "scenario": "LOW",
+          "riskClass": "GIRR",
+          "measure": "DELTA",
+          "bucket": "CLASS TOTAL",
+          "bucketCharge": 16.583123951777,
+          "weightedNet": null
+        },
+        {
+          "scenario": "MEDIUM",
+          "riskClass": "GIRR",
+          "measure": "DELTA",
+          "bucket": "USD",
+          "bucketCharge": 17.320508075688775,
+          "weightedNet": 20.0
+        },
+        {
+          "scenario": "MEDIUM",
+          "riskClass": "GIRR",
+          "measure": "DELTA",
+          "bucket": "CLASS TOTAL",
+          "bucketCharge": 17.320508075688775,
+          "weightedNet": null
+        },
+        {
+          "scenario": "HIGH",
+          "riskClass": "GIRR",
+          "measure": "DELTA",
+          "bucket": "USD",
+          "bucketCharge": 18.027756377319946,
+          "weightedNet": 20.0
+        },
+        {
+          "scenario": "HIGH",
+          "riskClass": "GIRR",
+          "measure": "DELTA",
+          "bucket": "CLASS TOTAL",
+          "bucketCharge": 18.027756377319946,
+          "weightedNet": null
+        }
+      ],
+      "deltaVegaMaximum": 18.027756377319946,
+      "capitalWithExternalComponents": null,
+      "scope": "Ordinary-bucket delta/vega aggregation only; independently mapped factors/RWs/correlations. Special/residual bucket rules, trade-level mapping, curvature, DRC and RRAO not calculated here."
+    }
+  },
+  "BA_CVA": {
+    "inputs": {
+      "attested": true,
+      "inputMode": "netting",
+      "charges": "counterparty,nettingSet,ead,effectiveMaturity,riskWeight,imm\nA,N1,1400,2,0.05,true"
+    },
+    "result": {
+      "standalone": [
+        {
+          "counterparty": "A",
+          "scva": 100.00000000000001
+        }
+      ],
+      "nettingDetails": [
+        {
+          "counterparty": "A",
+          "nettingSet": "N1",
+          "ead": 1400.0,
+          "effectiveMaturity": 2.0,
+          "riskWeight": 0.05,
+          "DF": 1.0,
+          "scvaContribution": 100.00000000000001
+        }
+      ],
+      "reducedAggregationBeforeDiscount": 100.00000000000001,
+      "discountScalar": 0.65,
+      "reducedCapitalKernel": 65.00000000000001,
+      "scope": "MAR50.14\u201315 reduced BA-CVA analytical kernel with mapped SCVA or mapped EAD, effective maturity, RW and IMM status. No hedge recognition, regulatory scope/eligibility validation or jurisdictional certification."
+    }
+  }
+}

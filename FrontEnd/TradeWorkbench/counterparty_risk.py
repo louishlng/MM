@@ -42,8 +42,19 @@ def get_current(c,capture):
             "note":"Exposure based on saved marks; no legal determination by MM. Unconfirmed sets gross; CSA with missing dated balance unavailable. FCN note gross asset mark is not OTC closeout."}
 def save_run(c,kind,capture,data):
     summary={"id":uid(),"kind":kind,"created":stamp(),"captureId":capture["id"],"asOf":capture["valuationDate"],"currency":capture["currency"],"scope":capture["scope"]}
-    r={"summary":summary,**data};c.execute("INSERT INTO ccr_runs VALUES (?,?,?)",(summary["id"],summary["created"],packed(r)));append_audit(c,"CCR_RUN_"+kind,summary)
+    r=attach_report_header(data,summary)
+    c.execute("INSERT INTO ccr_runs VALUES (?,?,?)",(summary["id"],summary["created"],packed(r)));append_audit(c,"CCR_RUN_"+kind,summary)
     return r
+def decode_ccr_run(c,row):
+    data=unpack(row["record"])
+    if not data.get("summary",{}).get("id"):
+        # v1.9 CURRENT reports could overwrite the report header with measurement summary.
+        old=data.get("summary",{});metadata=None
+        for entry in c.execute("SELECT payload FROM audit WHERE action='CCR_RUN_CURRENT' ORDER BY created DESC"):
+            r=json.loads(entry[0])
+            if r.get("id")==row["id"]:metadata=r;break
+        data=attach_report_header(data,metadata or {"id":row["id"],"kind":"CURRENT","created":row["created"],"captureId":None,"asOf":None,"currency":None,"scope":None,"legacyHeaderUnavailable":True})
+    return data
 def target(c,capture,key):
     g=next((x for x in netting_sets(capture) if x["setKey"]==key),None)
     if not g:raise ValueError("Select a set from the saved valuation snapshot.")
@@ -68,7 +79,7 @@ def register_ccr_routes(app,runner,run_lock):
     @handle
     def overview():
         with db() as c:
-            schema(c);return jsonify(captures=capture_list(c),runs=[unpack(r[0])["summary"] for r in c.execute("SELECT record FROM ccr_runs ORDER BY created DESC LIMIT 100")],register=[json.loads(r[0]) for r in c.execute("SELECT record FROM ccr_register ORDER BY created DESC LIMIT 200")])
+            schema(c);return jsonify(captures=capture_list(c),runs=[decode_ccr_run(c,r)["summary"] for r in c.execute("SELECT * FROM ccr_runs ORDER BY created DESC LIMIT 100")],register=[json.loads(r[0]) for r in c.execute("SELECT record FROM ccr_register ORDER BY created DESC LIMIT 200")])
     @bp.get("/api/ccr/capture/<cid>")
     @handle
     def detail(cid):
@@ -186,9 +197,9 @@ def register_ccr_routes(app,runner,run_lock):
     @handle
     def saved(rid):
         with db() as c:
-            schema(c);r=c.execute("SELECT record FROM ccr_runs WHERE id=?",(rid,)).fetchone()
+            schema(c);r=c.execute("SELECT * FROM ccr_runs WHERE id=?",(rid,)).fetchone()
             if not r:raise ValueError("CCR run not found.")
-            return jsonify(unpack(r[0]))
+            return jsonify(decode_ccr_run(c,r))
     @bp.get("/api/ccr/native/<cid>")
     @handle
     def native(cid):

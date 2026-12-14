@@ -410,3 +410,65 @@ capital are outstanding.
 
 Regression command (26 dependency-free core tests):
 `python -m unittest test_control_core test_governance_core test_lifecycle_core test_stress_core test_counterparty_core -v`.
+
+## MM v2.0.0 — Institutional Risk Platform workbench
+
+Open Institutional Workspace for selected-snapshot management context, coverage,
+portfolio/limit drill-down and linked saved stress, P&L, CCR, capital and batch
+reports. Export the evidence pack (references and summary, original reports
+remain separately exportable). Investigate with the deterministic evidence
+assistant: supported topics, selected snapshot/run IDs, no LLM, no external
+data transmission or trading actions. Model evidence: independent mark test
+and distinct reviewer disposition, immutable model configuration fingerprints;
+not model approval. Batch replays 1–12 saved inputs under identical source /
+configuration; queue, progress, cancellation and per-capture replay difference.
+No automatic pricing of a changed book or official EOD scheduling.
+
+### Regulatory analytics — explicit scope
+
+- SA-CCR CRE52 netting-set **RC, multiplier, PFE and EAD** arithmetic with
+  externally independently mapped regulatory V, signed haircut collateral and
+  aggregate supervisory add-on. Margined case includes TH/MTA/NICA and separately
+  supplied unmargined comparator inputs/cap. No product-level SA-CCR add-on
+  mapping or risk-weighted asset calculation.
+- FRTB MAR21 ordinary-bucket delta/vega kernel from mapped regulatory sensitivity,
+  prescribed risk weight and full pair correlation inputs. Low/medium/high
+  correlation aggregation. Optional independently supplied curvature by scenario,
+  DRC and RRAO, with explicit completeness attestation. No special bucket
+  rules, automatic sensitivities mapping, curvature/DRC/RRAO calculation or IMA.
+- MAR50.14–15 reduced BA-CVA arithmetic from supplied SCVA or independently
+  mapped per-netting-set regulatory EAD, effective maturity, risk weight and
+  IMM status. Applies 0.65 scalar. No hedge recognition or SA-CVA calculation.
+- These are analytical kernels, not jurisdiction-validated regulatory reports.
+  Mapping eligibility, factor definitions, local discretion, independent
+  supervisory benchmark and model approval remain outside the calculation.
+
+Primary reference chapters: [CRE52](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/52/inforce/2019-12-15/published/2020-06-05),
+[MAR21](https://www.bis.org/committees/bcbs/basel-framework/standard/mar/21/inforce/2023-01-01/published/2024-07-05),
+[MAR50](https://www.bis.org/committees/bcbs/basel-framework/standard/mar/50/inforce/2023-01-01/published/2020-07-08).
+
+### Optional local access controls
+
+Existing single-user local operation remains the default. To enable local
+authenticated mode, set environment variables MM_AUTH_REQUIRED=1,
+MM_SECRET_KEY (random secret ≥32 characters), and on first startup only
+MM_ADMIN_PASSWORD (≥12 characters). Set secrets privately in your own shell;
+do not commit or paste secrets into chat. User name for first account is
+`admin`. Restart; remove bootstrap password from environment after initial
+administrator creation. Manage local viewer/trader/risk/admin accounts inside
+Institutional Workspace. Login uses salted PBKDF2 hashes, signed HttpOnly/SameSite
+session cookies, CSRF on mutating calls, API role checks and actor validation.
+Default remains loopback, and v2 rejects external bind addresses; use a separately
+reviewed deployment for actual institutional access. No SSO/MFA, row-level
+portfolio entitlements, enterprise security audit, distributed throttling or
+production approval. Local actor labels are not authenticated if opt-in is off.
+
+### Usability and fixes
+
+See [USABILITY_REVIEW.md](USABILITY_REVIEW.md). Public vendor workflow comparison
+against Murex, Nasdaq Calypso and MSCI; 13 rendered routes audited, labels fixed,
+context passed across linked modules, sortable common report tables, preserved
+CCR report identity when measurement summary previously overwrote it (recover
+legacy headers from matching audit records). Fixture HTTP and 36 core unit tests;
+actual browser/Windows ORE end-to-end testing pending because cloud lacks the
+browser executable and Flask/ORE dependencies. Tests are supplied for local use.

@@ -21,6 +21,7 @@
     <div class="brand"><div class="brandmark"><img src="{{ url_for('static', filename='mm-icon.svg') }}" alt="MM"></div><div class="brand-copy">MM<small>DERIVATIVES ANALYTICS</small></div></div>
     <div class="nav-tools"><button type="button" class="theme-toggle nav-collapse" id="navToggle" title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded="true"><span class="theme-icon" aria-hidden="true">☰</span><span class="theme-label">Collapse menu</span></button><input id="navSearch" type="search" placeholder="Find module" aria-label="Find module" autocomplete="off"></div>
     <nav id="moduleNav">
+      <a class="nav-item{% if active_page == 'institution' %} active{% endif %}" href="{{ url_for('institution.page') }}" title="Institutional Workspace" aria-label="Institutional Workspace"><span class="ico">▣</span><span class="nav-text">Institutional Workspace</span></a>
       <div class="nav-label">Trading &amp; workspace</div>
       <a class="nav-item{% if active_page == 'control' %} active{% endif %}" href="{{ url_for('control.page') }}" title="Risk Control Center" aria-label="Risk Control Center"><span class="ico">◎</span><span class="nav-text">Risk Control Center</span></a>
       <a class="nav-item{% if active_page == 'blotter' %} active{% endif %}" href="{{ url_for('trade_blotter') }}" {% if active_page == 'blotter' %}aria-current="page"{% endif %} title="Trade Blotter" aria-label="Trade Blotter"><span class="ico">▤</span><span class="nav-text">Trade Blotter</span></a>
@@ -36,10 +37,13 @@
       <div class="nav-label nav-category">Credit &amp; funding</div>
       <a class="nav-item{% if active_page == 'ccr' %} active{% endif %}" href="{{ url_for('ccr.page') }}" title="Counterparty &amp; Collateral Risk" aria-label="Counterparty &amp; Collateral Risk"><span class="ico">◈</span><span class="nav-text">Counterparty &amp; Collateral</span></a>
       <a class="nav-item{% if active_page == 'advanced' %} active{% endif %}" href="{{ url_for('advanced_risk') }}" {% if active_page == 'advanced' %}aria-current="page"{% endif %} title="Advanced Risk" aria-label="Advanced Risk"><span class="ico">◈</span><span class="nav-text">Advanced Risk</span></a>
+      <div class="nav-label nav-category">Capital &amp; administration</div>
+      <a class="nav-item{% if active_page == 'capital' %} active{% endif %}" href="{{ url_for('institution.capital_page') }}" title="Regulatory Capital" aria-label="Regulatory Capital"><span class="ico">∑</span><span class="nav-text">Regulatory Capital</span></a>
     </nav>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Light mode</span></button>
     <div class="sidebar-note"><b>MM Workbench</b>Trade valuation, market analytics and portfolio risk.</div>
-    <div class="sidebar-foot">MM · V1.9.0 · LOCAL</div>
+    {% if mm_auth and mm_user %}<form class="session-toolbar" method="post" action="{{ url_for('institution.logout') }}"><span title="{{ mm_user.role }}">{{ mm_user.username }}</span><input type="hidden" name="csrf" value="{{ mm_csrf }}"><button type="submit" class="btn btn-secondary">Sign out</button></form>{% endif %}
+    <div class="sidebar-foot">MM · V2.0.0 · LOCAL</div>
   </aside>
   <main id="mainContent">{% block content %}{% endblock %}</main>
 </div>
@@ -75,6 +79,14 @@
   search.onkeydown=e=>{if(e.key==="Escape"){search.value="";search.dispatchEvent(new Event("input"));search.blur()}if(e.key==="Enter"){const first=items.find(a=>!a.hidden);if(first)first.click()}};
 })();
 </script>
+{% if mm_auth and mm_user %}<script>
+(() => {
+const token={{ mm_csrf|tojson }},user={{ mm_user.username|tojson }},original=window.fetch.bind(window);
+window.fetch=(input,init={})=>{let url=new URL(typeof input==="string"?input:input.url,location.href);const method=(init.method||input.method||"GET").toUpperCase();
+ if(url.origin===location.origin&&!["GET","HEAD","OPTIONS"].includes(method)){let h=new Headers(init.headers||{});h.set("X-MM-CSRF",token);let body=init.body;if(typeof body==="string"&&h.get("Content-Type")?.includes("application/json"))try{let x=JSON.parse(body);for(let k of ["actor","reviewer"])if(Object.hasOwn(x,k))x[k]=user;body=JSON.stringify(x)}catch{}return original(input,{...init,headers:h,body});}return original(input,init);};
+document.querySelectorAll("input[id]").forEach(i=>{if(/(^actor$|reviewer$|operator$|proposer$|confirmActor$)/i.test(i.id)){i.value=user;i.readOnly=true;}});
+})();
+</script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

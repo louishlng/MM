@@ -350,6 +350,9 @@ register_stress_routes(app, _run_ore_application, RUN_LOCK)
 from counterparty_risk import register_ccr_routes
 register_ccr_routes(app, _run_ore_application, RUN_LOCK)
 
+from institutional import register_institution_routes
+register_institution_routes(app, _run_ore_application, RUN_LOCK)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local ORE trade workbench")
@@ -358,6 +361,8 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: local machine only)")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+    if args.host not in ("127.0.0.1","localhost","::1"):
+        parser.error("MM uses a local development server. Bind only to loopback; deploy an independently secured production host separately.")
     app.config["ORE_INPUT_DIR"] = args.input_dir.resolve()
     app.run(host=args.host, port=args.port, debug=False, threaded=True)
 

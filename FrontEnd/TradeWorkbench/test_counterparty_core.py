@@ -31,6 +31,8 @@ class CCRTest(unittest.TestCase):
  def test_limit_missing_pfe(self):
     r=current_exposure(groups(),{}, {},{},"USD");limits=[{"target":"GROUP:C","metric":"PFE","threshold":500,"warning":80}]
     self.assertEqual(limit_checks(limits,r)[0]["status"],"UNAVAILABLE")
+ def test_report_header(self):
+    d=attach_report_header({"summary":{"exposure":100},"current":[]},{"id":"run1","kind":"CURRENT","currency":"USD"});self.assertEqual(d["summary"]["id"],"run1");self.assertEqual(d["metricsSummary"]["exposure"],100)
  def test_set_identity(self):
     a={"tradeId":"a","counterparty":"C","nettingSet":"N","tradeType":"Swap"}
     self.assertNotEqual(set_key(a),set_key({**a,"counterparty":"D"}))

@@ -122,3 +122,15 @@ scope and coverage, input templates and saved report workflows improve usability
 **Next planned milestone: v2.0.0 — Institutional Risk Platform**, with prior
 release branches preserved. Independent engine/model validation and full
 Windows/browser integration testing remain prerequisites.
+
+### v2.0 checkpoint (institutional workbench milestone)
+
+Institutional workspace and centralized snapshot reporting, bounded regulatory
+calculation kernels, independent mark tests and reviewer dispositions, queued
+same-input replay batches, deterministic evidence assistant, opt-in local
+role/CSRF controls, navigation context, accessible report sorting. Public
+workflow benchmark and rendered HTML/HTTP fixture audit recorded in
+USABILITY_REVIEW.md. Not a certified bank deployment: actual ORE/browser UAT,
+full regulatory factor mapping and validation, jurisdiction-specific capital,
+enterprise security, production orchestration, accounting feeds and LLM
+integration remain outstanding.

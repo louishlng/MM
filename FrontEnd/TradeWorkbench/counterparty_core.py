@@ -148,3 +148,7 @@ def limit_checks(limits,current,profile=None):
         threshold=lim["threshold"];util=value/threshold*100 if value is not None else None
         out.append({**lim,"value":value,"utilization":util,"status":"UNAVAILABLE" if util is None else "BREACH" if util>=100 else "WARNING" if util>=lim["warning"] else "NORMAL"})
     return out
+
+def attach_report_header(data,header):
+    """Keep report identity distinct from measurement summary."""
+    return {**data,**({"metricsSummary":data["summary"]} if "summary" in data and "id" not in data["summary"] else {}),"summary":header}
