@@ -19,13 +19,15 @@
 </div>
 <section class="panel" style="margin-bottom:14px">
   <div class="panel-head"><div class="panel-title"><span class="mark">⌕</span> Explore market data</div><span class="panel-meta" id="snapshotStatus">LOADING SNAPSHOT</span></div>
-  <div class="explorer-filter">
+  <div class="explorer-filter compact-strip filter-strip" aria-label="Market data filters">
     <div class="field"><label for="familySelect">QUOTE FAMILY</label><select id="familySelect"><option value="">All quote families</option></select></div>
     <div class="field"><label for="seriesSelect">CHART SERIES</label><select id="seriesSelect"><option value="">All series / coverage</option></select></div>
-    <div class="field full"><label for="marketSearch">SEARCH QUOTE IDENTIFIER</label><input id="marketSearch" type="search" placeholder="Currency, index, tenor, strike, expiry or ticker"></div>
+    <div class="field full"><label for="marketSearch">SEARCH</label><input id="marketSearch" type="search" placeholder="Currency, index, tenor, strike, expiry or ticker"></div>
+    <button class="btn btn-secondary" id="resetFilters">Reset</button>
+    <button class="btn btn-secondary" id="exportCsv">Export CSV</button>
   </div>
-  <div class="panel-body"><div class="market-toolbar">
-    <button class="btn btn-secondary" id="exportCsv">Export filtered CSV</button><button class="btn btn-secondary" id="resetFilters">Reset filters</button><button class="btn btn-secondary" id="resetOverrides">Reset quote overrides</button>
+  <div class="panel-body compact-actions-body"><div class="market-toolbar">
+    <button class="btn btn-secondary" id="resetOverrides">Reset quote overrides</button>
     <span class="helper" id="marketNote">Historical reference snapshot, not live market prices.</span></div>
     <div id="marketMessage" class="validation" role="status"></div>
   </div>
