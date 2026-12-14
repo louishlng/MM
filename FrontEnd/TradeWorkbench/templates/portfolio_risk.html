@@ -8,11 +8,11 @@
 <section class="panel risk-analytics-panel">
   <div class="panel-head"><div class="panel-title"><span class="mark">◎</span> Portfolio analytics scope</div><span class="panel-meta" id="jobStatus">READY</span></div>
   <div class="panel-body">
-    <div class="blotter-control-grid">
+    <div class="blotter-control-grid compact-strip">
       <div class="field"><label for="riskScope">PORTFOLIO</label><select id="riskScope"><option value="">Whole book</option></select></div>
-      <div class="field"><label for="riskCurrency">REPORTING CURRENCY</label><select id="riskCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></div>
+      <div class="field"><label for="riskCurrency">REPORTING CCY</label><select id="riskCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></div>
       <div class="field"><label>MARKET DATA</label><span class="inline-value" id="riskMarket">Historical snapshot</span></div>
-      <div class="field"><label>CALCULATION</label><button class="btn btn-primary risk-run" id="runOverview">Calculate book sensitivities</button></div>
+      <div class="field compact-action"><button class="btn btn-primary risk-run" id="runOverview">Calculate book sensitivities</button></div>
     </div>
     <div class="risk-progress" id="progressWrap" hidden><span id="riskProgress"></span></div><div id="jobDetail" class="risk-note">Choose a portfolio and run the relevant risk calculation. All shock results are actual repriced NPVs.</div>
     <div class="validation" id="riskError" role="status"></div>
@@ -31,11 +31,11 @@
   <section class="panel risk-analytics-panel">
     <div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Book explorer</div><span class="panel-meta" id="explorerStatus">BOOK POSITIONS</span></div>
     <div class="panel-body">
-      <div class="blotter-control-grid">
+      <div class="blotter-control-grid compact-strip">
         <div class="field"><label for="groupBy">GROUP BY</label><select id="groupBy"><option value="assetClass">Asset class</option><option value="portfolio">Portfolio</option><option value="tradeType">Product type</option><option value="npvCurrency">NPV currency</option><option value="counterparty">Counterparty</option><option value="nettingSet">Netting set</option></select></div>
-        <div class="field"><label for="chartMeasure">CHART MEASURE</label><select id="chartMeasure"><option value="baseNpv">NPV</option><option value="pnl">Scenario P&amp;L</option><option value="delta">Equity delta (+1%)</option><option value="gamma">Equity gamma (±1%)</option><option value="vega">Lognormal vega (+1pt)</option><option value="normalVega">Normal vega (+1bp)</option><option value="dv01">DV01 (+1bp)</option><option value="cs01">CS01 (+1bp)</option><option value="fxa">USD FX sensitivity (+1%)</option></select></div>
-        <div class="field"><label>DEAL DETAILS</label><div class="market-toolbar"><button class="btn btn-secondary" id="expandBook">Expand all</button><button class="btn btn-secondary" id="collapseBook">Collapse</button></div></div>
-        <div class="field"><label>EXPORT</label><button class="btn btn-secondary" id="exportBook">Export deal metrics CSV</button></div>
+        <div class="field"><label for="chartMeasure">MEASURE</label><select id="chartMeasure"><option value="baseNpv">NPV</option><option value="pnl">Scenario P&amp;L</option><option value="delta">Equity delta (+1%)</option><option value="gamma">Equity gamma (±1%)</option><option value="vega">Lognormal vega (+1pt)</option><option value="normalVega">Normal vega (+1bp)</option><option value="dv01">DV01 (+1bp)</option><option value="cs01">CS01 (+1bp)</option><option value="fxa">USD FX sensitivity (+1%)</option></select></div>
+        <div class="field compact-action"><div class="market-toolbar"><button class="btn btn-secondary" id="expandBook">Expand all</button><button class="btn btn-secondary" id="collapseBook">Collapse</button></div></div>
+        <div class="field compact-action"><button class="btn btn-secondary" id="exportBook">Export deal metrics CSV</button></div>
       </div>
       <div class="risk-workspace" style="margin-top:12px">
         <div class="risk-plot" id="bookChart"></div>
