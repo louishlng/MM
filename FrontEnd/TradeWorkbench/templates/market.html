@@ -17,6 +17,26 @@
   <div class="kpi violet"><div class="kpi-label">Filtered observations</div><div class="kpi-value" id="filteredCount">—</div><div class="kpi-foot">Current selection</div></div>
   <div class="kpi"><div class="kpi-label">Quote overrides</div><div class="kpi-value" id="editCount">0</div><div class="kpi-foot">Shared with trade valuation</div></div>
 </div>
+<div class="result-tabs market-view-tabs" role="group" aria-label="Market data display mode">
+  <button type="button" class="tab active" id="conventionTab" aria-pressed="true">Market convention</button>
+  <button type="button" class="tab" id="rawTab" aria-pressed="false">Raw quotes &amp; overrides</button>
+</div>
+<section class="panel convention-panel" id="conventionPanel">
+  <div class="panel-head"><div class="panel-title"><span class="mark">⌁</span> <span id="conventionTitle">Market convention</span></div><span class="panel-meta" id="conventionMeta">HISTORICAL SAMPLE</span></div>
+  <div class="panel-body">
+    <div class="compact-strip convention-controls">
+      <div class="field"><label for="conventionFamily">VIEW</label><select id="conventionFamily"></select></div>
+      <div class="field"><label for="conventionSeries">INSTRUMENT</label><select id="conventionSeries"></select></div>
+      <div class="field hidden" id="conventionSliceField"><label for="conventionSlice" id="conventionSliceLabel">EXPIRY</label><select id="conventionSlice"></select></div>
+      <button class="btn btn-secondary" id="conventionRaw">Source quotes →</button>
+    </div>
+    <div id="conventionSummary" class="convention-summary"></div>
+    <div id="conventionExpiryTabs" class="convention-expiries hidden" aria-label="Option expiry"></div>
+    <div id="conventionContent" class="convention-content"><div class="empty-market">Loading market conventions…</div></div>
+    <p id="conventionNote" class="risk-note"></p>
+  </div>
+</section>
+<div id="rawMarket" class="hidden">
 <section class="panel" style="margin-bottom:14px">
   <div class="panel-head"><div class="panel-title"><span class="mark">⌕</span> Explore market data</div><span class="panel-meta" id="snapshotStatus">LOADING SNAPSHOT</span></div>
   <div class="explorer-filter compact-strip filter-strip" aria-label="Market data filters">
@@ -49,6 +69,7 @@
       <div class="footer-note">Select an identifier to open its chart series. Market quote overrides are used by the trade valuation page in this browser tab. Fixings are read-only.</div>
     </div>
   </section>
+</div>
 </div>
 {% endblock %}
 {% block scripts %}
@@ -165,7 +186,7 @@ $("quoteRows").addEventListener("change",e=>{
   const i=Number(e.target.dataset.row),v=e.target.value.replace(/,/g,"").trim();
   if(!validNumber(v)){$("marketMessage").textContent="Enter a finite numeric quote.";renderTable();return;}
   if(Number(v)===Number(rows[i][2]))delete overrides[i];else overrides[i]=v;
-  persist();$("marketMessage").textContent="Quote overrides saved for the next trade valuation.";renderTable();renderChart();$("editCount").textContent=fmt(Object.keys(overrides).length);
+  persist();$("marketMessage").textContent="Quote overrides saved for the next trade valuation.";renderTable();renderChart();renderConvention();$("editCount").textContent=fmt(Object.keys(overrides).length);
 });
 $("marketPlot").addEventListener("click",e=>{
   const bar=e.target.closest("[data-chart-group]");if(!bar)return;
@@ -177,7 +198,7 @@ $("seriesSelect").addEventListener("change",()=>refresh(false));
 $("marketSearch").addEventListener("input",()=>refresh());
 $("prevPage").addEventListener("click",()=>{page--;renderTable();});$("nextPage").addEventListener("click",()=>{page++;renderTable();});
 $("resetFilters").addEventListener("click",()=>{$("familySelect").value="";$("seriesSelect").value="";$("marketSearch").value="";refresh();});
-$("resetOverrides").addEventListener("click",()=>{overrides={};persist();$("marketMessage").textContent="Market quote overrides cleared.";renderTable();renderChart();$("editCount").textContent="0";});
+$("resetOverrides").addEventListener("click",()=>{overrides={};persist();$("marketMessage").textContent="Market quote overrides cleared.";renderTable();renderChart();renderConvention();$("editCount").textContent="0";});
 $("exportCsv").addEventListener("click",()=>{
   const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const content=["Date,Quote,Value",...filtered.map(i=>[rows[i][0],rows[i][1],currentValue(i)].map(quote).join(","))].join("\n");
@@ -195,9 +216,158 @@ async function load(){
     $("snapshotDate").textContent=data.valuationDate;$("snapshotStatus").textContent="HISTORICAL SAMPLE";
     $("totalCount").textContent=fmt(fixing?rows.length:data.rows.length);$("assetCount").textContent=fmt(subset.length);$("assetLabel").textContent=names[asset];
     $("resetOverrides").disabled=fixing;$("marketNote").textContent=fixing?"Historical fixings are read-only.":"Historical sample. Changes are temporary quote overrides for valuation.";
-    populateFamilies();refresh();
-  }catch(e){$("marketMessage").textContent=e.message;$("snapshotStatus").textContent="LOAD FAILED";$("marketPlot").innerHTML='<div class="empty-market">Unable to load market data.</div>';}
+    populateFamilies();refresh();buildConventions();
+  }catch(e){$("marketMessage").textContent=e.message;$("snapshotStatus").textContent="LOAD FAILED";$("marketPlot").innerHTML='<div class="empty-market">Unable to load market data.</div>';$("conventionContent").innerHTML='<div class="empty-market">Unable to load market data. Check the server connection.</div>';}
 }
+
+/* Conventional presentation uses the original quote indices, never interpolated values. */
+const marketGroups=new Map(), conventionTypes=new Map();
+const unitInfo={
+ rate:{label:"RATE (%)",scale:100,digits:3,suffix:"%"},
+ spread:{label:"SPREAD (BP)",scale:10000,digits:2,suffix:" bp"},
+ normal:{label:"NORMAL VOL (BP)",scale:10000,digits:2,suffix:" bp"},
+ vol:{label:"LOGNORMAL VOL (%)",scale:100,digits:2,suffix:"%"},
+ volpt:{label:"VOL POINTS",scale:100,digits:2,suffix:""},
+ price:{label:"PRICE",scale:1,digits:4,suffix:""},
+ bond:{label:"PRICE (% OF PAR)",scale:100,digits:3,suffix:"%"},
+ fx:{label:"FX RATE",scale:1,digits:5,suffix:""},
+ points:{label:"FORWARD POINTS (SOURCE UNIT)",scale:1,digits:3,suffix:""},
+ ratio:{label:"RATIO",scale:1,digits:5,suffix:""},
+ percent:{label:"PERCENT",scale:100,digits:2,suffix:"%"},
+ raw:{label:"SOURCE UNIT",scale:1,digits:5,suffix:""}
+};
+function marketFormat(v,u,suffix=true){const c=unitInfo[u]||unitInfo.raw;return Number.isFinite(Number(v))?Number(Number(v)*c.scale).toLocaleString("en-US",{minimumFractionDigits:c.digits,maximumFractionDigits:c.digits})+(suffix?c.suffix:""):"—";}
+function conventionalOrder(a,b){const special={ON:0,TN:1,SN:2,ATM:0,"10RR":1,"10BF":2,"25RR":3,"25BF":4},months={"JAN":1,"FEB":2,"MAR":3,"APR":4,"MAY":5,"JUN":6,"JUL":7,"AUG":8,"SEP":9,"OCT":10,"NOV":11,"DEC":12};
+ if(Object.hasOwn(special,a)&&Object.hasOwn(special,b))return special[a]-special[b];if(Object.hasOwn(special,a)&&!Object.hasOwn(special,b))return -1;if(Object.hasOwn(special,b))return 1;
+ if(months[a]&&months[b])return months[a]-months[b];const x=xNumber(a),y=xNumber(b);if(x!==null&&y!==null)return x-y;return String(a).localeCompare(String(b),undefined,{numeric:true});}
+const uniqueSorted=a=>[...new Set(a)].sort(conventionalOrder);
+const labelName=s=>s.replace(/^RIC:/,"").replace(/^ISIN:/,"");
+function addMarket(type,name,kind,unit,i,x,y="",slice="",side="",field="",source=""){
+ const key=type+"|"+name;
+ if(!marketGroups.has(key)){const g={key,type,name,kind,unit,source,family:family(rows[i][1]),items:[]};marketGroups.set(key,g);if(!conventionTypes.has(type))conventionTypes.set(type,[]);conventionTypes.get(type).push(g);}
+ marketGroups.get(key).items.push({i,x:String(x),y:String(y),slice:String(slice),side,field});
+}
+function buildConventions(){
+ marketGroups.clear();conventionTypes.clear();
+ if(fixing){showMarketMode(false);$("conventionTab").disabled=true;return;}
+ for(const i of subset){const p=rows[i][1].split("/"),f=p[0],q=p[1],last=p.at(-1),pre=p.slice(0,-1).join("/");let u=q==="RATE_NVOL"?"normal":q==="RATE_LNVOL"?"vol":q==="BASIS_SPREAD"||q==="CREDIT_SPREAD"||q==="YIELD_SPREAD"?"spread":"raw";
+ const add=(type,name,kind,unit,x,y="",slice="",side="",field="",source="")=>addMarket(type,name,kind,unit,i,x,y,slice,side,field,source);
+ if(f==="EQUITY_OPTION"){
+   const name=labelName(p[2])+" · "+p[3],src=p[2]+"/"+p[3];
+   if(p.length===7&&/^[CP]$/.test(last)&&["PRICE","RATE_LNVOL"].includes(q)){add("Equity option chain",name,"chain","price",p[5],"",p[4],last,q==="PRICE"?"price":"vol",src);continue;}
+   if(p.length===6&&q==="RATE_LNVOL"){add("Equity strike volatility",name,"smile","vol",p[5],"",p[4],"","",src);continue;}
+   if(p.length===9&&q==="RATE_LNVOL"){add("Equity delta volatility",name,"matrix","vol",p[5]==="ATM"?"ATM "+p[8]:p[7]+" "+p[8]+" "+p[6],p[4],"","","",src);continue;}
+ }
+ if(f==="FX_OPTION"&&p.length===6){add("FX volatility quotes",p[2]+"/"+p[3],"matrix","volpt",last,p[4],"","","",p.slice(0,4).join("/"));continue;}
+ if(f==="SWAPTION"&&last==="ATM"){
+   add("Swaption ATM volatility",p.slice(2,-3).join(" / "),"matrix",u,p.at(-2),p.at(-3),"","","",p.slice(0,-3).join("/"));continue;}
+ if(f==="SWAPTION"&&p.at(-2)==="Smile"){
+   const root=p.slice(2,-4).join(" / ");add("Swaption volatility smile",root+" · "+p.at(-4)+" × "+p.at(-3),"smile",u,last,"",p.at(-4)+" × "+p.at(-3),"","",p.slice(0,-2).join("/"));continue;}
+ if(f==="CAPFLOOR"&&p.length===8){
+   add("Cap/floor volatility",p[2]+" · "+p[4]+" · flags "+p[5]+"/"+p[6]+" · "+(u==="normal"?"Normal":"Lognormal"),"matrix",u,last,p[3],"","","",p.slice(0,3).join("/"));continue;}
+ if(f==="BOND_OPTION"&&last==="ATM"){add("Bond option ATM volatility",p[2],"matrix",u,p[4],p[3],"","","",p.slice(0,3).join("/"));continue;}
+ if(f==="COMMODITY_OPTION"&&p.length===9){add("Commodity delta volatility",labelName(p[2])+" · "+p[3],"matrix","vol",p[5]==="ATM"?"ATM "+p[8]:p[7]+" "+p[8]+" "+p[6],p[4],"","","",p.slice(0,4).join("/"));continue;}
+ if(f==="INDEX_CDS_OPTION"&&p.length===6){add("Credit option volatility",p[2]+" · "+p[3],"smile",u,last,"",p[4],"","",p.slice(0,4).join("/"));continue;}
+ if(f==="INDEX_CDS_TRANCHE"){add("Base correlation",p[2],"matrix","percent",last,p[3],"","","",p.slice(0,3).join("/"));continue;}
+ if(/INFLATIONCAPFLOOR/.test(f)&&p.length===6){add("Inflation option quotes",f+" · "+p[2]+" · "+p[4]+" · "+q,"matrix",q==="PRICE"?"price":u,last,p[3],"","","",p.slice(0,3).join("/"));continue;}
+ if(f==="FX"&&p.length===4){add("FX spot rates","All quoted currency pairs","list","fx",p[2]+"/"+p[3],"","","","","FX/RATE/");continue;}
+ if(f==="FXFWD"){add("FX forward points",p[2]+"/"+p[3],"curve","points",last,"","","","",pre);continue;}
+ if(f==="EQUITY"||f==="COMMODITY"){add(f==="EQUITY"?"Equity spot prices":"Commodity spot prices",p[3]||"Source prices","list","price",labelName(p[2]),"","","","",f+"/PRICE/");continue;}
+ if(f==="BOND"){add(q==="PRICE"?"Bond price quotes":"Bond yield spreads","All quoted bonds","list",q==="PRICE"?"bond":u,labelName(p[2]),"","","","","BOND/"+q+"/");continue;}
+ if(f==="RECOVERY_RATE"||f==="CPR"){add(f==="CPR"?"Prepayment rates":"Recovery rates","All issuers","list","percent",p.slice(2).join("/"),"","","","",f+"/");continue;}
+ if(f==="FRA"){add("FRA rates",p[2]+" · "+last+" index","curve","rate",p[3],"","","","",p.slice(0,3).join("/"));continue;}
+ if(/^(MM_FUTURE|OI_FUTURE)$/.test(f)){add("Rate futures prices",p[2]+" · "+p[4]+" · "+p[5],"curve","price",p[3],"","","","",p.slice(0,3).join("/"));continue;}
+ if(f==="CORRELATION"){add("Correlation term structure",p[2]+" / "+p[3]+" · "+last,"curve","ratio",p[4],"","","","",p.slice(0,4).join("/"));continue;}
+ const curves={IR_SWAP:"Swap rate curves",MM:"Money market rates",IMM_FRA:"IMM FRA rates",BASIS_SWAP:"Basis spread curves",CC_BASIS_SWAP:"Cross-currency basis curves",BMA_SWAP:"BMA ratios",ZERO:q==="RATE"?"Zero rate quotes":"Zero yield spreads",CDS:"CDS spread curves",HAZARD_RATE:"Hazard rates",ZC_INFLATIONSWAP:"Inflation swap curves",EQUITY_FWD:"Equity forward prices",COMMODITY_FWD:"Commodity forward curves",SEASONALITY:"Inflation seasonality"};
+ if(curves[f]){
+   const unit=q==="RATE"?(f==="SEASONALITY"?"ratio":"rate"):q==="PRICE"?"price":q==="RATIO"?"ratio":u;
+   add(curves[f],p.slice(2,-1).map(labelName).join(" · "),"curve",unit,last,"","","","",pre);continue;
+ }
+ }
+ const preference={all:"Swap rate curves",rates:"Swap rate curves",fx:"FX volatility quotes",equity:"Equity option chain",bonds:"Bond price quotes",credit:"CDS spread curves",commodity:"Commodity forward curves",inflation:"Inflation swap curves",cross:"Correlation term structure"};
+ const types=[...conventionTypes.keys()].sort((a,b)=>a===preference[asset]?-1:b===preference[asset]?1:a.localeCompare(b));
+ $("conventionFamily").innerHTML=types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join("");
+ if(!types.length){$("conventionContent").innerHTML='<div class="empty-market">No conventional view is available for these data. Open Raw quotes &amp; overrides.</div>';$("conventionNote").textContent="All source observations remain available in raw view.";return;}
+ populateConventionSeries();
+}
+function populateConventionSeries(){
+ const groups=(conventionTypes.get($("conventionFamily").value)||[]).sort((a,b)=>a.name.localeCompare(b.name));
+ const previous=$("conventionSeries").value;
+ $("conventionSeries").innerHTML=groups.map(g=>'<option value="'+esc(g.key)+'">'+esc(g.name)+'</option>').join("");
+ if(groups.some(g=>g.key===previous))$("conventionSeries").value=previous;
+ else if($("conventionFamily").value==="Swap rate curves"){const g=groups.find(g=>g.name.includes("USD")&&g.name.includes("SOFR"));if(g)$("conventionSeries").value=g.key;}
+ else if($("conventionFamily").value==="Equity option chain"){const g=groups.find(g=>g.name.startsWith(".SPX"));if(g)$("conventionSeries").value=g.key;}
+ else if($("conventionFamily").value==="FX volatility quotes"){const g=groups.find(g=>g.name==="EUR/USD");if(g)$("conventionSeries").value=g.key;}
+ populateConventionSlices();
+}
+function populateConventionSlices(){
+ const g=marketGroups.get($("conventionSeries").value);if(!g)return;
+ let slices=uniqueSorted(g.items.map(a=>a.slice).filter(Boolean));
+ $("conventionSliceField").classList.toggle("hidden",!slices.length);
+ $("conventionSlice").innerHTML=slices.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join("");
+ renderConvention();
+}
+function quoteButton(a,u,extra=""){if(!a)return '<span class="missing-quote">—</span>';
+ const changed=Object.hasOwn(overrides,a.i),modified=changed?' quote-changed':'';
+ return '<button type="button" class="convention-quote'+modified+'" data-quote-index="'+a.i+'" title="'+esc(rows[a.i][1]+" · source "+currentValue(a.i))+' · open source quote">'+esc(marketFormat(currentValue(a.i),u))+extra+'</button>';}
+function fullTable(head,body,classes=""){return '<div class="convention-table-scroll"><table class="data-table convention-table '+classes+'"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';}
+function plotCurve(items,u,caption){
+ const ordered=items.filter(a=>Number.isFinite(Number(currentValue(a.i)))).sort((a,b)=>conventionalOrder(a.x,b.x));
+ if(!ordered.length)return '<div class="empty-market">No numeric quotes.</div>';
+ const W=730,H=310,L=78,R=30,T=28,B=48,vals=ordered.map(a=>Number(currentValue(a.i))),min0=Math.min(...vals),max0=Math.max(...vals),pad=(max0-min0)*.14||Math.max(Math.abs(min0)*.05,.0001),min=min0-pad,max=max0+pad;
+ const sx=i=>L+(ordered.length===1?(W-L-R)/2:i*(W-L-R)/(ordered.length-1)),sy=v=>T+(max-v)*(H-T-B)/(max-min);
+ let grid="";for(let j=0;j<=5;j++){const v=max-(max-min)*j/5,y=sy(v);grid+='<line class="gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end">'+esc(marketFormat(v,u,false))+'</text>';}
+ const every=Math.max(1,Math.ceil(ordered.length/10));
+ let mark='<polyline class="line" points="'+ordered.map((a,i)=>sx(i)+","+sy(vals[i])).join(" ")+'"/>';
+ mark+=ordered.map((a,i)=>'<circle class="point" cx="'+sx(i)+'" cy="'+sy(vals[i])+'" r="3.5"><title>'+esc(a.x+" · "+marketFormat(vals[i],u))+'</title></circle>'+((i%every===0||i===ordered.length-1)?'<text x="'+sx(i)+'" y="'+(H-B+18)+'" text-anchor="middle">'+esc(a.x)+'</text>':'')+(ordered.length<=11?'<text class="curve-label" x="'+sx(i)+'" y="'+(sy(vals[i])-9)+'" text-anchor="middle">'+esc(marketFormat(vals[i],u,false))+'</text>':'')).join("");
+ return '<div class="market-plot conventional-plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(caption)+'">'+grid+'<line class="axis" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>'+mark+'<text x="'+(W/2)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(caption)+'</text></svg></div>';
+}
+function renderConvention(){
+ const g=marketGroups.get($("conventionSeries").value);if(!g)return;
+ const slice=$("conventionSlice").value,items=g.items.filter(a=>!slice||a.slice===slice),unit=g.unit,c=unitInfo[unit],title=g.type+" · "+g.name;
+ $("conventionTitle").textContent=title;$("conventionMeta").textContent=g.kind==="chain"?"PREMIUM · IMPLIED VOL (%)":c.label;
+ $("conventionSummary").innerHTML='<span>AS OF <strong>'+esc($("snapshotDate").textContent)+'</strong></span><span>OBSERVATIONS <strong>'+fmt(items.length)+'</strong></span><span>DISPLAY <strong>'+esc(c.label)+'</strong></span>';
+ $("conventionExpiryTabs").classList.toggle("hidden",g.kind!=="chain");
+ if(g.kind==="chain"){
+  const slices=uniqueSorted(g.items.map(a=>a.slice)),si=slices.indexOf(slice),start=Math.max(0,Math.min(si-3,slices.length-7));
+  $("conventionExpiryTabs").innerHTML=slices.slice(start,start+7).map(t=>'<button type="button" class="btn btn-secondary expiry-tab '+(t===slice?"active":"")+'" data-expiry="'+esc(t)+'">'+esc(t)+'</button>').join("");
+  const sourceParts=g.source.split("/"),spotIdx=rows.findIndex(r=>r[1]==="EQUITY/PRICE/"+g.source),spot=spotIdx>=0?Number(currentValue(spotIdx)):NaN;
+  if(Number.isFinite(spot))$("conventionSummary").innerHTML+='<span>UNDERLYING <strong>'+esc(marketFormat(spot,"price"))+' '+esc(sourceParts.at(-1))+'</strong></span>';
+  const strikes=uniqueSorted(items.map(a=>a.x)),map=new Map();for(const a of items){const k=[a.x,a.side,a.field].join("|");if(!map.has(k))map.set(k,a);}
+  let atm=Number.isFinite(spot)&&strikes.length?strikes.reduce((a,b)=>Math.abs(Number(a)-spot)<=Math.abs(Number(b)-spot)?a:b):null;
+  const head='<tr><th colspan="2" class="call-head">CALLS</th><th rowspan="2" class="strike-col">STRIKE</th><th colspan="2" class="put-head">PUTS</th></tr><tr><th>IMPLIED VOL (%)</th><th>PREMIUM ('+esc(sourceParts.at(-1))+')</th><th>PREMIUM ('+esc(sourceParts.at(-1))+')</th><th>IMPLIED VOL (%)</th></tr>';
+  const body=strikes.map(k=>{const get=(s,f)=>map.get([k,s,f].join("|")),n=Number(k);return '<tr class="'+(k===atm?"atm-row":"")+'"><td class="'+(Number.isFinite(spot)&&n<spot?"itm-cell":"")+'">'+quoteButton(get("C","vol"),"vol")+'</td><td class="'+(Number.isFinite(spot)&&n<spot?"itm-cell":"")+'">'+quoteButton(get("C","price"),"price")+'</td><th class="strike-col">'+esc(fmt(n))+(k===atm?' <small>ATM*</small>':'')+'</th><td class="'+(Number.isFinite(spot)&&n>spot?"itm-cell":"")+'">'+quoteButton(get("P","price"),"price")+'</td><td class="'+(Number.isFinite(spot)&&n>spot?"itm-cell":"")+'">'+quoteButton(get("P","vol"),"vol")+'</td></tr>';}).join("");
+  $("conventionContent").innerHTML=fullTable(head,body,"option-chain");
+  $("conventionNote").textContent="Source call/put premiums and side-specific implied volatilities only. — means no matching source quote; no bid/ask, Greeks, volume or open interest is supplied. "+(Number.isFinite(spot)?"Shaded cells are in the money versus snapshot spot; ATM* is nearest listed strike to spot. ":"")+"Select a quote to view or edit its original value.";
+ }else if(g.kind==="matrix"){
+  const xx=uniqueSorted(items.map(a=>a.x)),yy=uniqueSorted(items.map(a=>a.y)),map=new Map();for(const a of items){const k=a.y+"|"+a.x;if(!map.has(k))map.set(k,a);}
+  const vals=items.map(a=>Number(currentValue(a.i))).filter(Number.isFinite),lo=Math.min(...vals),hi=Math.max(...vals);
+  const fx=g.type==="FX volatility quotes";
+  const columnRange=new Map(xx.map(x=>{const a=items.filter(r=>r.x===x).map(r=>Number(currentValue(r.i))).filter(Number.isFinite);return [x,[Math.min(...a),Math.max(...a)]];}));
+  const dimLabel=x=>g.type==="Base correlation"||g.type==="Cap/floor volatility"||g.type==="Inflation option quotes"?marketFormat(x,"rate"):x.replace(/^(Call|Put) (0\.\d+) (.+)$/,(_,side,delta,conv)=>side+" "+Math.round(Number(delta)*100)+"Δ "+conv);
+  const head='<tr><th class="sticky-dim">'+(g.type==="Base correlation"?"TENOR / DETACHMENT":g.type==="Swaption ATM volatility"?"EXPIRY / SWAP TENOR":"EXPIRY / QUOTE")+'</th>'+xx.map(x=>'<th>'+esc(dimLabel(x))+(fx?(x==="ATM"?" (%)":" (vol pts)"):"")+'</th>').join("")+'</tr>';
+  const body=yy.map(y=>'<tr><th class="sticky-dim">'+esc(y)+'</th>'+xx.map(x=>{const a=map.get(y+"|"+x),v=a?Number(currentValue(a.i)):NaN;const [low,high]=fx?columnRange.get(x):[lo,hi];const intensity=Number.isFinite(v)?(high===low ? .23 : .08+.44*(v-low)/(high-low)):0;return '<td class="surface-cell" style="--heat:'+intensity.toFixed(3)+'">'+quoteButton(a,fx&&x==="ATM"?"vol":unit)+'</td>';}).join("")+'</tr>').join("");
+  $("conventionContent").innerHTML='<div class="surface-legend"><span>'+esc(c.label)+'</span><span><i></i> Low → high quoted value</span></div>'+fullTable(head,body,"surface-table");
+  $("conventionNote").textContent=(fx?"ATM is absolute implied volatility; RR and BF are signed risk-reversal and butterfly vol-point quotes, not separate call/put IVs. ":"")+"Cells are quoted values (no interpolation); intensity shows relative quoted value (by column for FX), not historical movement. Missing quotes are shown as —. Select a cell to inspect its source.";
+ }else {
+  const sorted=[...items].sort((a,b)=>conventionalOrder(a.x,b.x)),isList=g.kind==="list",head='<tr><th>'+(isList?"INSTRUMENT":g.kind==="smile"?"STRIKE / OFFSET":"TENOR / MATURITY")+'</th><th>'+esc(c.label)+'</th></tr>';
+  const body=sorted.map(a=>'<tr><th>'+esc(a.x)+'</th><td>'+quoteButton(a,unit)+'</td></tr>').join("");
+  $("conventionContent").innerHTML=(isList?fullTable(head,body,"curve-table"):'<div class="convention-curve-grid">'+plotCurve(sorted,unit,g.kind==="smile"?"Strike / offset (source convention)":"Tenor / maturity · evenly spaced quote nodes")+fullTable(head,body,"curve-table")+'</div>');
+  $("conventionNote").textContent=(g.type==="Swap rate curves"?"Market swap par-rate input quotes, not bootstrapped zero yields or government bond yields. ":"")+(g.kind==="curve"?"Only the snapshot is available: no day/week/month changes or historical z-scores are calculated. ":"")+"Select a displayed quote to inspect or edit its original value.";
+ }
+ if(!$("conventionPanel").classList.contains("hidden"))$("filteredCount").textContent=fmt(items.length);
+}
+function showMarketMode(conventional){
+ $("conventionPanel").classList.toggle("hidden",!conventional);$("rawMarket").classList.toggle("hidden",conventional);
+ for(const [id,on] of [["conventionTab",conventional],["rawTab",!conventional]]){$(id).classList.toggle("active",on);$(id).setAttribute("aria-pressed",String(on));}
+ if(conventional)renderConvention();else $("filteredCount").textContent=fmt(filtered.length);
+}
+$("conventionTab").addEventListener("click",()=>showMarketMode(true));$("rawTab").addEventListener("click",()=>showMarketMode(false));
+$("conventionFamily").addEventListener("change",populateConventionSeries);$("conventionSeries").addEventListener("change",populateConventionSlices);$("conventionSlice").addEventListener("change",renderConvention);
+$("conventionExpiryTabs").addEventListener("click",e=>{const b=e.target.closest("[data-expiry]");if(b){$("conventionSlice").value=b.dataset.expiry;renderConvention();}});
+$("conventionContent").addEventListener("click",e=>{const b=e.target.closest("[data-quote-index]");if(!b)return;const i=Number(b.dataset.quoteIndex);$("familySelect").value=family(rows[i][1]);$("marketSearch").value=rows[i][1];$("seriesSelect").value="";refresh();showMarketMode(false);});
+$("conventionRaw").addEventListener("click",()=>{const g=marketGroups.get($("conventionSeries").value);if(g){$("familySelect").value=g.family;$("marketSearch").value=g.source;$("seriesSelect").value="";refresh();}showMarketMode(false);});
+
 load();
 </script>
 {% endblock %}
