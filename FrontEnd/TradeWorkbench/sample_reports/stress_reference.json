@@ -1,0 +1,53 @@
+{
+  "note": "Synthetic arithmetic and display fixture; no engine run, real trade or historic market data.",
+  "scenario": {
+    "id": "equity_crash",
+    "name": "Equity sell-off / vol spike",
+    "category": "Hypothetical",
+    "source": "MM illustrative, not a historical calibration",
+    "shocks": {
+      "equity": -20,
+      "logvol": 10
+    }
+  },
+  "result": {
+    "scenarioId": "equity_crash",
+    "name": "Equity sell-off / vol spike",
+    "multiplier": 1,
+    "shocks": {
+      "equity": -20,
+      "logvol": 10
+    },
+    "status": "COMPLETE",
+    "coverage": 2,
+    "tradeCount": 2,
+    "pnl": -20.0,
+    "loss": 20.0,
+    "lossBudget": 25,
+    "budgetStatus": "WITHIN",
+    "groups": [
+      {
+        "portfolio": "DEMO",
+        "pnl": -20.0
+      }
+    ],
+    "trades": [
+      {
+        "tradeId": "ILLUSTRATIVE-A",
+        "portfolio": "DEMO",
+        "assetClass": "",
+        "baseNpv": 100.0,
+        "stressedNpv": 75.0,
+        "pnl": -25.0
+      },
+      {
+        "tradeId": "ILLUSTRATIVE-B",
+        "portfolio": "DEMO",
+        "assetClass": "",
+        "baseNpv": 50.0,
+        "stressedNpv": 55.0,
+        "pnl": 5.0
+      }
+    ]
+  }
+}

@@ -102,3 +102,10 @@ Structured risk dashboard, booked FCN lifecycle/evidence/confirmation, model
 probability and delivery reports, per-factor sensitivities, spot-vol stress grid
 and underlying concentration. Actual cashflows/market closes must be supplied;
 no settlement execution or broader structured lifecycle support claimed.
+
+### v1.8 checkpoint
+Saved scenario library, source-labelled hypothetical and user historical shock
+vectors, asynchronous replay-based enterprise stress, cancellation,
+portfolio/scenario heatmap, trade contribution, loss budgets, discrete reverse
+stress and matching-run comparison. No unsupported historical calibration,
+PFE/margin revaluation or global reverse-stress optimization claimed.

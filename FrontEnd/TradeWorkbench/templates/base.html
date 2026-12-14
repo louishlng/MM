@@ -29,11 +29,12 @@
       <a class="nav-item{% if active_page == 'pnl' %} active{% endif %}" href="{{ url_for('governance.pnl_page') }}" title="P&L Management" aria-label="P&L Management"><span class="ico">∑</span><span class="nav-text">P&amp;L Management</span></a>
       <a class="nav-item{% if active_page == 'risk' %} active{% endif %}" href="{{ url_for('portfolio_risk') }}" {% if active_page == 'risk' %}aria-current="page"{% endif %} title="Portfolio Risk" aria-label="Portfolio Risk"><span class="ico">⌗</span><span class="nav-text">Portfolio Risk</span></a>
       <a class="nav-item{% if active_page == 'structured' %} active{% endif %}" href="{{ url_for('structured.page') }}" title="Structured Product Risk" aria-label="Structured Product Risk"><span class="ico">◇</span><span class="nav-text">Structured Product Risk</span></a>
+      <a class="nav-item{% if active_page == 'stress' %} active{% endif %}" href="{{ url_for('stress.page') }}" title="Enterprise Stress Testing" aria-label="Enterprise Stress Testing"><span class="ico">⌁</span><span class="nav-text">Enterprise Stress Testing</span></a>
       <a class="nav-item{% if active_page == 'advanced' %} active{% endif %}" href="{{ url_for('advanced_risk') }}" {% if active_page == 'advanced' %}aria-current="page"{% endif %} title="Advanced Risk" aria-label="Advanced Risk"><span class="ico">◈</span><span class="nav-text">Advanced Risk</span></a>
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Light mode</span></button>
     <div class="sidebar-note"><b>MM Workbench</b>Trade valuation, market analytics and portfolio risk.</div>
-    <div class="sidebar-foot">MM · V1.7.0 · LOCAL</div>
+    <div class="sidebar-foot">MM · V1.8.0 · LOCAL</div>
   </aside>
   <main>{% block content %}{% endblock %}</main>
 </div>

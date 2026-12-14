@@ -575,3 +575,10 @@ input,select{height:29px;padding:4px 7px}
 .barrier-track{position:relative}.barrier-marker{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);z-index:2}.barrier-marker.call{background:var(--teal)}
 .gov-view h3{font-size:13px;margin:12px 0 6px}
 @media(min-width:1050px) and (max-width:1320px){.layout{grid-template-columns:185px minmax(0,1fr)}.sidebar{padding:14px 9px}.brand{justify-content:flex-start}.brand-copy,.nav-label,.nav-item .nav-text,.sidebar-foot{display:block}.nav-item{justify-content:flex-start;padding:8px 7px}.theme-label{display:inline}.theme-toggle{justify-content:flex-start}}
+
+.scenario-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;margin:7px 0}
+.scenario-pick{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border:1px solid var(--line);background:var(--surface);border-radius:6px;cursor:pointer;color:var(--ink)}
+.scenario-pick input{width:14px;height:14px;flex:none;accent-color:var(--teal)}
+.scenario-pick small{display:block;font-size:10px;color:var(--muted);margin-top:3px;font-weight:400}
+.scenario-pick.unavailable{opacity:.6;cursor:not-allowed}.heat-button{display:block;width:100%;border:0;background:rgba(29,150,117,var(--intensity));color:var(--ink);font:inherit;padding:6px;cursor:pointer;text-align:right}.heat-button.loss{background:rgba(205,54,76,var(--intensity))}
+#progress{margin:8px 0}

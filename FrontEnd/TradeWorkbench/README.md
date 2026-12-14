@@ -324,3 +324,28 @@ Four deterministic lifecycle tests verify missing-close, early call/coupon,
 physical share quantities and exact confirmation matching; these are synthetic
 contract fixtures, not actual market observations. Archived FCN sample report
 remains a v1.4 valuation; new pricing requires user ORE calendar/bindings.
+
+## MM v1.8.0 — Enterprise Stress Testing
+
+Open Enterprise Stress Testing, select a saved valuation snapshot and compatible
+scenario vectors. The initial presets are explicitly hypothetical. User-supplied
+historical shocks require a date/source; no actual historical return dataset
+is shipped. Full repricing replays exactly the captured trade XML and source
+market inputs/configuration; a changed fingerprint requires a new capture or
+restoring the original runtime. Baseline replay differences remain visible.
+Unsupported or invalid shocks report unavailable rather than a fabricated zero.
+ORE shifts eligible native rate, equity, FX, credit, volatility, commodity and
+correlation quotes; FCN shifts its own inputs including dividend and issuer
+spread (credit/issuer are equivalent for FCNs; no double shock). Invalid
+correlation PSD/absolute-vol quotes are not clipped.
+
+Select several scenarios or a reverse stress severity grid and positive loss
+budget. The server runs asynchronously and updates progress. Cancellation happens
+between reprices and preserves completed results. Reverse analysis reports first
+tested crossing plus gaps, never a mathematically global minimum. Compare
+portfolio/scenario heatmaps, top contributors, scenario loss budget and matching
+saved shocked portfolios (e.g. hypothetical hedge comparison). Stress P&L uses
+the replayed baseline; results do not modify the blotter or official breach
+state. Native PFE/margin scenario simulation and actual historical shock feed
+are not implemented. Three dependency-free tests cover validation, missing
+coverage and reverse grid crossing.
