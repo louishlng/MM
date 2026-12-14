@@ -44,7 +44,7 @@ def validate_booking(payload):
     fields = payload.get("fields", {})
     sample, portfolio = edited_trade(payload.get("sampleId"), payload.get("tradeId"), fields)
     trade_id = portfolio[0].get("id")
-    identifier = portfolio_name(payload.get("portfolio") or DEFAULT_PORTFOLIOS[sample["assetClass"]])
+    identifier = portfolio_name(payload.get("portfolio") or ("EQ_FCN_1" if sample["tradeType"] == "CustomAutocallableFCN" else DEFAULT_PORTFOLIOS[sample["assetClass"]]))
     return trade_id, sample["id"], identifier, fields
 
 
@@ -128,9 +128,9 @@ def get_book(conn):
     if run:
         run = {k: v for k, v in run.items() if k != "values"}
         run["stale"] = stale
-    portfolios = sorted(set(DEFAULT_PORTFOLIOS.values()) | {row["portfolio"] for row in rows})
+    portfolios = sorted(set(DEFAULT_PORTFOLIOS.values()) | {"EQ_FCN_1"} | {row["portfolio"] for row in rows})
     return {"trades": rows, "portfolios": portfolios, "run": run, "revision": rev,
-            "valuationDate": DATE, "defaultPortfolios": DEFAULT_PORTFOLIOS}
+            "valuationDate": run["valuationDate"] if run and not stale else DATE, "defaultPortfolios": DEFAULT_PORTFOLIOS}
 
 
 def number(value):
@@ -255,7 +255,7 @@ def register_blotter_routes(app, runner, run_lock):
                 if not any(v["npvBase"] is not None for v in vals.values()):
                     raise RuntimeError("MM returned no usable reporting-currency NPV values for this portfolio.")
                 run = {"runId": result["runId"], "revision": book["revision"], "portfolio": scope or None,
-                       "baseCurrency": result["reportingCurrency"], "valuationDate": DATE,
+                       "baseCurrency": result["reportingCurrency"], "valuationDate": result.get("valuationDate", DATE),
                        "completedAt": now(), "elapsedMs": result["elapsedMs"], "tradeCount": len(trades),
                        "valuedCount": sum(v["npvBase"] is not None for v in vals.values()),
                        "marketOverrideCount": len(payload.get("marketEdits", {})),

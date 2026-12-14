@@ -265,6 +265,8 @@ def selected_book(app, payload):
     trades = [t for t in book["trades"] if t["portfolio"] == scope]
     if not trades:
         raise ValueError("Select a booked portfolio with trades.")
+    if any(t["tradeType"] == "CustomAutocallableFCN" for t in trades):
+        raise ValueError("Advanced ORE portfolio analytics do not yet support the custom FCN engine.")
     return book, trades, scope, edits
 
 

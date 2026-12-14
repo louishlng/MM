@@ -157,3 +157,41 @@ The actual sample result is saved in `sample_reports/portfolio_blotter.json`. Al
 - POST /api/blotter/trades: book a sample trade and assign a portfolio
 - PATCH /api/blotter/assignment: change a trade's portfolio
 - POST /api/blotter/value: run the complete book or one portfolio
+
+## Custom equity - Autocallable - FCN
+
+Select Equity > Custom - Autocallable - FCN in Trade Valuation. The indicative
+HKD three-stock template uses 10 notes of HKD 10,000, a 0.64% fixed coupon per
+period, 100% daily autocall from 22 June through 19 November 2026 (scheduled
+Hong Kong trading days), 78% exercise strike, no knock-in, and physical maturity
+settlement below the strike. The six editable periods and payment dates reflect
+the indicative terms. All initial closes, spot prices, flat rate, volatilities,
+dividend yields, correlations, FX and expense assumptions are illustrative.
+Replace them with independently verified inputs. No live market data is supplied.
+
+Model: MM correlated lognormal Monte Carlo under HKD risk-neutral dynamics,
+ORE Hong Kong calendar, ACT/365 time steps, continuously compounded flat HKD rate
+and optional flat issuer discount spread. Uses exact daily close observations and
+scheduled trading-day coupon proration; early cash settles after the entered
+business-day lag (default 3). Cash redemption is par less entered expenses;
+physical settlement includes whole shares plus rounded fractional cash and
+entered expenses. Physical share delivery is valued at conditional expected
+settlement-day price. The NPV is gross signed note value; subscription PV and
+net trade PV are separately reported if issue payment is still outstanding.
+Historical closes (JSON mapping ISO dates to three prices in ticker order)
+must cover elapsed call dates up to termination; disrupted dates (JSON list)
+can be excluded. Expiry disruption requires amending dates. No corporate-action,
+issuer default/recovery, stochastic rates, calibrated smile or liquidity model;
+calendar and inputs require verification before production use.
+
+Run outputs: deal NPV, expected future cashflows, six-period schedule, daily
+call schedule, model inputs and underlying data, autocall/physical delivery
+probabilities and Monte Carlo standard error. Cashflows are probability-weighted
+not contractual guarantees. Reproducible sample in
+`sample_reports/Custom_Autocallable_FCN.json`.
+
+Use EQ_FCN_1 and HKD or USD (entered HKD per USD) for FCN portfolio valuation.
+Custom FCNs have a different as-of date and separate market inputs from the ORE
+2025 Products snapshot; mixed ORE/FCN valuation is deliberately rejected.
+Native ORE risk bumps, VaR, PFE, XVA and margin are not yet routed for this model.
+The ORE Products sample routes and original trade book remain unchanged.

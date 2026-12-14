@@ -1,0 +1,2971 @@
+{
+  "runId": "91be40995ad3",
+  "tradeId": "MM-EQ-FCN-001",
+  "tradeType": "CustomAutocallableFCN",
+  "valuationDate": "2026-05-12",
+  "reportingCurrency": "HKD",
+  "elapsedMs": 1337,
+  "engine": "MM custom Monte Carlo (ORE calendar)",
+  "reports": {
+    "npv.csv": [
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "TradeType": "CustomAutocallableFCN",
+        "Maturity": "2026-11-25",
+        "NPV": 96781.35927827968,
+        "NpvCurrency": "HKD",
+        "NPV(Base)": 96781.35927827968,
+        "BaseCurrency": "HKD",
+        "Notional": 100000.0,
+        "NotionalCurrency": "HKD",
+        "Notional(Base)": 100000.0,
+        "NotePricePercent": 96.78135927827968,
+        "SubscriptionPV": 99923.31708761732,
+        "NetTradePV": -3141.9578093376476,
+        "MCStdError": 140.35207749352577,
+        "AutocallProbability": 0.54675,
+        "PhysicalDeliveryProbability": 0.28125
+      }
+    ],
+    "cashflow.csv": [
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 1,
+        "PayDate": "2026-06-25",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 20700.0,
+        "ExpectedPV": 20612.84699999987
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 1,
+        "PayDate": "2026-06-25",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 640.0,
+        "ExpectedPV": 637.3054144927496
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-06-26",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 2200.0,
+        "ExpectedPV": 2190.5273016844126
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-06-26",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.7414000000000007,
+        "ExpectedPV": 0.7382077006676477
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-06-29",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 1525.0,
+        "ExpectedPV": 1517.9969508874046
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-06-29",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.0278500000000008,
+        "ExpectedPV": 1.0231299448981115
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-06-30",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 1225.0,
+        "ExpectedPV": 1219.2576791675424
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-06-30",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.2384750000000013,
+        "ExpectedPV": 1.2326695136383865
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-02",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 1250.0,
+        "ExpectedPV": 1243.901909539129
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-02",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.6837500000000019,
+        "ExpectedPV": 1.6755358721492086
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-03",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 1975.0,
+        "ExpectedPV": 1965.176566448101
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-03",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 3.3258999999999976,
+        "ExpectedPV": 3.3093573378985996
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-06",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 700.0,
+        "ExpectedPV": 696.3179372617291
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-06",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.4146999999999996,
+        "ExpectedPV": 1.4072585512059541
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-07",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 1375.0,
+        "ExpectedPV": 1367.6362272763463
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-07",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 3.24225,
+        "ExpectedPV": 3.2248862239176246
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-08",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 475.0,
+        "ExpectedPV": 472.4108493984579
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-08",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.2801249999999997,
+        "ExpectedPV": 1.2731472391288439
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-09",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 1375.0,
+        "ExpectedPV": 1367.3739660257377
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-09",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 4.168999999999999,
+        "ExpectedPV": 4.145877864990035
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-10",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 600.0,
+        "ExpectedPV": 596.6150636773011
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-10",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 2.020799999999999,
+        "ExpectedPV": 2.009399534465149
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-13",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 675.0,
+        "ExpectedPV": 670.9988917916718
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-13",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 2.5008749999999984,
+        "ExpectedPV": 2.4860508940881427
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-14",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 425.0,
+        "ExpectedPV": 422.44027380699623
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-14",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.7178499999999999,
+        "ExpectedPV": 1.7075035867278787
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-15",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 550.0,
+        "ExpectedPV": 546.6349935945881
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-15",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 2.4084499999999993,
+        "ExpectedPV": 2.3937146369507003
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-16",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 825.0,
+        "ExpectedPV": 819.8738685802108
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-16",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 3.8907000000000007,
+        "ExpectedPV": 3.866525164224275
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-17",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 550.0,
+        "ExpectedPV": 546.5301695381705
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-17",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 2.779149999999999,
+        "ExpectedPV": 2.761616946676375
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-20",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 375.0,
+        "ExpectedPV": 372.527025778846
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-20",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 2.0208749999999998,
+        "ExpectedPV": 2.007548141922201
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-21",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 250.0,
+        "ExpectedPV": 248.3275371479224
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-21",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.4315,
+        "ExpectedPV": 1.4219234777090037
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-22",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 375.0,
+        "ExpectedPV": 372.45558908996793
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-22",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 2.273625,
+        "ExpectedPV": 2.2581982366524755
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-23",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 750.0,
+        "ExpectedPV": 744.8397517655412
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 2,
+        "PayDate": "2026-07-23",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 400.48,
+        "ExpectedPV": 397.7245650494186
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-24",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 450.0,
+        "ExpectedPV": 446.8609993199558
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-24",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.12510000000000004,
+        "ExpectedPV": 0.12422735781094775
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-27",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 198.5477638904518
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-27",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.1114,
+        "ExpectedPV": 0.11059110448698165
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-28",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 400.0,
+        "ExpectedPV": 397.05745195313733
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-28",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.3339999999999999,
+        "ExpectedPV": 0.33154297238086955
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-29",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 375.0,
+        "ExpectedPV": 372.2056685402838
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-29",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.4173749999999999,
+        "ExpectedPV": 0.41426490908533575
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-30",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 525.0,
+        "ExpectedPV": 521.0379710156903
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-30",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.7302750000000001,
+        "ExpectedPV": 0.7247638176828254
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-31",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 375.0,
+        "ExpectedPV": 372.13429347565176
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-07-31",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.6262499999999998,
+        "ExpectedPV": 0.6214642701043381
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-03",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 225.0,
+        "ExpectedPV": 223.2163539246681
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-03",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.4383,
+        "ExpectedPV": 0.43482545744525347
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-04",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 450.0,
+        "ExpectedPV": 446.38990128591735
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-04",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.0016999999999996,
+        "ExpectedPV": 0.9936639202624515
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-05",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 175.0,
+        "ExpectedPV": 173.5794273216269
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-05",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.4381999999999999,
+        "ExpectedPV": 0.43464288601335366
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-06",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 550.0,
+        "ExpectedPV": 545.4830339106041
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-06",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.5306499999999998,
+        "ExpectedPV": 1.518079283373211
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-07",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 74.37691770355656
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-07",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.22957499999999997,
+        "ExpectedPV": 0.22766774509058663
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-10",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 175.0,
+        "ExpectedPV": 173.4962242560617
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-10",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.5843249999999999,
+        "ExpectedPV": 0.5793038927909899
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-11",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 150.0,
+        "ExpectedPV": 148.69679008237617
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-11",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.5425500000000001,
+        "ExpectedPV": 0.5378362897279546
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-12",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 150.0,
+        "ExpectedPV": 148.68253216967636
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-12",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.5844,
+        "ExpectedPV": 0.5792671453330591
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-13",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 250.0,
+        "ExpectedPV": 247.78045937351357
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-13",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.0435,
+        "ExpectedPV": 1.0342356374250457
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-14",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 198.20536059405384
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-14",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.8904,
+        "ExpectedPV": 0.8824102653647277
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-17",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 198.148350814039
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-17",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.9460000000000001,
+        "ExpectedPV": 0.9372416993504045
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-18",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 150.0,
+        "ExpectedPV": 148.59701339865273
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-18",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.7513500000000001,
+        "ExpectedPV": 0.7443224401138515
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-19",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 350.0,
+        "ExpectedPV": 346.69311845728333
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-19",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.85045,
+        "ExpectedPV": 1.8329665172836571
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-20",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 550.0,
+        "ExpectedPV": 544.7512329372826
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-20",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 3.0607499999999996,
+        "ExpectedPV": 3.0315406112959775
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-21",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 125.0,
+        "ExpectedPV": 123.79522705047538
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-21",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.7303749999999999,
+        "ExpectedPV": 0.7233355116559276
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-24",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 350.0,
+        "ExpectedPV": 346.5269355708025
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-24",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 2.1427000000000005,
+        "ExpectedPV": 2.1214378995644534
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-25",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 225.0,
+        "ExpectedPV": 222.74595549877108
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 3,
+        "PayDate": "2026-08-25",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 354.4,
+        "ExpectedPV": 350.8496294611754
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-08-26",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 150.0,
+        "ExpectedPV": 148.48306488106496
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-08-26",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.04365,
+        "ExpectedPV": 0.0432085718803899
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-08-27",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 400.0,
+        "ExpectedPV": 395.91687323087996
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-08-27",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.23279999999999995,
+        "ExpectedPV": 0.2304236202203721
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-08-28",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 250.0,
+        "ExpectedPV": 247.42431901210261
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-08-28",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.21825000000000008,
+        "ExpectedPV": 0.21600143049756568
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-08-31",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 74.20594571699834
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-08-31",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.0873,
+        "ExpectedPV": 0.08637572081458607
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-01",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 125.0,
+        "ExpectedPV": 123.66471736586298
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-01",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.18187499999999998,
+        "ExpectedPV": 0.17993216376733062
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-02",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 225.0,
+        "ExpectedPV": 222.57514741288
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-02",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.392625,
+        "ExpectedPV": 0.3883936322354756
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-03",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 325.0,
+        "ExpectedPV": 321.4666081087914
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-03",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.6617000000000002,
+        "ExpectedPV": 0.6545060141094994
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-04",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 197.80663632093604
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-04",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.46540000000000004,
+        "ExpectedPV": 0.46029604271881824
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-07",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 225.0,
+        "ExpectedPV": 222.46845887916882
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-07",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.5890500000000001,
+        "ExpectedPV": 0.582422425345664
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-08",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 74.14904243666143
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-08",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.218175,
+        "ExpectedPV": 0.21569956444824814
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-09",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 100.0,
+        "ExpectedPV": 98.85591012719763
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-09",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.32,
+        "ExpectedPV": 0.31633891240703244
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-10",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 375.0,
+        "ExpectedPV": 370.67411717933965
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-10",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.3091249999999994,
+        "ExpectedPV": 1.294023343073074
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-11",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 175.0,
+        "ExpectedPV": 172.9646682353454
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-11",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.66185,
+        "ExpectedPV": 0.6541523752660764
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-14",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 175.0,
+        "ExpectedPV": 172.91491843212674
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-14",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.7127749999999999,
+        "ExpectedPV": 0.7042824627740522
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-15",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 197.59810096512658
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-15",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.8727999999999998,
+        "ExpectedPV": 0.8623181126118122
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-16",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 197.5791541104457
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-16",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.931,
+        "ExpectedPV": 0.9197309623841248
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-17",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 400.0,
+        "ExpectedPV": 395.1204181449988
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-17",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.9780000000000002,
+        "ExpectedPV": 1.9538704677270191
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-18",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 74.07797469416755
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-18",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.3927,
+        "ExpectedPV": 0.38787227549866127
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-21",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 197.4844470845762
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-21",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.1054,
+        "ExpectedPV": 1.0914965390364526
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-22",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 197.46551112769012
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-22",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.1636,
+        "ExpectedPV": 1.1488543437409011
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-23",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 100.0,
+        "ExpectedPV": 98.72328849324683
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-23",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.6109,
+        "ExpectedPV": 0.6031005694052449
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-24",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 225.0,
+        "ExpectedPV": 222.10610024341435
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 4,
+        "PayDate": "2026-09-24",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 325.76,
+        "ExpectedPV": 321.5701476235318
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-09-25",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 74.0282678064275
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-09-25",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.024,
+        "ExpectedPV": 0.023689045698056795
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-09-28",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 125.0,
+        "ExpectedPV": 123.34495844360191
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-09-28",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.08,
+        "ExpectedPV": 0.07894077340390522
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-09-29",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.99987884714334
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-09-29",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.072,
+        "ExpectedPV": 0.0710398836932576
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-09-30",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 175.0,
+        "ExpectedPV": 172.6498277199553
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-09-30",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.224,
+        "ExpectedPV": 0.22099177948154278
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-02",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 200.0,
+        "ExpectedPV": 197.27625139303834
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-02",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.32,
+        "ExpectedPV": 0.31564200222886135
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-05",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.95731581971464
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-05",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.144,
+        "ExpectedPV": 0.1419980463738521
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-06",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.95022436231409
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-06",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.16799999999999995,
+        "ExpectedPV": 0.1656485025715835
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-07",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 100.0,
+        "ExpectedPV": 98.59084477984493
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-07",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.256,
+        "ExpectedPV": 0.25239256263640303
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-08",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 375.0,
+        "ExpectedPV": 369.68021743679134
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-08",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.0800000000000003,
+        "ExpectedPV": 1.0646790262179595
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-09",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 50.0,
+        "ExpectedPV": 49.28596937978174
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-09",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.16,
+        "ExpectedPV": 0.15771510201530156
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-12",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 100.0,
+        "ExpectedPV": 98.54358652666988
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-12",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.35200000000000004,
+        "ExpectedPV": 0.34687342457387804
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-13",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 125.0,
+        "ExpectedPV": 123.16767199337339
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-13",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.48,
+        "ExpectedPV": 0.4729638604545538
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-14",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 100.0,
+        "ExpectedPV": 98.52468956874606
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-14",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.416,
+        "ExpectedPV": 0.4098627086059836
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-15",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 150.0,
+        "ExpectedPV": 147.77286367308758
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-15",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.6720000000000002,
+        "ExpectedPV": 0.6620224292554325
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-16",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 225.0,
+        "ExpectedPV": 221.6380415277349
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-16",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.08,
+        "ExpectedPV": 1.0638625993331277
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-19",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 100.0,
+        "ExpectedPV": 98.47746302622043
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-19",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.512,
+        "ExpectedPV": 0.5042046106942486
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-20",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 125.0,
+        "ExpectedPV": 123.08502554319361
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-20",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.68,
+        "ExpectedPV": 0.6695825389549733
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-21",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.84393406122496
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-21",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.43200000000000005,
+        "ExpectedPV": 0.4253410601926558
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-22",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 350.0,
+        "ExpectedPV": 344.57198288579065
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-22",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 2.1279999999999997,
+        "ExpectedPV": 2.0949976559456065
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-23",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.8297735687559
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 5,
+        "PayDate": "2026-10-23",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 307.2,
+        "ExpectedPV": 302.40675253762413
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-26",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 225.0,
+        "ExpectedPV": 221.42561376407772
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-26",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.06255000000000001,
+        "ExpectedPV": 0.06155632062641361
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-27",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 150.0,
+        "ExpectedPV": 147.60292145929702
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-27",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.08355,
+        "ExpectedPV": 0.08221482725282844
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-28",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.79438421654008
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-28",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.06262499999999999,
+        "ExpectedPV": 0.061618310820810956
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-29",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 325.0,
+        "ExpectedPV": 319.7450029885317
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-29",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.3617249999999999,
+        "ExpectedPV": 0.3558761883262357
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-30",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 150.0,
+        "ExpectedPV": 147.56046645173961
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-10-30",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.20864999999999997,
+        "ExpectedPV": 0.20525660883436977
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-02",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.759011827755
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-02",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.12524999999999997,
+        "ExpectedPV": 0.12317754975235083
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-03",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 100.0,
+        "ExpectedPV": 98.33591917985875
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-03",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.1948,
+        "ExpectedPV": 0.19155837056236485
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-04",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.74486762018006
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-04",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.16695000000000002,
+        "ExpectedPV": 0.16415607532252083
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-05",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 175.0,
+        "ExpectedPV": 172.0548585782786
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-05",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.4381999999999999,
+        "ExpectedPV": 0.4308253658800095
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-06",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 50.0,
+        "ExpectedPV": 49.153817416621855
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-06",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.13915,
+        "ExpectedPV": 0.1367950738704586
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-09",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.70951896653848
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-09",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.22957499999999997,
+        "ExpectedPV": 0.22562483755657425
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-10",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 25.0,
+        "ExpectedPV": 24.567483756446933
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-10",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.08347500000000001,
+        "ExpectedPV": 0.08203082826277631
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-11",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 125.0,
+        "ExpectedPV": 122.8256404163917
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-11",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.452125,
+        "ExpectedPV": 0.44426034138608883
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-12",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 175.0,
+        "ExpectedPV": 171.9394084518977
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-12",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.6818000000000001,
+        "ExpectedPV": 0.6698759353285935
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-13",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 50.0,
+        "ExpectedPV": 49.12083482909282
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-13",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.2087,
+        "ExpectedPV": 0.20503036457663346
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-16",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 25.0,
+        "ExpectedPV": 24.553353105136818
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-16",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.11130000000000001,
+        "ExpectedPV": 0.10931152802406913
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-17",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 50.0,
+        "ExpectedPV": 49.10199757379445
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-17",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.2365,
+        "ExpectedPV": 0.23225244852404772
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-18",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.64593408321005
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-18",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.37567500000000004,
+        "ExpectedPV": 0.36889248382279916
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-19",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 250.0,
+        "ExpectedPV": 245.4629082763355
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-19",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 1.3217499999999998,
+        "ExpectedPV": 1.2977623960569855
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-20",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 75.0,
+        "ExpectedPV": 73.63181155969853
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-20",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.41737499999999994,
+        "ExpectedPV": 0.4097610313297223
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-23",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 125.0,
+        "ExpectedPV": 122.68438808681121
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-23",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.7303749999999999,
+        "ExpectedPV": 0.7168448795912378
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-24",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 150.0,
+        "ExpectedPV": 147.20714927332918
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-24",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.9183000000000001,
+        "ExpectedPV": 0.9012021678513213
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-25",
+        "Type": "Cash redemption",
+        "Currency": "HKD",
+        "ExpectedAmount": 17200.0,
+        "ExpectedPV": 16878.134587813776
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-25",
+        "Type": "Fixed coupon",
+        "Currency": "HKD",
+        "ExpectedAmount": 290.08,
+        "ExpectedPV": 284.6517023972686
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-25",
+        "Type": "Fractional cash",
+        "Currency": "HKD",
+        "ExpectedAmount": 256.2309000000004,
+        "ExpectedPV": 251.43602417189882
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-25",
+        "Type": "Physical expense",
+        "Currency": "HKD",
+        "ExpectedAmount": 0.0,
+        "ExpectedPV": 0.0
+      },
+      {
+        "TradeId": "MM-EQ-FCN-001",
+        "Period": 6,
+        "PayDate": "2026-11-25",
+        "Type": "Physical shares (settlement value)",
+        "Currency": "HKD",
+        "ExpectedAmount": 23404.48723927941,
+        "ExpectedPV": 22966.51660368186
+      }
+    ],
+    "observation_schedule.csv": [
+      {
+        "Period": 1,
+        "StartDate": "2026-05-20",
+        "EndDate": "2026-06-22",
+        "ScheduledPayDate": "2026-06-25",
+        "TradingDays": 23,
+        "FullCouponPerNote": 64.0,
+        "AutocallProbability": 0.207,
+        "TerminationProbability": 0.207
+      },
+      {
+        "Period": 2,
+        "StartDate": "2026-06-22",
+        "EndDate": "2026-07-20",
+        "ScheduledPayDate": "2026-07-23",
+        "TradingDays": 19,
+        "FullCouponPerNote": 64.0,
+        "AutocallProbability": 0.17475,
+        "TerminationProbability": 0.17475
+      },
+      {
+        "Period": 3,
+        "StartDate": "2026-07-20",
+        "EndDate": "2026-08-20",
+        "ScheduledPayDate": "2026-08-25",
+        "TradingDays": 23,
+        "FullCouponPerNote": 64.0,
+        "AutocallProbability": 0.06675,
+        "TerminationProbability": 0.06675
+      },
+      {
+        "Period": 4,
+        "StartDate": "2026-08-20",
+        "EndDate": "2026-09-21",
+        "ScheduledPayDate": "2026-09-24",
+        "TradingDays": 22,
+        "FullCouponPerNote": 64.0,
+        "AutocallProbability": 0.04475,
+        "TerminationProbability": 0.04475
+      },
+      {
+        "Period": 5,
+        "StartDate": "2026-09-21",
+        "EndDate": "2026-10-20",
+        "ScheduledPayDate": "2026-10-23",
+        "TradingDays": 20,
+        "FullCouponPerNote": 64.0,
+        "AutocallProbability": 0.0275,
+        "TerminationProbability": 0.0275
+      },
+      {
+        "Period": 6,
+        "StartDate": "2026-10-20",
+        "EndDate": "2026-11-20",
+        "ScheduledPayDate": "2026-11-25",
+        "TradingDays": 23,
+        "FullCouponPerNote": 64.0,
+        "AutocallProbability": 0.026,
+        "TerminationProbability": 0.47925
+      }
+    ],
+    "daily_call_schedule.csv": [
+      {
+        "Period": 1,
+        "CallDate": "2026-06-22",
+        "ElapsedTradingDays": 23,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-06-25",
+        "AccruedCouponPerNote": 64.0
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-06-23",
+        "ElapsedTradingDays": 1,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-06-26",
+        "AccruedCouponPerNote": 3.37
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-06-24",
+        "ElapsedTradingDays": 2,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-06-29",
+        "AccruedCouponPerNote": 6.74
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-06-25",
+        "ElapsedTradingDays": 3,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-06-30",
+        "AccruedCouponPerNote": 10.11
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-06-26",
+        "ElapsedTradingDays": 4,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-02",
+        "AccruedCouponPerNote": 13.47
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-06-29",
+        "ElapsedTradingDays": 5,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-03",
+        "AccruedCouponPerNote": 16.84
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-06-30",
+        "ElapsedTradingDays": 6,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-06",
+        "AccruedCouponPerNote": 20.21
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-02",
+        "ElapsedTradingDays": 7,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-07",
+        "AccruedCouponPerNote": 23.58
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-03",
+        "ElapsedTradingDays": 8,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-08",
+        "AccruedCouponPerNote": 26.95
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-06",
+        "ElapsedTradingDays": 9,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-09",
+        "AccruedCouponPerNote": 30.32
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-07",
+        "ElapsedTradingDays": 10,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-10",
+        "AccruedCouponPerNote": 33.68
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-08",
+        "ElapsedTradingDays": 11,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-13",
+        "AccruedCouponPerNote": 37.05
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-09",
+        "ElapsedTradingDays": 12,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-14",
+        "AccruedCouponPerNote": 40.42
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-10",
+        "ElapsedTradingDays": 13,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-15",
+        "AccruedCouponPerNote": 43.79
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-13",
+        "ElapsedTradingDays": 14,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-16",
+        "AccruedCouponPerNote": 47.16
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-14",
+        "ElapsedTradingDays": 15,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-17",
+        "AccruedCouponPerNote": 50.53
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-15",
+        "ElapsedTradingDays": 16,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-20",
+        "AccruedCouponPerNote": 53.89
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-16",
+        "ElapsedTradingDays": 17,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-21",
+        "AccruedCouponPerNote": 57.26
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-17",
+        "ElapsedTradingDays": 18,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-22",
+        "AccruedCouponPerNote": 60.63
+      },
+      {
+        "Period": 2,
+        "CallDate": "2026-07-20",
+        "ElapsedTradingDays": 19,
+        "PeriodTradingDays": 19,
+        "EarlySettlementDate": "2026-07-23",
+        "AccruedCouponPerNote": 64.0
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-21",
+        "ElapsedTradingDays": 1,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-07-24",
+        "AccruedCouponPerNote": 2.78
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-22",
+        "ElapsedTradingDays": 2,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-07-27",
+        "AccruedCouponPerNote": 5.57
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-23",
+        "ElapsedTradingDays": 3,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-07-28",
+        "AccruedCouponPerNote": 8.35
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-24",
+        "ElapsedTradingDays": 4,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-07-29",
+        "AccruedCouponPerNote": 11.13
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-27",
+        "ElapsedTradingDays": 5,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-07-30",
+        "AccruedCouponPerNote": 13.91
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-28",
+        "ElapsedTradingDays": 6,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-07-31",
+        "AccruedCouponPerNote": 16.7
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-29",
+        "ElapsedTradingDays": 7,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-03",
+        "AccruedCouponPerNote": 19.48
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-30",
+        "ElapsedTradingDays": 8,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-04",
+        "AccruedCouponPerNote": 22.26
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-07-31",
+        "ElapsedTradingDays": 9,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-05",
+        "AccruedCouponPerNote": 25.04
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-03",
+        "ElapsedTradingDays": 10,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-06",
+        "AccruedCouponPerNote": 27.83
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-04",
+        "ElapsedTradingDays": 11,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-07",
+        "AccruedCouponPerNote": 30.61
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-05",
+        "ElapsedTradingDays": 12,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-10",
+        "AccruedCouponPerNote": 33.39
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-06",
+        "ElapsedTradingDays": 13,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-11",
+        "AccruedCouponPerNote": 36.17
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-07",
+        "ElapsedTradingDays": 14,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-12",
+        "AccruedCouponPerNote": 38.96
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-10",
+        "ElapsedTradingDays": 15,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-13",
+        "AccruedCouponPerNote": 41.74
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-11",
+        "ElapsedTradingDays": 16,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-14",
+        "AccruedCouponPerNote": 44.52
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-12",
+        "ElapsedTradingDays": 17,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-17",
+        "AccruedCouponPerNote": 47.3
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-13",
+        "ElapsedTradingDays": 18,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-18",
+        "AccruedCouponPerNote": 50.09
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-14",
+        "ElapsedTradingDays": 19,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-19",
+        "AccruedCouponPerNote": 52.87
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-17",
+        "ElapsedTradingDays": 20,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-20",
+        "AccruedCouponPerNote": 55.65
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-18",
+        "ElapsedTradingDays": 21,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-21",
+        "AccruedCouponPerNote": 58.43
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-19",
+        "ElapsedTradingDays": 22,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-24",
+        "AccruedCouponPerNote": 61.22
+      },
+      {
+        "Period": 3,
+        "CallDate": "2026-08-20",
+        "ElapsedTradingDays": 23,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-08-25",
+        "AccruedCouponPerNote": 64.0
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-08-21",
+        "ElapsedTradingDays": 1,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-08-26",
+        "AccruedCouponPerNote": 2.91
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-08-24",
+        "ElapsedTradingDays": 2,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-08-27",
+        "AccruedCouponPerNote": 5.82
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-08-25",
+        "ElapsedTradingDays": 3,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-08-28",
+        "AccruedCouponPerNote": 8.73
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-08-26",
+        "ElapsedTradingDays": 4,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-08-31",
+        "AccruedCouponPerNote": 11.64
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-08-27",
+        "ElapsedTradingDays": 5,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-01",
+        "AccruedCouponPerNote": 14.55
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-08-28",
+        "ElapsedTradingDays": 6,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-02",
+        "AccruedCouponPerNote": 17.45
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-08-31",
+        "ElapsedTradingDays": 7,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-03",
+        "AccruedCouponPerNote": 20.36
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-01",
+        "ElapsedTradingDays": 8,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-04",
+        "AccruedCouponPerNote": 23.27
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-02",
+        "ElapsedTradingDays": 9,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-07",
+        "AccruedCouponPerNote": 26.18
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-03",
+        "ElapsedTradingDays": 10,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-08",
+        "AccruedCouponPerNote": 29.09
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-04",
+        "ElapsedTradingDays": 11,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-09",
+        "AccruedCouponPerNote": 32.0
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-07",
+        "ElapsedTradingDays": 12,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-10",
+        "AccruedCouponPerNote": 34.91
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-08",
+        "ElapsedTradingDays": 13,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-11",
+        "AccruedCouponPerNote": 37.82
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-09",
+        "ElapsedTradingDays": 14,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-14",
+        "AccruedCouponPerNote": 40.73
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-10",
+        "ElapsedTradingDays": 15,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-15",
+        "AccruedCouponPerNote": 43.64
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-11",
+        "ElapsedTradingDays": 16,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-16",
+        "AccruedCouponPerNote": 46.55
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-14",
+        "ElapsedTradingDays": 17,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-17",
+        "AccruedCouponPerNote": 49.45
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-15",
+        "ElapsedTradingDays": 18,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-18",
+        "AccruedCouponPerNote": 52.36
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-16",
+        "ElapsedTradingDays": 19,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-21",
+        "AccruedCouponPerNote": 55.27
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-17",
+        "ElapsedTradingDays": 20,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-22",
+        "AccruedCouponPerNote": 58.18
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-18",
+        "ElapsedTradingDays": 21,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-23",
+        "AccruedCouponPerNote": 61.09
+      },
+      {
+        "Period": 4,
+        "CallDate": "2026-09-21",
+        "ElapsedTradingDays": 22,
+        "PeriodTradingDays": 22,
+        "EarlySettlementDate": "2026-09-24",
+        "AccruedCouponPerNote": 64.0
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-09-22",
+        "ElapsedTradingDays": 1,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-09-25",
+        "AccruedCouponPerNote": 3.2
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-09-23",
+        "ElapsedTradingDays": 2,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-09-28",
+        "AccruedCouponPerNote": 6.4
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-09-24",
+        "ElapsedTradingDays": 3,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-09-29",
+        "AccruedCouponPerNote": 9.6
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-09-25",
+        "ElapsedTradingDays": 4,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-09-30",
+        "AccruedCouponPerNote": 12.8
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-09-28",
+        "ElapsedTradingDays": 5,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-02",
+        "AccruedCouponPerNote": 16.0
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-09-29",
+        "ElapsedTradingDays": 6,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-05",
+        "AccruedCouponPerNote": 19.2
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-09-30",
+        "ElapsedTradingDays": 7,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-06",
+        "AccruedCouponPerNote": 22.4
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-02",
+        "ElapsedTradingDays": 8,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-07",
+        "AccruedCouponPerNote": 25.6
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-05",
+        "ElapsedTradingDays": 9,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-08",
+        "AccruedCouponPerNote": 28.8
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-06",
+        "ElapsedTradingDays": 10,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-09",
+        "AccruedCouponPerNote": 32.0
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-07",
+        "ElapsedTradingDays": 11,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-12",
+        "AccruedCouponPerNote": 35.2
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-08",
+        "ElapsedTradingDays": 12,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-13",
+        "AccruedCouponPerNote": 38.4
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-09",
+        "ElapsedTradingDays": 13,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-14",
+        "AccruedCouponPerNote": 41.6
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-12",
+        "ElapsedTradingDays": 14,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-15",
+        "AccruedCouponPerNote": 44.8
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-13",
+        "ElapsedTradingDays": 15,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-16",
+        "AccruedCouponPerNote": 48.0
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-14",
+        "ElapsedTradingDays": 16,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-19",
+        "AccruedCouponPerNote": 51.2
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-15",
+        "ElapsedTradingDays": 17,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-20",
+        "AccruedCouponPerNote": 54.4
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-16",
+        "ElapsedTradingDays": 18,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-21",
+        "AccruedCouponPerNote": 57.6
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-19",
+        "ElapsedTradingDays": 19,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-22",
+        "AccruedCouponPerNote": 60.8
+      },
+      {
+        "Period": 5,
+        "CallDate": "2026-10-20",
+        "ElapsedTradingDays": 20,
+        "PeriodTradingDays": 20,
+        "EarlySettlementDate": "2026-10-23",
+        "AccruedCouponPerNote": 64.0
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-10-21",
+        "ElapsedTradingDays": 1,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-10-26",
+        "AccruedCouponPerNote": 2.78
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-10-22",
+        "ElapsedTradingDays": 2,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-10-27",
+        "AccruedCouponPerNote": 5.57
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-10-23",
+        "ElapsedTradingDays": 3,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-10-28",
+        "AccruedCouponPerNote": 8.35
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-10-26",
+        "ElapsedTradingDays": 4,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-10-29",
+        "AccruedCouponPerNote": 11.13
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-10-27",
+        "ElapsedTradingDays": 5,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-10-30",
+        "AccruedCouponPerNote": 13.91
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-10-28",
+        "ElapsedTradingDays": 6,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-02",
+        "AccruedCouponPerNote": 16.7
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-10-29",
+        "ElapsedTradingDays": 7,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-03",
+        "AccruedCouponPerNote": 19.48
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-10-30",
+        "ElapsedTradingDays": 8,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-04",
+        "AccruedCouponPerNote": 22.26
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-02",
+        "ElapsedTradingDays": 9,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-05",
+        "AccruedCouponPerNote": 25.04
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-03",
+        "ElapsedTradingDays": 10,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-06",
+        "AccruedCouponPerNote": 27.83
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-04",
+        "ElapsedTradingDays": 11,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-09",
+        "AccruedCouponPerNote": 30.61
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-05",
+        "ElapsedTradingDays": 12,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-10",
+        "AccruedCouponPerNote": 33.39
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-06",
+        "ElapsedTradingDays": 13,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-11",
+        "AccruedCouponPerNote": 36.17
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-09",
+        "ElapsedTradingDays": 14,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-12",
+        "AccruedCouponPerNote": 38.96
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-10",
+        "ElapsedTradingDays": 15,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-13",
+        "AccruedCouponPerNote": 41.74
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-11",
+        "ElapsedTradingDays": 16,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-16",
+        "AccruedCouponPerNote": 44.52
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-12",
+        "ElapsedTradingDays": 17,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-17",
+        "AccruedCouponPerNote": 47.3
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-13",
+        "ElapsedTradingDays": 18,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-18",
+        "AccruedCouponPerNote": 50.09
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-16",
+        "ElapsedTradingDays": 19,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-19",
+        "AccruedCouponPerNote": 52.87
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-17",
+        "ElapsedTradingDays": 20,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-20",
+        "AccruedCouponPerNote": 55.65
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-18",
+        "ElapsedTradingDays": 21,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-23",
+        "AccruedCouponPerNote": 58.43
+      },
+      {
+        "Period": 6,
+        "CallDate": "2026-11-19",
+        "ElapsedTradingDays": 22,
+        "PeriodTradingDays": 23,
+        "EarlySettlementDate": "2026-11-24",
+        "AccruedCouponPerNote": 61.22
+      }
+    ],
+    "underlying_market.csv": [
+      {
+        "Ticker": "0005.HK",
+        "InitialSpot": 100.0,
+        "Spot": 100.0,
+        "Strike": 78.0,
+        "AutocallLevel": 100.0,
+        "VolatilityPercent": 28.000000000000004,
+        "DividendYieldPercent": 5.0,
+        "PhysicalDeliveryProbability": 0.06425
+      },
+      {
+        "Ticker": "9988.HK",
+        "InitialSpot": 120.0,
+        "Spot": 120.0,
+        "Strike": 93.6,
+        "AutocallLevel": 120.0,
+        "VolatilityPercent": 42.0,
+        "DividendYieldPercent": 1.0,
+        "PhysicalDeliveryProbability": 0.1465
+      },
+      {
+        "Ticker": "0700.HK",
+        "InitialSpot": 500.0,
+        "Spot": 500.0,
+        "Strike": 390.0,
+        "AutocallLevel": 500.0,
+        "VolatilityPercent": 32.0,
+        "DividendYieldPercent": 1.0,
+        "PhysicalDeliveryProbability": 0.0705
+      }
+    ],
+    "model.csv": [
+      {
+        "Model": "Correlated GBM, daily closes; ORE Hong Kong calendar",
+        "Paths": 4000,
+        "Seed": 42,
+        "HKDRatePercent": 3.5000000000000004,
+        "IssuerSpreadBP": 0.0,
+        "Correlation12": 0.35,
+        "Correlation13": 0.35,
+        "Correlation23": 0.55,
+        "MarketData": "Illustrative or user-entered; not calibrated",
+        "MCStdErrorHKD": 140.35207749352577,
+        "ExpectedCouponsHKD": 2406.236274999989
+      }
+    ]
+  }
+}

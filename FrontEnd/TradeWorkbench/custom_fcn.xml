@@ -1,0 +1,30 @@
+<Portfolio>
+  <Trade id="MM-EQ-FCN-001">
+    <TradeType>CustomAutocallableFCN</TradeType>
+    <Envelope><CounterParty>BNP_PARIBAS</CounterParty><NettingSetId>FCN_1</NettingSetId></Envelope>
+    <FCNTerms>
+      <Currency>HKD</Currency><Position>Long</Position><Notes>10</Notes><NominalPerNote>10000</NominalPerNote><IssuePricePercent>100</IssuePricePercent>
+      <TradeDate>2026-05-12</TradeDate><IssueDate>2026-05-20</IssueDate><FirstCallDate>2026-06-22</FirstCallDate><ExpiryDate>2026-11-20</ExpiryDate><SettlementDate>2026-11-25</SettlementDate>
+      <ExercisePercent>78</ExercisePercent><AutocallPercent>100</AutocallPercent><CouponPercentPerPeriod>0.64</CouponPercentPerPeriod><EarlySettlementBusinessDays>3</EarlySettlementBusinessDays>
+    </FCNTerms>
+    <Underlyings>
+      <Stock><Ticker>0005.HK</Ticker><Name>HSBC Holdings</Name><InitialSpot>100</InitialSpot><Spot>100</Spot><VolatilityPercent>28</VolatilityPercent><DividendYieldPercent>5</DividendYieldPercent></Stock>
+      <Stock><Ticker>9988.HK</Ticker><Name>Alibaba Group</Name><InitialSpot>120</InitialSpot><Spot>120</Spot><VolatilityPercent>42</VolatilityPercent><DividendYieldPercent>1</DividendYieldPercent></Stock>
+      <Stock><Ticker>0700.HK</Ticker><Name>Tencent Holdings</Name><InitialSpot>500</InitialSpot><Spot>500</Spot><VolatilityPercent>32</VolatilityPercent><DividendYieldPercent>1</DividendYieldPercent></Stock>
+    </Underlyings>
+    <ObservationSchedule>
+      <Period><Start>2026-05-20</Start><End>2026-06-22</End><PayDate>2026-06-25</PayDate></Period>
+      <Period><Start>2026-06-22</Start><End>2026-07-20</End><PayDate>2026-07-23</PayDate></Period>
+      <Period><Start>2026-07-20</Start><End>2026-08-20</End><PayDate>2026-08-25</PayDate></Period>
+      <Period><Start>2026-08-20</Start><End>2026-09-21</End><PayDate>2026-09-24</PayDate></Period>
+      <Period><Start>2026-09-21</Start><End>2026-10-20</End><PayDate>2026-10-23</PayDate></Period>
+      <Period><Start>2026-10-20</Start><End>2026-11-20</End><PayDate>2026-11-25</PayDate></Period>
+    </ObservationSchedule>
+    <MarketAndModel>
+      <ValuationDate>2026-05-12</ValuationDate><HKDInterestRatePercent>3.5</HKDInterestRatePercent><IssuerDiscountSpreadBP>0</IssuerDiscountSpreadBP><HKDPerUSD>7.8</HKDPerUSD>
+      <Correlation12>0.35</Correlation12><Correlation13>0.35</Correlation13><Correlation23>0.55</Correlation23>
+      <CashSettlementExpensePerNote>0</CashSettlementExpensePerNote><PhysicalSettlementExpensePerNote>0</PhysicalSettlementExpensePerNote>
+      <Paths>4000</Paths><Seed>42</Seed><HistoricalCloses>{}</HistoricalCloses><DisruptedDays>[]</DisruptedDays>
+    </MarketAndModel>
+  </Trade>
+</Portfolio>

@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from flask import Blueprint, jsonify, request
+from custom_fcn import TYPE as FCN_TYPE, SAMPLE as FCN_SAMPLE, parse as parse_fcn, price_portfolio as price_fcn_portfolio
 
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTS = ROOT / "Examples" / "Products"
@@ -43,6 +44,9 @@ def catalog():
             result[key] = {"id": key, "assetClass": group, "label": label,
                            "tradeType": product, "tradeId": trade.get("id", ""),
                            "source": str(path.relative_to(ROOT)).replace("\\", "/"), "index": i}
+    result[FCN_SAMPLE] = {"id": FCN_SAMPLE, "assetClass": "equity", "label": "Custom - Autocallable - FCN",
+                          "tradeType": FCN_TYPE, "tradeId": "MM-EQ-FCN-001",
+                          "source": "FrontEnd/TradeWorkbench/custom_fcn.xml", "index": 0}
     return result
 
 
@@ -87,6 +91,8 @@ def pricing_engines():
 
 
 def model_options(sample):
+    if sample["id"] == FCN_SAMPLE:
+        return [{"product": FCN_TYPE, "model": "Correlated GBM, three HKD equities", "engine": "MM Monte Carlo / ORE Hong Kong calendar", "parameters": [{"name": "Observation", "value": "Daily scheduled closes"}, {"name": "Settlement", "value": "Physical below maturity strike; no knock-in"}]}]
     engines = pricing_engines()
     trade_type = sample["tradeType"]
     aliases = {"Swaption": ["EuropeanSwaption", "BermudanSwaption", "AmericanSwaption"],
@@ -119,7 +125,7 @@ def instrument(sample_id):
     try:
         sample, trade = load_trade(sample_id)
         return jsonify({**sample, "fields": fields(trade), "models": model_options(sample),
-                        "valuationDate": DATE, "currency": "USD",
+                        "valuationDate": trade.findtext("./MarketAndModel/ValuationDate", DATE), "currency": "HKD" if sample_id == FCN_SAMPLE else "USD",
                         "sampleXml": ET.tostring(trade, encoding="unicode")})
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 404
@@ -160,13 +166,15 @@ def edited_trade(sample_id, trade_id, edits):
             raise ValueError("Unknown or invalid trade field.")
         node, original = allowed[key]
         value = value.strip()
-        if not value or len(value) > 2000:
+        if not value or len(value) > (40000 if sample_id == FCN_SAMPLE and node.tag in {"HistoricalCloses", "DisruptedDays"} else 2000):
             raise ValueError("Invalid trade field: " + node.tag)
         if NUMERIC.fullmatch(original):
             value = value.replace(",", "")
             if not NUMERIC.fullmatch(value) or not math.isfinite(float(value)):
                 raise ValueError("Invalid number: " + node.tag)
         node.text = value
+    if sample_id == FCN_SAMPLE:
+        parse_fcn(trade)
     portfolio = ET.Element("Portfolio")
     portfolio.append(trade)
     return sample, portfolio
@@ -192,8 +200,13 @@ def write_market(path, changes):
 
 def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLIO", npv_only=False):
     """Price an arbitrary portfolio of the validated sample trade definitions."""
-    import ORE
     currency = str(currency).upper()
+    custom = [t for t in portfolio if t.findtext("TradeType") == FCN_TYPE]
+    if custom:
+        if len(custom) != len(portfolio):
+            raise ValueError("Custom FCNs use their own 2026 market inputs; value them in a separate FCN portfolio, not with the ORE 2025 snapshot.")
+        return price_fcn_portfolio(custom, currency, npv_only)
+    import ORE
     if len(portfolio) == 0:
         raise ValueError("Select at least one booked trade.")
     if not re.fullmatch(r"[A-Z]{3}", currency):
@@ -239,6 +252,7 @@ def run_product(payload, runner):
     sample, portfolio = edited_trade(payload.get("sampleId"), payload.get("tradeId"), payload.get("fields", {}))
     result = run_portfolio(portfolio, payload.get("currency", "USD"), payload.get("marketEdits", {}),
                            runner, portfolio[0].get("id"))
+    result["tradeId"] = portfolio[0].get("id")
     result["sampleId"] = sample["id"]
     result["tradeType"] = sample["tradeType"]
     return result

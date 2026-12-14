@@ -203,6 +203,8 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
             trades = [row for row in book["trades"] if not scope or row["portfolio"] == scope]
             if not trades:
                 raise ValueError("No trades in selected portfolio.")
+            if any(t["tradeType"] == "CustomAutocallableFCN" for t in trades):
+                raise ValueError("Custom FCN uses separate market inputs. Select a non-FCN portfolio for ORE quote-bump risk; custom FCN portfolio risk is not yet supported.")
             portfolio = build_portfolio(trades)
             update_job(job_id, step="Base portfolio valuation", done=0)
             base_result = run_portfolio(portfolio, currency, edits, runner, "RISK_BASE", npv_only=True)

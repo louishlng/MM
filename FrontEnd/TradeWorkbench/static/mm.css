@@ -543,3 +543,6 @@ input,select{height:29px;padding:4px 7px}
 .conventional-plot svg{min-height:0;max-height:360px}
 .conventional-plot .curve-label{font-size:10px;font-weight:650}
 @media(max-width:800px){.convention-curve-grid{grid-template-columns:1fr}.convention-curve-grid .convention-table-scroll{max-height:330px}}
+
+/* Custom equity FCN booking and schedules. */
+.fcn-input-table{max-height:260px;overflow:auto}.fcn-input-table input{min-width:88px;text-align:right}.fcn-input-table td:nth-child(2) input,.fcn-input-table td:nth-child(3) input{text-align:left;min-width:110px}.fcn-input-table th{position:sticky;top:0}.sample-section textarea{min-height:52px;resize:vertical}.sample-section .field.full textarea{width:100%}#fcnMetrics .kpi-value{font-size:clamp(14px,1.8vw,21px)}
