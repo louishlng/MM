@@ -9,11 +9,11 @@
 <section class="panel blotter-controls">
   <div class="panel-head"><div class="panel-title"><span class="mark">◎</span> Portfolio valuation</div><span class="panel-meta" id="runStatus">AWAITING VALUATION</span></div>
   <div class="panel-body">
-    <div class="blotter-control-grid">
-      <div class="field"><label for="valueScope">PORTFOLIO TO VALUE</label><select id="valueScope"><option value="">All portfolios</option></select></div>
-      <div class="field"><label for="valueCurrency">REPORTING CURRENCY</label><select id="valueCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></div>
+    <div class="blotter-control-grid compact-strip">
+      <div class="field"><label for="valueScope">PORTFOLIO</label><select id="valueScope"><option value="">All portfolios</option></select></div>
+      <div class="field"><label for="valueCurrency">REPORTING CCY</label><select id="valueCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></div>
       <div class="field"><label>MARKET DATA</label><div class="inline-value" id="marketOverrideState">Historical sample</div></div>
-      <div class="field"><label>&nbsp;</label><button class="btn btn-primary" id="valueBook" disabled>Run portfolio valuation →</button></div>
+      <div class="field compact-action"><button class="btn btn-primary" id="valueBook" disabled>Run portfolio valuation →</button></div>
     </div>
     <div class="message" id="valuationNote">Load the trade book, choose a scope and value it with one common reporting currency.</div>
     <div id="actionMessage" class="validation" role="status"></div>
@@ -28,24 +28,24 @@
 <section class="panel blotter-controls">
   <div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Portfolio analytics pivot</div><span class="panel-meta" id="pivotStatus">PIVOT TABLE</span></div>
   <div class="panel-body">
-    <div class="blotter-control-grid">
-      <div class="field"><label for="rowDim">ROW DIMENSION</label><select id="rowDim"></select></div>
-      <div class="field"><label for="rowDim2">SECOND ROW DIMENSION</label><select id="rowDim2"></select></div>
-      <div class="field"><label for="colDim">COLUMN DIMENSION</label><select id="colDim"></select></div>
+    <div class="blotter-control-grid compact-strip">
+      <div class="field"><label for="rowDim">ROWS</label><select id="rowDim"></select></div>
+      <div class="field"><label for="rowDim2">ROWS 2</label><select id="rowDim2"></select></div>
+      <div class="field"><label for="colDim">COLUMNS</label><select id="colDim"></select></div>
       <div class="field"><label for="measure">MEASURE</label><select id="measure">
         <option value="base">Net NPV (reporting currency)</option><option value="gross">Gross absolute NPV</option><option value="positive">Positive NPV</option><option value="negative">Negative NPV</option><option value="local">Net NPV (local currency)</option><option value="count">Booked trade count</option><option value="valued">Valued trade count</option><option value="cashflow">Cashflow rows</option><option value="factors">Risk factor references</option>
       </select></div>
     </div>
     <div class="rule"></div>
-    <div class="blotter-control-grid">
-      <div class="field"><label for="filterPortfolio">FILTER PORTFOLIO</label><select id="filterPortfolio"><option value="">All portfolios</option></select></div>
-      <div class="field"><label for="filterAsset">FILTER ASSET CLASS</label><select id="filterAsset"><option value="">All asset classes</option></select></div>
-      <div class="field"><label for="filterCcy">FILTER NPV CURRENCY</label><select id="filterCcy"><option value="">All currencies</option></select></div>
-      <div class="field"><label for="tradeSearch">SEARCH TRADE / COUNTERPARTY</label><input id="tradeSearch" type="search" placeholder="Trade ID, product, counterparty"></div>
+    <div class="blotter-control-grid compact-strip filter-strip" aria-label="Trade filters">
+      <div class="field"><label for="filterPortfolio">PORTFOLIO</label><select id="filterPortfolio"><option value="">All portfolios</option></select></div>
+      <div class="field"><label for="filterAsset">ASSET CLASS</label><select id="filterAsset"><option value="">All asset classes</option></select></div>
+      <div class="field"><label for="filterCcy">NPV CCY</label><select id="filterCcy"><option value="">All currencies</option></select></div>
+      <div class="field"><label for="tradeSearch">SEARCH</label><input id="tradeSearch" type="search" placeholder="Trade ID, product, counterparty"></div>
+      <button class="btn btn-secondary" id="resetPivot">Reset</button>
+      <button class="btn btn-secondary" id="pivotExport">Export CSV</button>
     </div>
-    <div class="market-toolbar" style="margin-top:10px">
-      <button class="btn btn-secondary" id="pivotExport">Export pivot CSV</button><button class="btn btn-secondary" id="resetPivot">Reset filters</button><span class="helper" id="pivotInfo"></span>
-    </div>
+    <div class="helper compact-caption" id="pivotInfo"></div>
     <div class="pivot-wrap"><table class="data-table pivot-table"><thead id="pivotHead"></thead><tbody id="pivotBody"></tbody></table></div>
     <div class="footer-note">Click a pivot cell to drill down to its booked trades. NPV totals use one reporting currency. Local-currency amounts are only totaled when all valued trades in a cell have the same NPV currency.</div>
   </div>
@@ -73,7 +73,7 @@ const integer=v=>Number(v).toLocaleString("en-US",{maximumFractionDigits:0});
 const sortText=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
 function overrides(){try{const v=JSON.parse(sessionStorage.getItem(STORE)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch{return {};}}
 async function api(url,opts){const res=await fetch(url,opts);const data=await res.json();if(!res.ok)throw Error(data.error||"MM request failed");return data;}
-function message(text,ok=false){$("actionMessage").textContent=text;$("actionMessage").style.color=ok?"#75ded1":"var(--red)";}
+function message(text,ok=false){$("actionMessage").textContent=text;$("actionMessage").style.color=ok?"var(--success-text)":"var(--red)";}
 function fillSelect(id,items,firstLabel,preserve=true){
   const node=$(id),current=node.value;node.innerHTML=(firstLabel?'<option value="">'+esc(firstLabel)+'</option>':"")+items.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join("");
   if(preserve&&[...node.options].some(o=>o.value===current))node.value=current;
