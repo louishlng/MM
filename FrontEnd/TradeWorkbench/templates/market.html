@@ -75,7 +75,7 @@
 {% block scripts %}
 <script>
 const asset={{ asset|tojson }};
-const $=id=>document.getElementById(id), PAGE=100, STORAGE="mm-market-edits-v12";
+const $=id=>document.getElementById(id), PAGE=100, STORAGE=mmMarket.storageKey();
 const names={all:"All market data",rates:"Interest Rates",fx:"FX",equity:"Equity",bonds:"Bonds",credit:"Credit",commodity:"Commodities",inflation:"Inflation",cross:"Cross-Asset",fixings:"Historical fixings"};
 let rows=[], subset=[], filtered=[], page=0, overrides={}, selectedMode="", fixing=asset==="fixings";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -206,16 +206,16 @@ $("exportCsv").addEventListener("click",()=>{
 });
 async function load(){
   try{
-    const response=await fetch("/api/product-market");if(!response.ok)throw Error("Market data unavailable");const data=await response.json();
+    const response=await fetch(mmMarket.url("/api/product-market"));if(!response.ok)throw Error("Market data unavailable");const data=await response.json();
     const counts={all:data.rows.length,rates:0,fx:0,equity:0,bonds:0,credit:0,commodity:0,inflation:0,cross:0,fixings:data.fixingCount};
     data.rows.forEach(r=>{counts[classify(r[1].split("/")[0])]++;});
     for(const [k,v] of Object.entries(counts))$("count-"+k).textContent=fmt(v);
     if(fixing){const res=await fetch("/api/product-fixings");if(!res.ok)throw Error("Fixings unavailable");rows=(await res.json()).rows;}
     else rows=data.rows;
     overrides=readOverrides();subset=rows.map((_,i)=>i).filter(i=>fixing||asset==="all"||classify(family(rows[i][1]))===asset);
-    $("snapshotDate").textContent=data.valuationDate;$("snapshotStatus").textContent="HISTORICAL SAMPLE";
+    $("snapshotDate").textContent=data.valuationDate;$("snapshotStatus").textContent=data.valuationDate==="2026-02-16"?"SYNTHETIC DEMO":"HISTORICAL SAMPLE";
     $("totalCount").textContent=fmt(fixing?rows.length:data.rows.length);$("assetCount").textContent=fmt(subset.length);$("assetLabel").textContent=names[asset];
-    $("resetOverrides").disabled=fixing;$("marketNote").textContent=fixing?"Historical fixings are read-only.":"Historical sample. Changes are temporary quote overrides for valuation.";
+    $("resetOverrides").disabled=fixing;$("marketNote").textContent=fixing?"Historical fixings are read-only.":data.source+". Changes are temporary quote overrides for valuation.";
     populateFamilies();refresh();buildConventions();
   }catch(e){$("marketMessage").textContent=e.message;$("snapshotStatus").textContent="LOAD FAILED";$("marketPlot").innerHTML='<div class="empty-market">Unable to load market data.</div>';$("conventionContent").innerHTML='<div class="empty-market">Unable to load market data. Check the server connection.</div>';}
 }
@@ -270,7 +270,7 @@ function buildConventions(){
  if(f==="INDEX_CDS_OPTION"&&p.length===6){add("Credit option volatility",p[2]+" · "+p[3],"smile",u,last,"",p[4],"","",p.slice(0,4).join("/"));continue;}
  if(f==="INDEX_CDS_TRANCHE"){add("Base correlation",p[2],"matrix","percent",last,p[3],"","","",p.slice(0,3).join("/"));continue;}
  if(/INFLATIONCAPFLOOR/.test(f)&&p.length===6){add("Inflation option quotes",f+" · "+p[2]+" · "+p[4]+" · "+q,"matrix",q==="PRICE"?"price":u,last,p[3],"","","",p.slice(0,3).join("/"));continue;}
- if(f==="FX"&&p.length===4){add("FX spot rates","All quoted currency pairs","list","fx",p[2]+"/"+p[3],"","","","","FX/RATE/");continue;}
+ if(f==="FX"&&p.length===4){add("FX spot rates","All quoted CCY Pairs","list","fx",p[2]+"/"+p[3],"","","","","FX/RATE/");continue;}
  if(f==="FXFWD"){add("FX forward points",p[2]+"/"+p[3],"curve","points",last,"","","","",pre);continue;}
  if(f==="EQUITY"||f==="COMMODITY"){add(f==="EQUITY"?"Equity spot prices":"Commodity spot prices",p[3]||"Source prices","list","price",labelName(p[2]),"","","","",f+"/PRICE/");continue;}
  if(f==="BOND"){add(q==="PRICE"?"Bond price quotes":"Bond yield spreads","All quoted bonds","list",q==="PRICE"?"bond":u,labelName(p[2]),"","","","","BOND/"+q+"/");continue;}

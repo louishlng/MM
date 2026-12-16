@@ -15,7 +15,7 @@
       <div class="field"><label>MARKET DATA</label><div class="inline-value" id="marketOverrideState">Historical sample</div></div>
       <div class="field compact-action"><button class="btn btn-primary" id="valueBook" disabled>Run portfolio valuation →</button></div>
     </div>
-    <div class="message" id="valuationNote">Load the trade book, choose a scope and value it with one common reporting currency.</div>
+    <button type="button" class="btn btn-secondary" id="loadDemo">Add demo trades</button>
     <div id="actionMessage" class="validation" role="status"></div>
   </div>
 </section>
@@ -29,8 +29,8 @@
   <div class="panel-head"><div class="panel-title"><span class="mark">▦</span> Portfolio analytics pivot</div><span class="panel-meta" id="pivotStatus">PIVOT TABLE</span></div>
   <div class="panel-body">
     <div class="blotter-control-grid compact-strip">
-      <div class="field"><label for="rowDim">ROWS</label><select id="rowDim"></select></div>
-      <div class="field"><label for="rowDim2">ROWS 2</label><select id="rowDim2"></select></div>
+      <div class="field"><label for="rowDim">GROUP BY</label><select id="rowDim"></select></div>
+      <div class="field"><label for="rowDim2">THEN BY</label><select id="rowDim2"></select></div>
       <div class="field"><label for="colDim">COLUMNS</label><select id="colDim"></select></div>
       <div class="field"><label for="measure">MEASURE</label><select id="measure">
         <option value="base">Net NPV (reporting currency)</option><option value="gross">Gross absolute NPV</option><option value="positive">Positive NPV</option><option value="negative">Negative NPV</option><option value="local">Net NPV (local currency)</option><option value="count">Booked trade count</option><option value="valued">Valued trade count</option><option value="cashflow">Cashflow rows</option><option value="factors">Risk factor references</option>
@@ -47,7 +47,7 @@
     </div>
     <div class="helper compact-caption" id="pivotInfo"></div>
     <div class="pivot-wrap"><table class="data-table pivot-table"><thead id="pivotHead"></thead><tbody id="pivotBody"></tbody></table></div>
-    <div class="footer-note">Click a pivot cell to drill down to its booked trades. NPV totals use one reporting currency. Local-currency amounts are only totaled when all valued trades in a cell have the same NPV currency.</div>
+    <div class="footer-note">Expand a group to see its subtotals and trades. Click a value to filter the trade details. NPV totals use one reporting currency. Local-currency amounts are only totaled when all valued trades in a cell have the same NPV currency.</div>
   </div>
 </section>
 <section class="panel" id="tradeDetails">
@@ -55,16 +55,16 @@
   <div class="panel-body">
     <div class="market-toolbar"><button class="btn btn-secondary" id="clearDrill" disabled>Clear drill-down</button><button class="btn btn-secondary" id="exportTrades">Export trades CSV</button><span class="helper" id="drillLabel">All filtered trades</span></div>
     <datalist id="portfolioNames"></datalist>
-    <div class="blotter-table-wrap"><table class="data-table blotter-table"><thead><tr><th>TRADE ID</th><th>PORTFOLIO</th><th>ASSET CLASS</th><th>INSTRUMENT</th><th>COUNTERPARTY</th><th>NETTING SET</th><th>CONTRACT CCY</th><th>NPV CCY</th><th>LOCAL NPV</th><th id="baseHeader">REPORTING NPV</th><th>MATURITY</th><th>STATUS</th></tr></thead><tbody id="tradeRows"></tbody></table></div>
+    <div class="blotter-table-wrap"><table class="data-table blotter-table"><thead><tr><th>TRADE ID</th><th>PORTFOLIO</th><th>ASSET CLASS</th><th>INSTRUMENT</th><th>COUNTERPARTY</th><th>NETTING SET</th><th>CONTRACT CCY</th><th>CCY PAIR</th><th>TENOR</th><th>NPV CCY</th><th>LOCAL NPV</th><th id="baseHeader">REPORTING NPV</th><th>MATURITY</th><th>STATUS</th></tr></thead><tbody id="tradeRows"></tbody></table></div>
     <div class="footer-note">Assign a trade to another portfolio using its portfolio field and Save. Booking or changing an assignment invalidates the prior portfolio snapshot; run valuation again to refresh aggregated results.</div>
   </div>
 </section>
 {% endblock %}
 {% block scripts %}
 <script>
-const $=id=>document.getElementById(id), STORE="mm-market-edits-v12";
+const $=id=>document.getElementById(id), STORE=mmMarket.storageKey();
 const labels={rates:"IR",fx:"FX",equity:"Equity",structured:"Structured"};
-const dimensions={portfolio:"Portfolio",npvCurrency:"NPV currency",assetClass:"Asset class",tradeType:"Trade type",counterparty:"Counterparty",nettingSet:"Netting set",contractCurrencies:"Contract CCY"};
+const dimensions={portfolio:"Portfolio",npvCurrency:"NPV currency",assetClass:"Asset class",tradeType:"Trade type",counterparty:"Counterparty",nettingSet:"Netting set",contractCurrencies:"Contract CCY",ccyPair:"CCY Pair",tenor:"Remaining tenor"};
 let book={trades:[],portfolios:[],run:null}, pending=false, pivotCells=[], pivotCsv=[], visibleTrades=[], drillIds=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
@@ -78,8 +78,21 @@ function fillSelect(id,items,firstLabel,preserve=true){
   const node=$(id),current=node.value;node.innerHTML=(firstLabel?'<option value="">'+esc(firstLabel)+'</option>':"")+items.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join("");
   if(preserve&&[...node.options].some(o=>o.value===current))node.value=current;
 }
+function tenor(row) {
+  const maturity=row.contractMaturity||row.valuation?.maturity;
+  const days=(Date.parse(maturity)-Date.parse(book.valuationDate||mmMarket.date))/86400000;
+  if(!Number.isFinite(days))return "Unspecified";
+  if(days<=0)return "Matured";
+  if(days<=92)return "0–3M";
+  if(days<=183)return "3–6M";
+  if(days<=366)return "6–12M";
+  if(days<=1096)return "1–3Y";
+  if(days<=1827)return "3–5Y";
+  return "5Y+";
+}
 function dim(row,key){
   if(!key)return "All trades";
+  if(key==="tenor")return tenor(row);
   if(key==="npvCurrency")return row.valuation?.npvCurrency||"Unvalued";
   if(key==="assetClass")return labels[row.assetClass]||row.assetClass;
   if(key==="contractCurrencies")return row.contractCurrencies?.join("/")||"Unspecified";
@@ -104,7 +117,7 @@ function measureValue(rows,measure){
 function cellText(cell){return cell.mixed?"Mixed CCY":cell.value==null?"—":(cell.count?integer(cell.value):money(cell.value))+(cell.ccy?" "+cell.ccy:"");}
 function filteredRows(){
   const port=$("filterPortfolio").value,asset=$("filterAsset").value,ccy=$("filterCcy").value,q=$("tradeSearch").value.trim().toLowerCase();
-  return book.trades.filter(r=>(!port||r.portfolio===port)&&(!asset||r.assetClass===asset)&&(!ccy||dim(r,"npvCurrency")===ccy)&&(!q||[r.tradeId,r.label,r.tradeType,r.counterparty,r.nettingSet].join(" ").toLowerCase().includes(q)));
+  return book.trades.filter(r=>(!port||r.portfolio===port)&&(!asset||r.assetClass===asset)&&(!ccy||dim(r,"npvCurrency")===ccy)&&(!q||[r.tradeId,r.label,r.tradeType,r.counterparty,r.nettingSet,r.ccyPair,tenor(r)].join(" ").toLowerCase().includes(q)));
 }
 function renderKpis(){
   const rows=book.trades,good=rows.filter(valued),run=book.run;
@@ -114,38 +127,66 @@ function renderKpis(){
   $("npvCurrency").textContent=run&&!run.stale?run.baseCurrency+" · latest valid run":"Reporting currency";
   $("coverage").textContent=integer(good.length)+" / "+integer(rows.length);$("coverageNote").textContent=run?.stale?"Previous valuation is stale":run?"Latest run scope: "+(run.portfolio||"All portfolios"):"Awaiting portfolio valuation";
   $("runStatus").textContent=run?.stale?"VALUATION STALE":run?"VALUATION COMPLETE":"AWAITING VALUATION";
-  $("valuationNote").textContent=run?(run.stale?"The trade book changed. Re-run valuation to refresh all analytics.":"Latest run · "+run.valuationDate+" · "+run.baseCurrency+" · "+integer(run.valuedCount)+"/"+integer(run.tradeCount)+" trades valued · "+integer(run.elapsedMs)+" ms · "+integer(run.marketOverrideCount)+" market overrides."):"No portfolio valuation has been run. The example portfolios are ready to value.";
   $("marketOverrideState").textContent=Object.keys(overrides()).length+" quote overrides · historical snapshot";
   $("baseHeader").textContent=run&&!run.stale?"NPV ("+run.baseCurrency+")":"REPORTING NPV";
 }
+const expandedPivot = new Set();
+function pivotGroups(rows, field) {
+  const groups=new Map();
+  for(const row of rows){
+    const name=dim(row,field);
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(row);
+  }
+  return [...groups].sort(([left],[right])=>sortText(left,right));
+}
 function renderPivot(){
   const rows=filteredRows(),r1=$("rowDim").value,r2=$("rowDim2").value,c=$("colDim").value,measure=$("measure").value;
-  const rowKeys=new Map(),cols=new Set();
-  rows.forEach(row=>{const parts=[dim(row,r1)];if(r2)parts.push(dim(row,r2));const key=JSON.stringify(parts);if(!rowKeys.has(key))rowKeys.set(key,{parts,rows:[]});rowKeys.get(key).rows.push(row);cols.add(dim(row,c));});
-  const colKeys=[...cols].sort(sortText),groups=[...rowKeys.values()].sort((a,b)=>sortText(a.parts.join(" / "),b.parts.join(" / ")));
-  const head=[dimensions[r1]||"Group",...(r2?[dimensions[r2]]:[]),...colKeys,"Grand total"];
-  $("pivotHead").innerHTML="<tr>"+head.map(h=>'<th>'+esc(h)+'</th>').join("")+"</tr>";pivotCsv=[head];pivotCells=[];
-  function cell(items,total=false){const val=measureValue(items,measure),idx=pivotCells.length;pivotCells.push(items.map(r=>r.tradeId));const txt=cellText(val),cls=finite(val.value)&&!val.count?(val.value<0?"negative":val.value>0?"positive":""):"";
-    return {html:'<td class="pivot-number '+cls+(total?' pivot-total':'')+'">'+(items.length?'<button type="button" data-drill="'+idx+'" class="pivot-value" title="'+integer(items.length)+' booked trades">'+esc(txt)+'</button>':esc(txt))+'</td>',csv:val.mixed?"Mixed currency":val.value==null?"":val.ccy?String(val.value)+" "+val.ccy:val.value};
+  const colKeys=[...new Set(rows.map(r=>dim(r,c)))].sort(sortText);
+  const head=["Group / Deal",...colKeys,"Grand total"];
+  $("pivotHead").innerHTML="<tr>"+head.map(h=>'<th scope="col">'+esc(h)+'</th>').join("")+"</tr>";
+  pivotCsv=[["Level",...head]];pivotCells=[];
+  function cell(items,total){
+    const v=measureValue(items,measure),value=cellText(v),csv=v.mixed?"Mixed currency":v.value==null?"":v.ccy?v.value+" "+v.ccy:v.value;
+    if(!items.length)return {html:'<td class="pivot-number">'+esc(value)+'</td>',csv};
+    const idx=pivotCells.push(items.map(r=>r.tradeId))-1;
+    const style=finite(v.value)&&!v.count?(v.value<0?"negative":v.value>0?"positive":""):"";
+    return {html:'<td class="pivot-number '+style+(total?' pivot-total':'')+'"><button type="button" data-drill="'+idx+'" class="pivot-value">'+esc(value)+'</button></td>',csv};
+  }
+  function row(label,items,depth,key,visible,total=false){
+    const columns=colKeys.map(col=>items.filter(r=>dim(r,c)===col));
+    columns.push(items);
+    if(!visible){
+      pivotCsv.push([depth,label,...columns.map(group=>{const value=measureValue(group,measure);return value.mixed?"Mixed currency":value.value==null?"":value.ccy?value.value+" "+value.ccy:value.value;})]);
+      return "";
+    }
+    const cells=columns.map((group,index)=>cell(group,total||index===columns.length-1));
+    pivotCsv.push([depth,label,...cells.map(v=>v.csv)]);
+    const open=expandedPivot.has(key);
+    const control=key?'<button type="button" class="pivot-group-button" data-pivot-group="'+esc(key)+'" aria-expanded="'+open+'"><span aria-hidden="true">'+(open?"▾":"▸")+'</span> '+esc(label)+' · '+items.length+'</button>':esc(label);
+    return '<tr class="'+(total?"pivot-grand":key?"pivot-branch":"pivot-deal")+'"><th scope="row" class="pivot-label depth-'+depth+'">'+control+'</th>'+cells.map(v=>v.html).join("")+'</tr>';
+  }
+  function branch(items,trail,visible){
+    const depth=trail.length-1,key=JSON.stringify(trail),open=visible&&expandedPivot.has(key);
+    let html=row(trail[depth],items,depth,key,visible);
+    if(depth===0&&r2&&r2!==r1){for(const [label,children] of pivotGroups(items,r2))html+=branch(children,[...trail,label],open);}
+    else{for(const trade of items)html+=row(trade.tradeId+" · "+trade.label,[trade],depth+1,null,open);}
+    return html;
   }
   let body="";
-  groups.forEach(g=>{let csv=[...g.parts];let cells=g.parts.map(x=>'<td class="pivot-label">'+esc(x)+'</td>').join("");
-    for(const col of colKeys){const p=cell(g.rows.filter(r=>dim(r,c)===col));cells+=p.html;csv.push(p.csv);}
-    const total=cell(g.rows,true);cells+=total.html;csv.push(total.csv);body+="<tr>"+cells+"</tr>";pivotCsv.push(csv);
-  });
-  if(rows.length){let csv=["Grand total",...(r2?[""]:[])],cells='<td class="pivot-label pivot-total" colspan="'+(r2?2:1)+'">Grand total</td>';
-    for(const col of colKeys){const p=cell(rows.filter(r=>dim(r,c)===col),true);cells+=p.html;csv.push(p.csv);}const grand=cell(rows,true);cells+=grand.html;csv.push(grand.csv);body+='<tr class="pivot-grand">'+cells+'</tr>';pivotCsv.push(csv);
-  }else body='<tr><td colspan="'+head.length+'">No matching trades.</td></tr>';
-  $("pivotBody").innerHTML=body;$("pivotInfo").textContent=integer(rows.length)+" booked · "+integer(rows.filter(valued).length)+" valued · "+($("measure").selectedOptions[0]?.textContent||"");
-  $("pivotStatus").textContent=book.run&&!book.run.stale?book.run.baseCurrency+" · LATEST RUN":"NO VALID NPV SNAPSHOT";
+  for(const [label,items] of pivotGroups(rows,r1))body+=branch(items,[label],true);
+  body+=rows.length?row("Grand total",rows,0,null,true,true):'<tr><td colspan="'+head.length+'">No matching trades.</td></tr>';
+  $("pivotBody").innerHTML=body;
+  $("pivotInfo").textContent=integer(rows.length)+" booked · "+integer(rows.filter(valued).length)+" valued · "+($("measure").selectedOptions[0]?.textContent||"");
+  $("pivotStatus").textContent=book.run&&!book.run.stale?book.run.baseCurrency+" · "+book.run.valuationDate:"NO VALID NPV SNAPSHOT";
 }
 function renderDetails(){
   const rows=filteredRows().filter(r=>!drillIds||drillIds.has(r.tradeId));visibleTrades=rows;
   $("detailCount").textContent=integer(rows.length)+" TRADES";
   $("clearDrill").disabled=!drillIds;$("drillLabel").textContent=drillIds?"Pivot drill-down active":"All filtered trades";
   $("tradeRows").innerHTML=rows.map(r=>{const v=r.valuation,good=valued(r);
-    return "<tr><td class='trade-id'>"+esc(r.tradeId)+"</td><td><div class='assignment-cell'><input data-assignment value='"+esc(r.portfolio)+"' list='portfolioNames' aria-label='Portfolio for "+esc(r.tradeId)+"'><button data-assign='"+esc(r.tradeId)+"' class='btn btn-secondary' "+(pending?"disabled":"")+">Save</button></div></td><td>"+esc(labels[r.assetClass]||r.assetClass)+"</td><td title='"+esc(r.label)+"'>"+esc(r.tradeType)+"</td><td>"+esc(r.counterparty)+"</td><td>"+esc(r.nettingSet)+"</td><td>"+esc(r.contractCurrencies?.join("/")||"—")+"</td><td>"+esc(v?.npvCurrency||"—")+"</td><td class='numeric'>"+esc(money(v?.npvLocal))+"</td><td class='numeric "+(good?(v.npvBase<0?"negative":"positive"):"")+"'>"+esc(money(v?.npvBase))+"</td><td>"+esc(v?.maturity||"—")+"</td><td><span class='trade-state "+(good?"ready":"")+"'>"+(good?"Valued":book.run?.stale?"Stale":"Unvalued")+"</span></td></tr>";
-  }).join("")||"<tr><td colspan='12'>No matching trades.</td></tr>";
+    return "<tr><td class='trade-id'>"+esc(r.tradeId)+"</td><td><div class='assignment-cell'><input data-assignment value='"+esc(r.portfolio)+"' list='portfolioNames' aria-label='Portfolio for "+esc(r.tradeId)+"'><button data-assign='"+esc(r.tradeId)+"' class='btn btn-secondary' "+(pending?"disabled":"")+">Save</button></div></td><td>"+esc(labels[r.assetClass]||r.assetClass)+"</td><td title='"+esc(r.label)+"'>"+esc(r.tradeType)+"</td><td>"+esc(r.counterparty)+"</td><td>"+esc(r.nettingSet)+"</td><td>"+esc(r.assetClass==="fx"?"—":r.contractCurrencies?.join("/")||"—")+"</td><td>"+esc(r.ccyPair||"—")+"</td><td>"+esc(tenor(r))+"</td><td>"+esc(v?.npvCurrency||"—")+"</td><td class='numeric'>"+esc(money(v?.npvLocal))+"</td><td class='numeric "+(good?(v.npvBase<0?"negative":"positive"):"")+"'>"+esc(money(v?.npvBase))+"</td><td>"+esc(r.contractMaturity||v?.maturity||"—")+"</td><td><span class='trade-state "+(good?"ready":"")+"'>"+(good?"Valued":book.run?.stale?"Stale":"Unvalued")+"</span></td></tr>";
+  }).join("")||"<tr><td colspan='14'>No matching trades.</td></tr>";
 }
 function redraw(){renderKpis();renderPivot();renderDetails();}
 function updateBook(data){
@@ -156,29 +197,48 @@ function updateBook(data){
   $("portfolioNames").innerHTML=book.portfolios.map(p=>'<option value="'+esc(p)+'">').join("");
   $("valueBook").disabled=pending||!book.trades.length;redraw();
 }
-async function loadBook(){try{updateBook(await api("/api/blotter"));}catch(e){message(e.message);$("runStatus").textContent="LOAD FAILED";}}
+async function loadBook(){try{updateBook(await api(mmMarket.url("/api/blotter")));}catch(e){message(e.message);$("runStatus").textContent="LOAD FAILED";}}
 function csvCell(v){if(typeof v!=="number"&&/^[=+\-@]/.test(String(v??"")))v="'"+v;return '"'+String(v??"").replace(/"/g,'""')+'"';}
 function download(name,rows){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([rows.map(row=>row.map(csvCell).join(",")).join("\n")],{type:"text/csv;charset=utf-8"}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-const dimOpts=Object.entries(dimensions);fillSelect("rowDim",dimOpts,null,false);fillSelect("rowDim2",dimOpts,"None",false);fillSelect("colDim",dimOpts,"No column grouping",false);$("rowDim").value="portfolio";$("colDim").value="npvCurrency";
+const dimOpts=Object.entries(dimensions);fillSelect("rowDim",dimOpts,null,false);fillSelect("rowDim2",dimOpts,"None",false);fillSelect("colDim",dimOpts,"No column grouping",false);$("rowDim").value="assetClass";$("rowDim2").value="tradeType";$("colDim").value="npvCurrency";
+["rowDim","rowDim2"].forEach(id=>$(id).addEventListener("change",()=>expandedPivot.clear()));
 ["rowDim","rowDim2","colDim","measure","filterPortfolio","filterAsset","filterCcy"].forEach(id=>$(id).addEventListener("change",()=>{drillIds=null;redraw();}));
 $("tradeSearch").addEventListener("input",()=>{drillIds=null;redraw();});
 $("resetPivot").addEventListener("click",()=>{for(const id of ["filterPortfolio","filterAsset","filterCcy","tradeSearch"])$(id).value="";drillIds=null;redraw();});
-$("pivotBody").addEventListener("click",e=>{const b=e.target.closest("[data-drill]");if(!b)return;drillIds=new Set(pivotCells[Number(b.dataset.drill)]||[]);renderDetails();$("tradeDetails").scrollIntoView({behavior:"smooth",block:"start"});});
+$("pivotBody").addEventListener("click",e=>{const group=e.target.closest("[data-pivot-group]");
+  if(group){
+    const key=group.dataset.pivotGroup;
+    if(expandedPivot.has(key))expandedPivot.delete(key);else expandedPivot.add(key);
+    renderPivot();
+    [...$("pivotBody").querySelectorAll("[data-pivot-group]")].find(b=>b.dataset.pivotGroup===key)?.focus();
+    return;
+  }
+  const b=e.target.closest("[data-drill]");if(!b)return;drillIds=new Set(pivotCells[Number(b.dataset.drill)]||[]);renderDetails();$("tradeDetails").scrollIntoView({behavior:"smooth",block:"start"});});
 $("clearDrill").addEventListener("click",()=>{drillIds=null;renderDetails();});
 $("pivotExport").addEventListener("click",()=>download("MM-portfolio-pivot.csv",pivotCsv));
-$("exportTrades").addEventListener("click",()=>download("MM-trade-blotter.csv",[["Trade ID","Portfolio","Asset Class","Trade Type","Counterparty","Netting Set","Contract CCY","NPV CCY","Local NPV","Base CCY","Base NPV","Maturity","Cashflow Rows","Risk Factor References"],...visibleTrades.map(r=>[r.tradeId,r.portfolio,labels[r.assetClass]||r.assetClass,r.tradeType,r.counterparty,r.nettingSet,r.contractCurrencies?.join("/"),r.valuation?.npvCurrency,r.valuation?.npvLocal,r.valuation?.baseCurrency,r.valuation?.npvBase,r.valuation?.maturity,r.valuation?.cashflowRows,r.valuation?.riskFactorRows])]));
+$("exportTrades").addEventListener("click",()=>download("MM-trade-blotter.csv",[["Trade ID","Portfolio","Asset Class","Trade Type","Counterparty","Netting Set","Contract CCY","CCY Pair","Tenor","NPV CCY","Local NPV","Base CCY","Base NPV","Maturity","Cashflow Rows","Risk Factor References"],...visibleTrades.map(r=>[r.tradeId,r.portfolio,labels[r.assetClass]||r.assetClass,r.tradeType,r.counterparty,r.nettingSet,r.assetClass==="fx"?"":r.contractCurrencies?.join("/"),r.ccyPair,tenor(r),r.valuation?.npvCurrency,r.valuation?.npvLocal,r.valuation?.baseCurrency,r.valuation?.npvBase,r.contractMaturity||r.valuation?.maturity,r.valuation?.cashflowRows,r.valuation?.riskFactorRows])]));
 $("tradeRows").addEventListener("click",async e=>{
   const button=e.target.closest("[data-assign]");if(!button||pending)return;
   const value=button.parentElement.querySelector("[data-assignment]").value.trim();if(!value){message("Enter a portfolio name.");return;}
   button.disabled=true;
-  try{const data=await api("/api/blotter/assignment",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({tradeId:button.dataset.assign,portfolio:value})});updateBook(data);message("Portfolio assignment saved.",true);}
+  try{const data=await api(mmMarket.url("/api/blotter/assignment"),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({tradeId:button.dataset.assign,portfolio:value})});updateBook(data);message("Portfolio assignment saved.",true);}
   catch(err){message(err.message);button.disabled=false;}
 });
 $("valueBook").addEventListener("click",async()=>{
   if(pending)return;pending=true;$("valueBook").disabled=true;$("valueBook").textContent="Valuing portfolio…";$("runStatus").textContent="VALUATION IN PROGRESS";message("");renderDetails();
-  try{const data=await api("/api/blotter/value",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({portfolio:$("valueScope").value,currency:$("valueCurrency").value,marketEdits:overrides()})});updateBook(data);message("Portfolio valuation completed.",true);}
+  try{const data=await api("/api/blotter/value",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({portfolio:$("valueScope").value,currency:$("valueCurrency").value,marketEdits:overrides(),asOf:mmMarket.date})});updateBook(data);message("Portfolio valuation completed.",true);}
   catch(e){message(e.message);$("runStatus").textContent="VALUATION FAILED";}
   finally{pending=false;$("valueBook").disabled=!book.trades.length;$("valueBook").textContent="Run portfolio valuation →";renderDetails();}
+});
+$("loadDemo").addEventListener("click",async()=>{
+  const button=$("loadDemo");
+  button.disabled=true;
+  try{
+    const result=await api("/api/blotter/demo",{method:"POST"});
+    await loadBook();
+    message(result.added?result.added+" demo trades added. Revalue to refresh the pivot.":"Demo trades are already booked.",true);
+  }catch(error){message(error.message);}
+  finally{button.disabled=false;}
 });
 loadBook();
 </script>

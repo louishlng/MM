@@ -7,7 +7,7 @@ from stress_core import *
 from risk_control import reporting,text_field,portfolio_xml,get_values
 from market_governance import replay_guard,current_edits_from_market
 from portfolio_analytics import apply_shocks,quote_info
-from product_samples import snapshot
+from product_samples import DATE
 from custom_fcn import price_trade
 bp=Blueprint("stress",__name__)
 JOBS={};LOCK=threading.Lock()
@@ -16,16 +16,16 @@ def schema(c):
     CREATE TABLE IF NOT EXISTS stress_runs(id TEXT PRIMARY KEY,created TEXT NOT NULL,record BLOB NOT NULL);""")
 def library(c):
     return PRESETS+[json.loads(r[0]) for r in c.execute("SELECT record FROM scenarios ORDER BY created DESC")]
-def ore_shocked(edits,shocks):
+def ore_shocked(edits,shocks,as_of=DATE):
     existing={k:v for k,v in shocks.items() if k not in ("commodity","correlation","logvol","normalvol")}
     current=dict(edits);coverage={}
     # Apply individually in fixed order and detect missing risk factor quotes.
     for k,v in existing.items():
-        current,n=apply_shocks(current,[{"kind":k,"size":v}]);coverage[k]=n
+        current,n=apply_shocks(current,[{"kind":k,"size":v}],as_of);coverage[k]=n
     for k in ("commodity","correlation","logvol","normalvol"):
         if k not in shocks:continue
         count=0
-        for i,q in enumerate(quote_info()):
+        for i,q in enumerate(quote_info(as_of)):
             if q["value"] is None:continue
             parts=q.get("parts",[])
             is_relative_smile=q["family"]=="FX_OPTION" and parts and parts[-1].upper().endswith(("RR","BF"))
@@ -116,7 +116,7 @@ def register_stress_routes(app,runner,run_lock):
                     update(state="running",step="Replaying snapshot baseline")
                     portfolio=portfolio_xml(a);currency=a["currency"];engine=a["engine"]
                     edits=current_edits_from_market(market) if engine=="ORE" else {}
-                    br,bv=get_values(portfolio,a["trades"],currency,edits,runner,"STRESS_BASE_REPLAY")
+                    br,bv=get_values(portfolio,a["trades"],currency,edits,runner,"STRESS_BASE_REPLAY",a["valuationDate"] if engine=="ORE" else DATE)
                     base={t["tradeId"]:bv.get(t["tradeId"],{}).get("npvBase") for t in a["trades"]}
                     replay={i:(v-a["values"][i]["npvBase"] if finite(v) is not None and finite(a["values"].get(i,{}).get("npvBase")) is not None else None) for i,v in base.items()}
                     if not any(finite(v) is not None for v in base.values()):raise ValueError("Baseline replay returned no usable marks.")
@@ -127,7 +127,7 @@ def register_stress_routes(app,runner,run_lock):
                         try:
                             shocks=validate_shocks(scenario["shocks"],engine)
                             if engine=="ORE":
-                                se,coverage=ore_shocked(edits,shocks);r,v=get_values(portfolio,a["trades"],currency,se,runner,"STRESS_"+str(n))
+                                se,coverage=ore_shocked(edits,shocks,a["valuationDate"]);r,v=get_values(portfolio,a["trades"],currency,se,runner,"STRESS_"+str(n),a["valuationDate"])
                                 marks={i:x.get("npvBase") for i,x in v.items()};runId=r["runId"];diagnostics=[]
                             else:
                                 marks={};coverage={k:len(portfolio) for k in shocks};diagnostics=[];runId=[]

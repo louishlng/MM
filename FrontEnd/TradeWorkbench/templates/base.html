@@ -47,6 +47,7 @@
   </aside>
   <main id="mainContent">{% block content %}{% endblock %}</main>
 </div>
+<script src="{{ url_for('static', filename='mm-asof.js') }}"></script>
 <script>
   (() => {
     const root = document.documentElement, button = document.getElementById("themeToggle");

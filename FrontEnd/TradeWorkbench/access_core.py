@@ -15,7 +15,7 @@ def allowed(role,method,path):
     if method=="POST" and path in ("/api/institution/assistant","/api/governance/market-compare"):return True
     if role=="admin":return True
     if role=="viewer":return False
-    trade_ops=path in ("/api/price","/api/price-product","/api/control/preview","/api/blotter/trades","/api/blotter/assignment")
+    trade_ops=path in ("/api/price","/api/price-product","/api/control/preview","/api/blotter/trades","/api/blotter/assignment","/api/blotter/demo")
     if role=="trader":return trade_ops
-    if role=="risk":return path not in ("/api/blotter/trades","/api/blotter/assignment")
+    if role=="risk":return path not in ("/api/blotter/trades","/api/blotter/assignment","/api/blotter/demo")
     return False

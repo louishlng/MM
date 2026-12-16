@@ -27,6 +27,7 @@
           </div>
           <div class="booking-action-row"><button class="btn btn-secondary" id="preTrade" disabled>Preview portfolio risk</button><label class="helper"><input id="previewFull" type="checkbox"> Full risk</label><button class="btn btn-secondary" id="bookTrade" disabled>+ Save to Trade Blotter</button><a class="btn btn-quiet" href="{{ url_for('trade_blotter') }}">Open blotter →</a><span id="bookingMessage" role="status"></span></div>
           <div class="sample-status" id="productStatus">Select a sample to load its trade fields.</div>
+          <p id="tradeCcyPair" class="helper" hidden></p>
           <div id="bookingFields" class="sample-layout"></div>
           <details class="sample-section"><summary>Pricing model &amp; engine configuration</summary><div id="modelInfo" class="model-summary"></div></details>
           <details class="sample-section"><summary>Original sample XML</summary><pre class="xml-preview" id="sampleXml"></pre></details>
@@ -76,7 +77,7 @@
 const $ = id => document.getElementById(id);
 let catalogue=[], current=null, market=[], edits={}, page=0, matching=[], lastResult=null, pending=false, sampleLoading=false, sampleRequest=0, booking=false;
 const DEFAULT_PORTFOLIOS={rates:"IR_1",fx:"FX_1",equity:"EQ_1",structured:"STRUCT_1"};
-const MARKET_STORAGE="mm-market-edits-v12";
+const MARKET_STORAGE=mmMarket.storageKey();
 function loadSharedEdits(){try{const saved=JSON.parse(sessionStorage.getItem(MARKET_STORAGE)||"{}");edits={};for(const [k,v] of Object.entries(saved||{})){if(/^\d+$/.test(k)&&Number(k)<market.length&&typeof v==="string"&&v.trim()&&Number.isFinite(Number(v)))edits[k]=v;}}catch{edits={};}}
 function saveSharedEdits(){try{sessionStorage.setItem(MARKET_STORAGE,JSON.stringify(edits));}catch(e){$("inputMessage").textContent="Unable to save shared quote overrides in browser storage.";}}
 function syncQuoteCount(){$("sharedQuoteInfo").textContent=Object.keys(edits).length.toLocaleString("en-US")+" quote overrides shared with Market Data";}
@@ -126,18 +127,36 @@ function populateProducts(){
   if(rows.some(s=>s.id===defaults[group]))$("productType").value=defaults[group];
   loadTrade();
 }
+function updateTradeCcyPair() {
+  const label=$("tradeCcyPair");
+  label.hidden=true;
+  if(current?.assetClass!=="fx")return;
+  const value=name=>{
+    const field=current.fields.find(item=>item.label===name);
+    return field ? $("field-"+field.key)?.value.trim() : "";
+  };
+  for(const [leftName,rightName] of [["BoughtCurrency","SoldCurrency"],["NearBoughtCurrency","NearSoldCurrency"],["ForeignCurrency","DomesticCurrency"],["Currency1","Currency2"]]){
+    const left=value(leftName),right=value(rightName);
+    if(left&&right){
+      label.textContent="CCY Pair  "+left.toUpperCase()+"/"+right.toUpperCase();
+      label.hidden=false;
+      break;
+    }
+  }
+}
 async function loadTrade(){
   const id=$("productType").value, seq=++sampleRequest;
-  current=null; sampleLoading=true; clearResult(); updateRun(); $("bookingFields").innerHTML=""; $("inputMessage").textContent="";
+  current=null; updateTradeCcyPair(); sampleLoading=true; clearResult(); updateRun(); $("bookingFields").innerHTML=""; $("inputMessage").textContent="";
   try{
     const data=await fetchJson("/api/instruments/"+encodeURIComponent(id));
     if(seq!==sampleRequest)return;
-    current=data;const fcn=data.tradeType==="CustomAutocallableFCN";$("standardMarket").classList.toggle("hidden",fcn);$("scheduleTab").classList.toggle("hidden",!fcn);if(fcn)$("portfolioId").value="EQ_FCN_1";else if($("portfolioId").value==="EQ_FCN_1")$("portfolioId").value=DEFAULT_PORTFOLIOS[data.assetClass];$("tradeId").value=data.tradeId;$("headerDate").textContent=data.valuationDate;$("currency").value=data.currency;
+    current=data;const fcn=data.tradeType==="CustomAutocallableFCN";$("standardMarket").classList.toggle("hidden",fcn);$("scheduleTab").classList.toggle("hidden",!fcn);if(fcn)$("portfolioId").value="EQ_FCN_1";else if($("portfolioId").value==="EQ_FCN_1")$("portfolioId").value=DEFAULT_PORTFOLIOS[data.assetClass];$("tradeId").value=data.tradeId;$("headerDate").textContent=fcn?data.valuationDate:mmMarket.date;$("currency").value=data.currency;
     const verified=["IR_Swap_Vanilla:0","FX_Forward:0","Equity_Option_European:0","Scripted_BasketOption:0"].includes(data.id);
     $("productStatus").innerHTML='<strong>'+esc(data.tradeType)+'</strong> · '+(verified?"Verified sample valuation":"MM sample · individual valuation not yet verified")+'<br><span class="sample-path">'+esc(data.source)+'</span>';
     const groups={}; data.fields.forEach(f=>(groups[f.group||"Trade"]??=[]).push(f));
     $("bookingFields").innerHTML=Object.entries(groups).map(([name,fields])=>'<details class="sample-section" open><summary>'+esc(name)+'</summary><div class="form-grid">'+fields.map(f=>'<div class="field"><label for="field-'+esc(f.key)+'" title="'+esc(name+" / "+f.label)+'">'+esc(f.label)+'</label><input id="field-'+esc(f.key)+'" data-field="'+esc(f.key)+'" '+(f.numeric?'data-numeric="true" inputmode="decimal"':'')+' value="'+esc(f.numeric?grouped(f.value):f.value)+'"></div>').join("")+'</div></details>').join("");
     if(fcn)renderFCNFields(data,groups);
+    updateTradeCcyPair();
     $("modelInfo").innerHTML=data.models.length?data.models.map(m=>'<p><strong>'+esc(m.product)+'</strong><br>Model: '+esc(m.model||"Configured")+'<br>Engine: '+esc(m.engine||"Configured")+(m.parameters.length?'<br>'+m.parameters.map(p=>esc(p.name)+': '+esc(p.value)).join('<br>'):'')+'</p>').join(""):'Model routing is defined by MM in the Products pricingengine.xml and script library. No direct trade-type entry was found.';
     $("sampleXml").textContent=data.sampleXml;
   }catch(e){if(seq===sampleRequest)showError(e);}
@@ -145,7 +164,7 @@ async function loadTrade(){
 }
 async function loadMarket(){
   try{
-    const data=await fetchJson("/api/product-market");market=data.rows;loadSharedEdits();syncQuoteCount();
+    const data=await fetchJson(mmMarket.url("/api/product-market"));market=data.rows;loadSharedEdits();syncQuoteCount();
     $("marketFamily").innerHTML='<option value="">All quote families</option>'+Object.entries(data.families).sort().map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.toLocaleString("en-US")+')</option>').join("");
     $("marketStatus").textContent=data.source+" · "+data.valuationDate+" · Quotes retain their native MM units. Edit values in the grid to override this run.";
     $("marketCount").textContent=market.length.toLocaleString("en-US")+" quotes loaded";
@@ -172,7 +191,7 @@ $("marketRows").addEventListener("change",e=>{
   if(Number(v)===Number(market[i][2]))delete edits[i];else edits[i]=v;
   saveSharedEdits();syncQuoteCount();clearResult();renderMarket();
 });
-$("bookingFields").addEventListener("change",e=>{if(e.target.matches("[data-numeric]"))e.target.value=grouped(e.target.value);if(current?.tradeType==="CustomAutocallableFCN"){const f=current.fields.find(f=>f.key===e.target.dataset.field);if(f?.label==="ValuationDate")$("headerDate").textContent=e.target.value;}clearResult();});
+$("bookingFields").addEventListener("change",e=>{updateTradeCcyPair();if(e.target.matches("[data-numeric]"))e.target.value=grouped(e.target.value);if(current?.tradeType==="CustomAutocallableFCN"){const f=current.fields.find(f=>f.key===e.target.dataset.field);if(f?.label==="ValuationDate")$("headerDate").textContent=e.target.value;}clearResult();});
 $("tradeId").addEventListener("change",clearResult);$("currency").addEventListener("change",clearResult);
 $("marketFamily").addEventListener("change",filterMarket);$("quoteSearch").addEventListener("input",filterMarket);
 $("prevPage").addEventListener("click",()=>{page--;renderMarket();});$("nextPage").addEventListener("click",()=>{page++;renderMarket();});
@@ -227,7 +246,7 @@ $("bookTrade").addEventListener("click",async()=>{
 $("runOre").addEventListener("click",async()=>{
   if(!current||pending)return;
   const sample=current,fields={};document.querySelectorAll("[data-field]").forEach(i=>{fields[i.dataset.field]=i.value;});
-  const body={sampleId:sample.id,tradeId:$("tradeId").value,currency:$("currency").value,fields,marketEdits:{...edits}};
+  const body={sampleId:sample.id,tradeId:$("tradeId").value,currency:$("currency").value,fields,marketEdits:{...edits},asOf:mmMarket.date};
   pending=true;updateRun();$("runOre").textContent="Running MM…";$("inputMessage").textContent="";$("resultMeta").textContent="VALUATION IN PROGRESS";$("assetClass").disabled=true;$("productType").disabled=true;
   try{const data=await fetchJson("/api/price-product",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});renderResults(data);}
   catch(e){clearResult();$("resultMeta").textContent="RUN FAILED";$("placeholder").innerHTML='<div class="placeholder-icon">!</div><h2>MM run failed</h2><p>'+esc(e.message)+'</p>';showError(e);}
@@ -235,7 +254,7 @@ $("runOre").addEventListener("click",async()=>{
 });
 $("preTrade").addEventListener("click",async()=>{
   if(!current||pending||booking)return;const fields={};document.querySelectorAll("[data-field]").forEach(i=>fields[i.dataset.field]=i.value);
-  const body={sampleId:current.id,tradeId:$("tradeId").value,portfolio:$("portfolioId").value,currency:$("currency").value,fields,marketEdits:{...edits},fullRisk:$("previewFull").checked,stress:true};
+  const body={sampleId:current.id,tradeId:$("tradeId").value,portfolio:$("portfolioId").value,currency:$("currency").value,fields,marketEdits:{...edits},asOf:mmMarket.date,fullRisk:$("previewFull").checked,stress:true};
   clearResult();$("placeholder").classList.add("hidden");$("previewPanel").classList.remove("hidden");$("previewMetrics").innerHTML="";$("previewLimits").innerHTML="";
   pending=true;updateRun();$("previewMessage").textContent="Repricing before and after positions. No trade is being booked.";
   $("assetClass").disabled=true;$("productType").disabled=true;
@@ -243,7 +262,7 @@ $("preTrade").addEventListener("click",async()=>{
   catch(e){$("previewMessage").textContent=e.message;showError(e);}finally{pending=false;updateRun();$("assetClass").disabled=false;$("productType").disabled=false;}
 });
 fetchJson("/api/health").then(d=>{$("engineLabel").textContent=d.engine==="available"?"MM engine ready":"MM engine unavailable";$("engineDot").className="dot "+(d.engine==="available"?"ok":"bad");}).catch(()=>{$("engineLabel").textContent="Engine unavailable";});
-fetchJson("/api/instruments").then(d=>{catalogue=d.samples;$("headerDate").textContent=d.valuationDate;populateProducts();}).catch(showError);
+fetchJson("/api/instruments").then(d=>{catalogue=d.samples;$("headerDate").textContent=mmMarket.date;populateProducts();}).catch(showError);
 loadMarket();
 loadPortfolioNames();
 </script>

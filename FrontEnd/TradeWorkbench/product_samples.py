@@ -18,6 +18,32 @@ PRODUCTS = ROOT / "Examples" / "Products"
 INPUT = PRODUCTS / "Input"
 TRADE_DIR = PRODUCTS / "Example_Trades"
 DATE = "2025-02-10"
+DEMO_DATE = "2026-02-16"
+MARKET_DATES = {DATE: "Original ORE historical market", DEMO_DATE: "Synthetic demo market"}
+_FX_MOVES = {"EUR": 1.007, "GBP": 1.004, "JPY": 0.994, "CHF": 1.002, "AUD": 1.006, "CAD": 0.998}
+_RATE_MOVES = {"USD": 0.0004, "EUR": 0.00025, "GBP": 0.00035, "JPY": 0.0001, "CHF": 0.00015}
+
+
+def market_date(value):
+    if not isinstance(value, str) or value not in MARKET_DATES:
+        raise ValueError("Choose February 10, 2025 or February 16, 2026.")
+    return value
+
+
+def market_source(as_of):
+    return "ORE Products " + ("historical example" if as_of == DATE else "synthetic demo market (not observed)")
+
+
+def demo_quote(label, raw):
+    parts = label.split("/")
+    family, kind = (parts + [""])[:2]
+    if family in ("FX", "FXFWD") and kind in ("RATE", "FORWARD_POINTS") and len(parts) >= 4:
+        return format(float(raw) * _FX_MOVES.get(parts[2], 1) / _FX_MOVES.get(parts[3], 1), ".15g")
+    if family in ("IR_SWAP", "MM", "FRA", "ZERO") and kind == "RATE" and len(parts) > 2 and parts[2] in _RATE_MOVES:
+        return format(float(raw) + _RATE_MOVES[parts[2]], ".15g")
+    if family == "EQUITY" and kind == "PRICE":
+        return format(float(raw) * 1.012, ".15g")
+    return raw
 GROUPS = {"IR": "rates", "IRFX": "rates", "FX": "fx", "Equity": "equity",
           "Exotic": "structured", "Scripted": "structured", "Hybrid": "structured"}
 NUMERIC = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$")
@@ -101,8 +127,11 @@ def model_options(sample):
     return [{"product": k, **engines[k]} for k in dict.fromkeys(keys) if k in engines]
 
 
-@lru_cache(maxsize=1)
-def snapshot():
+@lru_cache(maxsize=2)
+def snapshot(as_of=DATE):
+    market_date(as_of)
+    if as_of != DATE:
+        return [[as_of, quote, demo_quote(quote, value)] for _, quote, value in snapshot()]
     text = (INPUT / "marketdata.csv").read_text(encoding="utf-8-sig")
     rows = []
     for raw in csv.reader(text.splitlines()):
@@ -133,15 +162,19 @@ def instrument(sample_id):
 
 @bp.get("/api/product-market")
 def product_market():
-    rows = snapshot()
+    try:
+        as_of = market_date(request.args.get("date", DATE))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    rows = snapshot(as_of)
     families = {}
     for _, quote, _ in rows:
         family = quote.split("/", 1)[0]
         families[family] = families.get(family, 0) + 1
-    return jsonify({"rows": rows, "families": families, "valuationDate": DATE,
+    return jsonify({"rows": rows, "families": families, "valuationDate": as_of, "marketDates": MARKET_DATES,
                     "fixingCount": sum(1 for line in (INPUT / "fixings.csv").open(encoding="utf-8-sig")
                                        if line.strip() and not line.startswith("#")),
-                    "source": "ORE Products historical example"})
+                    "source": market_source(as_of)})
 
 
 @bp.get("/api/product-fixings")
@@ -180,10 +213,10 @@ def edited_trade(sample_id, trade_id, edits):
     return sample, portfolio
 
 
-def write_market(path, changes):
+def write_market(path, changes, as_of=DATE):
     if not isinstance(changes, dict):
         raise ValueError("Market changes must be an object.")
-    rows = snapshot()
+    rows = snapshot(as_of)
     validated = {}
     for key, value in changes.items():
         if not str(key).isdigit() or not 0 <= int(key) < len(rows):
@@ -198,7 +231,7 @@ def write_market(path, changes):
             writer.writerow((date, label, validated.get(i, value)))
 
 
-def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLIO", npv_only=False):
+def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLIO", npv_only=False, as_of=DATE):
     """Price an arbitrary portfolio of the validated sample trade definitions."""
     currency = str(currency).upper()
     custom = [t for t in portfolio if t.findtext("TradeType") == FCN_TYPE]
@@ -206,6 +239,7 @@ def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLI
         if len(custom) != len(portfolio):
             raise ValueError("Custom FCNs use their own 2026 market inputs; value them in a separate FCN portfolio, not with the ORE 2025 snapshot.")
         return price_fcn_portfolio(custom, currency, npv_only)
+    market_date(as_of)
     import ORE
     if len(portfolio) == 0:
         raise ValueError("Select at least one booked trade.")
@@ -221,12 +255,12 @@ def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLI
             if source.is_file() and source.name not in {"portfolio.xml", "ore.xml", "marketdata.csv"}:
                 shutil.copy2(source, input_dir / source.name)
         ET.ElementTree(portfolio).write(input_dir / "portfolio.xml", encoding="utf-8", xml_declaration=True)
-        write_market(input_dir / "marketdata.csv", market_edits)
+        write_market(input_dir / "marketdata.csv", market_edits, as_of)
         config = ET.parse(INPUT / "ore.xml")
         root = config.getroot()
         setup = root.find("Setup")
         for key, value in {"inputPath": str(input_dir), "outputPath": str(output_dir),
-                           "continueOnError": "false"}.items():
+                           "continueOnError": "false", "asofDate": as_of}.items():
             node = setup.find(f"Parameter[@name='{key}']")
             if node is None:
                 node = ET.SubElement(setup, "Parameter", {"name": key})
@@ -243,7 +277,7 @@ def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLI
             if extra is not None:
                 extra.text = "N"
         config.write(input_dir / "ore.xml", encoding="utf-8", xml_declaration=True)
-        result = runner(ORE, input_dir, {"tradeId": run_label}, DATE)
+        result = runner(ORE, input_dir, {"tradeId": run_label}, as_of)
         result["reportingCurrency"] = currency
         return result
 
@@ -251,7 +285,7 @@ def run_portfolio(portfolio, currency, market_edits, runner, run_label="PORTFOLI
 def run_product(payload, runner):
     sample, portfolio = edited_trade(payload.get("sampleId"), payload.get("tradeId"), payload.get("fields", {}))
     result = run_portfolio(portfolio, payload.get("currency", "USD"), payload.get("marketEdits", {}),
-                           runner, portfolio[0].get("id"))
+                           runner, portfolio[0].get("id"), as_of=payload.get("asOf", DATE))
     result["tradeId"] = portfolio[0].get("id")
     result["sampleId"] = sample["id"]
     result["tradeType"] = sample["tradeType"]

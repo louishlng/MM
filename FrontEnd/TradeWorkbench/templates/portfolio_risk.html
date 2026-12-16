@@ -102,7 +102,7 @@
 {% endblock %}
 {% block scripts %}
 <script>
-const $=id=>document.getElementById(id), STORAGE="mm-market-edits-v12", buckets=["0-1Y","1-3Y","3-5Y","5-10Y","10Y+"];
+const $=id=>document.getElementById(id), STORAGE=mmMarket.storageKey(), buckets=["0-1Y","1-3Y","3-5Y","5-10Y","10Y+"];
 const names={rates:"Rates",fx:"FX",equity:"Equity",structured:"Structured products"}, metrics=["baseNpv","pnl","delta","gamma","vega","normalVega","theta","dv01","cs01","fxa"], scMetrics=["baseNpv","equity","rates","credit","fx","interaction","pnl","scenarioNpv"];
 let book={trades:[],portfolios:[],run:null,revision:0}, saved={}, activeJob=null, lastMode="overview", expandedBook=new Set(), expandedScenario=new Set(), gridView={rates:"table",vega:"table"};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -114,7 +114,7 @@ function overrides(){try{const v=JSON.parse(sessionStorage.getItem(STORAGE)||"{}
 async function api(url,opts){const r=await fetch(url,opts);const data=await r.json();if(!r.ok)throw Error(data.error||"Request failed");return data;}
 function groupLabel(row,k){const v=row[k];if(k==="assetClass")return names[v]||v||"Unspecified";return String(v||"Unspecified");}
 function grouped(rows,k){const result=new Map();rows.forEach(r=>{const key=groupLabel(r,k);if(!result.has(key))result.set(key,[]);result.get(key).push(r)});return [...result.entries()].sort((a,b)=>a[0].localeCompare(b[0]));}
-function matching(mode){const d=saved[mode];if(!d||d.stale||d.revision!==book.revision||String(d.portfolio||"")!==$("riskScope").value||d.baseCurrency!==$("riskCurrency").value)return null;const current=overrides(),prior=d.marketEdits||{};if(Object.keys(current).length!==Object.keys(prior).length||Object.keys(current).some(k=>!Object.hasOwn(prior,k)||Number(current[k])!==Number(prior[k])))return null;return d;}
+function matching(mode){const d=saved[mode];if(!d||d.valuationDate!==mmMarket.date||d.stale||d.revision!==book.revision||String(d.portfolio||"")!==$("riskScope").value||d.baseCurrency!==$("riskCurrency").value)return null;const current=overrides(),prior=d.marketEdits||{};if(Object.keys(current).length!==Object.keys(prior).length||Object.keys(current).some(k=>!Object.hasOwn(prior,k)||Number(current[k])!==Number(prior[k])))return null;return d;}
 function initialRows(){
   const scope=$("riskScope").value,ccy=$("riskCurrency").value,valid=book.run&&!book.run.stale&&book.run.baseCurrency===ccy;
   return book.trades.filter(r=>!scope||r.portfolio===scope).map(r=>({...r,baseNpv:valid?r.valuation?.npvBase??null:null,npvCurrency:valid?r.valuation?.npvCurrency:null}));
@@ -199,7 +199,7 @@ function renderDiagnostics(){
 function renderAll(){renderExplorer();renderGrid("rates");renderGrid("vega");renderScenario();renderDiagnostics();$("riskMarket").textContent=Object.keys(overrides()).length+" shared quote overrides · historical";}
 async function loadInitial(){
   try{
-    const [b,c,r]=await Promise.all([api("/api/blotter"),api("/api/portfolio-risk/config"),api("/api/portfolio-risk/results")]);
+    const [b,c,r]=await Promise.all([api(mmMarket.url("/api/blotter")),api("/api/portfolio-risk/config"),api("/api/portfolio-risk/results")]);
     book=b;saved=r.results;$("riskDate").textContent=b.valuationDate;
     $("riskScope").innerHTML='<option value="">Whole book</option>'+b.portfolios.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join("");
     $("rateCurrencies").innerHTML=c.currencies.map(x=>'<option '+(["USD","EUR"].includes(x)?"selected":"")+'>'+esc(x)+'</option>').join("");
@@ -211,7 +211,7 @@ async function run(mode,extra={}){
   if(activeJob)return;
   $("riskError").textContent="";busy(true);$("progressWrap").hidden=false;$("riskProgress").style.width="0%";$("jobStatus").textContent="STARTING";$("jobDetail").textContent="Preparing calculation...";
   try{
-    const data=await api("/api/portfolio-risk/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,portfolio:$("riskScope").value,currency:$("riskCurrency").value,marketEdits:overrides(),...extra})});
+    const data=await api("/api/portfolio-risk/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,portfolio:$("riskScope").value,currency:$("riskCurrency").value,marketEdits:overrides(),asOf:mmMarket.date,...extra})});
     activeJob=data.jobId;lastMode=mode;
     while(activeJob){
       await new Promise(resolve=>setTimeout(resolve,900));

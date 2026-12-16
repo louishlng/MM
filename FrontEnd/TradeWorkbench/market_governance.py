@@ -7,7 +7,7 @@ from flask import Blueprint, jsonify, request, render_template
 from control_core import *
 from governance_core import *
 from risk_control import effective_market, provenance, get_values, portfolio_xml, reporting, text_field, mode_for
-from product_samples import DATE, snapshot, run_portfolio, fields as xml_fields, load_trade, safe_json
+from product_samples import DATE, market_date, snapshot, run_portfolio, fields as xml_fields, load_trade, safe_json
 from portfolio_analytics import normalize_edits
 from blotter import valuation_values
 
@@ -19,8 +19,8 @@ def market_records(conn):
     return sorted(manual+linked,key=lambda x:x["created"],reverse=True)
 
 def current_edits_from_market(m):
-    if not m["source"].startswith("ORE") or m["asOf"]!=DATE:raise ValueError("Native ORE runner only supports its original Products as-of.")
-    src=snapshot()
+    if not m["source"].startswith("ORE"):raise ValueError("Native ORE replay requires a Products sample market.")
+    src=snapshot(market_date(m["asOf"]))
     if digest(src)!=m.get("sourceDigest"):raise ValueError("Original ORE sample market source changed. Restore matching source version before replay.")
     if len(src)!=len(m["rows"]) or any(x[:2]!=y[:2] for x,y in zip(src,m["rows"])):raise ValueError("Market identifier grid differs; replay unavailable.")
     return normalize_edits({str(i):r[2] for i,r in enumerate(m["rows"]) if numeric(r[2])!=numeric(src[i][2])})
@@ -74,7 +74,7 @@ def full_attribution(a,b,ma,mb,runner):
     pa=portfolio_xml(a,ids);pb=portfolio_xml(b,ids);ccy=a["currency"]
     marks_a={i:finite(a["values"].get(i,{}).get("npvBase")) for i in ids};marks_b={i:finite(b["values"].get(i,{}).get("npvBase")) for i in ids}
     def price(p,e,label):
-        _,v=get_values(p,trades,ccy,e,runner,label)
+        _,v=get_values(p,trades,ccy,e,runner,label,a["valuationDate"] if a["engine"]=="ORE" else DATE)
         x={i:finite(v.get(i,{}).get("npvBase")) for i in ids}
         if any(w is None for w in x.values()):raise ValueError("Repricing returned incomplete coverage for "+label)
         return x
@@ -89,7 +89,7 @@ def full_attribution(a,b,ma,mb,runner):
         current=dict(ea);previous=price(pa,current,"PNL_OPEN_REPLAY")
         record("Opening replay difference",{i:previous[i]-marks_a[i] if marks_a[i] is not None else None for i in ids})
         groups={}
-        src=snapshot()
+        src=snapshot(a["valuationDate"])
         for k in set(ea)|set(eb):
             idx=int(k)
             if numeric(ea.get(k,src[idx][2]))!=numeric(eb.get(k,src[idx][2])):groups.setdefault(quote_group(src[idx][1]),[]).append(k)
@@ -161,7 +161,7 @@ def register_governance_routes(app,runner,run_lock):
     @handle
     def save_market():
         p=request.get_json(silent=True) or {};name=text_field(p.get("name") or "Historical market snapshot","snapshot label")
-        market=effective_market(normalize_edits(p.get("marketEdits",{})))
+        market=effective_market(normalize_edits(p.get("marketEdits",{})),market_date(p.get("asOf",DATE)))
         with db() as c:
             k=market_store(c,market);r={"id":uid(),"marketId":k,"name":name,"created":stamp(),"asOf":market["asOf"],"engine":"ORE"}
             c.execute("INSERT INTO market_captures VALUES (?,?,?)",(r["id"],r["created"],encode(r)));append_audit(c,"MARKET_SNAPSHOT_CREATED",r)
@@ -231,11 +231,11 @@ def register_governance_routes(app,runner,run_lock):
             row=c.execute("SELECT record FROM overrides WHERE id=?",(oid,)).fetchone()
             if not row:raise ValueError("Proposal not found.")
             r=json.loads(row[0])
-            if r["state"]!="APPROVED" or r["sourceDigest"]!=digest(snapshot()):raise ValueError("Approved proposal and matching source required.")
-            d,q,_=snapshot()[r["index"]]
+            if r["state"]!="APPROVED" or r["sourceDigest"]!=digest(snapshot(market_date(r["date"]))):raise ValueError("Approved proposal and matching source required.")
+            d,q,_=snapshot(market_date(r["date"]))[r["index"]]
             if (d,q)!=(r["date"],r["quote"]):raise ValueError("Source identifier changed.")
             append_audit(c,"OVERRIDE_APPLIED_TO_BROWSER",{"id":oid,"index":r["index"]})
-            return jsonify(index=r["index"],value=r["value"],quote=r["quote"])
+            return jsonify(index=r["index"],value=r["value"],quote=r["quote"],asOf=r["date"])
     @bp.post("/api/governance/pnl")
     @handle
     def pnl():
@@ -276,7 +276,7 @@ def register_governance_routes(app,runner,run_lock):
         with db() as c:a=capture_read(c,p["captureId"]);m=market_read(c,a["marketId"])
         if a["engine"]!="ORE":raise ValueError("Native curve/surface calibration reports are only available for ORE portfolios.")
         replay_guard(a);edits=current_edits_from_market(m)
-        with run_lock:r=run_portfolio(portfolio_xml(a),a["currency"],edits,runner,"CALIBRATION_REPLAY",npv_only=False)
+        with run_lock:r=run_portfolio(portfolio_xml(a),a["currency"],edits,runner,"CALIBRATION_REPLAY",npv_only=False,as_of=a["valuationDate"])
         reports={k:safe_json(v) for k,v in r["reports"].items() if "calibration" in k.lower() or k.lower().removesuffix(".csv") in ("market_objects","curves","curveconfig","marketdata")}
         with db() as c:
             saved=record(c,"CALIBRATION",{"captureId":a["id"],"valuationDate":r["valuationDate"],"currency":a["currency"],"runId":r["runId"],"reportCounts":{k:len(v) for k,v in reports.items()},"reports":reports,"note":"Native calibration/market reports; reported values only. Report presence is not a calibrated-model approval."})

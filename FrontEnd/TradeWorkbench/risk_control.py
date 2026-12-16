@@ -5,7 +5,7 @@ from pathlib import Path
 from statistics import NormalDist
 from flask import Blueprint, jsonify, request, render_template
 from blotter import database, get_book, revision, build_portfolio, validate_booking, portfolio_name, valuation_values
-from product_samples import DATE, INPUT, snapshot, run_portfolio, safe_json
+from product_samples import DATE, INPUT, market_date, market_source, snapshot, run_portfolio, safe_json
 from portfolio_analytics import normalize_edits, signature, apply_shocks
 from custom_fcn import TYPE as FCN_TYPE, price_trade
 from control_core import *
@@ -41,8 +41,9 @@ def provenance(engine):
     except importlib.metadata.PackageNotFoundError:version="Unknown binding version"
     return {"engine":engine,"bindingVersion":version,"configHashes":hashes,"hash":digest({"files":hashes,"binding":version})}
 
-def effective_market(edits):
-    return {"source":"ORE Products historical example","asOf":DATE,"rows":[[d,q,edits.get(str(i),v)] for i,(d,q,v) in enumerate(snapshot())],"sourceDigest":digest(snapshot())}
+def effective_market(edits, as_of=DATE):
+    rows = snapshot(as_of)
+    return {"source":market_source(as_of),"asOf":as_of,"rows":[[d,q,edits.get(str(i),v)] for i,(d,q,v) in enumerate(rows)],"sourceDigest":digest(rows)}
 
 def fcn_market(portfolio):
     rows=[]
@@ -78,8 +79,8 @@ def portfolio_xml(capture,ids=None):
         if ids is None or t["tradeId"] in ids:p.append(ET.fromstring(t["xml"]))
     return p
 
-def get_values(portfolio,trades,currency,edits,runner,label):
-    r=run_portfolio(portfolio,currency,edits,runner,label,npv_only=True)
+def get_values(portfolio,trades,currency,edits,runner,label,as_of=DATE):
+    r=run_portfolio(portfolio,currency,edits,runner,label,npv_only=True,as_of=as_of)
     return r,valuation_values(r,trades)
 
 def fcn_bump(portfolio,currency,all_risk):
@@ -128,12 +129,12 @@ def fcn_bump(portfolio,currency,all_risk):
         sensitivities[tid]=row
     return sensitivities,stress,factors
 
-def ore_risk(portfolio,trades,currency,edits,runner,base,full,compute_stress):
+def ore_risk(portfolio,trades,currency,edits,runner,base,full,compute_stress,as_of=DATE):
     sensitivities={};stress={};details=[]
     def shock(specs,label):
-        changed,n=apply_shocks(edits,specs)
+        changed,n=apply_shocks(edits,specs,as_of)
         if not n:return {}
-        _,v=get_values(portfolio,trades,currency,changed,runner,label)
+        _,v=get_values(portfolio,trades,currency,changed,runner,label,as_of)
         return {tid:(x["npvBase"]-base[tid]["npvBase"] if finite(x.get("npvBase")) is not None and finite(base.get(tid,{}).get("npvBase")) is not None else None) for tid,x in v.items()}
     def safe_shock(specs,label):
         try:return shock(specs,label)
@@ -154,18 +155,18 @@ def assumed_var(sens,ids):
     z=NormalDist().inv_cdf(.99)
     return {"var":sd*z,"es":sd*math.exp(-z*z/2)/math.sqrt(2*math.pi)/.01,"confidence":.99,"days":1,"assumedDailyFactorVol":FACTOR_SIGMA,"model":"Illustrative delta-normal independent factors, zero correlations; not calibrated."}
 
-def calculate(trades,b,scope,currency,edits,runner,name,full=False,compute_stress=True):
+def calculate(trades,b,scope,currency,edits,runner,name,full=False,compute_stress=True,as_of=DATE):
     if not trades:raise ValueError("No trades in selected scope.")
     engine=mode_for(trades);portfolio=build_portfolio(trades)
     if engine=="FCN":edits={}
-    result,values=get_values(portfolio,trades,currency,edits,runner,"CONTROL_BASE")
+    result,values=get_values(portfolio,trades,currency,edits,runner,"CONTROL_BASE",as_of)
     if not any(finite(x.get("npvBase")) is not None for x in values.values()):raise ValueError("No usable base-currency NPVs; no snapshot saved.")
     sens={};stress={};factors=[];errors=[]
     if engine=="FCN" and (compute_stress or full):
         try:sens,stress,factors=fcn_bump(portfolio,currency,full)
         except Exception as e:errors.append({"step":"FCN bump","error":str(e)[:350]})
-    elif engine=="ORE":sens,stress,errors=ore_risk(portfolio,trades,currency,edits,runner,values,full,compute_stress)
-    market=fcn_market(portfolio) if engine=="FCN" else effective_market(edits)
+    elif engine=="ORE":sens,stress,errors=ore_risk(portfolio,trades,currency,edits,runner,values,full,compute_stress,as_of)
+    market=fcn_market(portfolio) if engine=="FCN" else effective_market(edits,as_of)
     capture={"id":uid(),"name":name,"created":stamp(),"scope":scope,"currency":currency,"engine":engine,"revision":b["revision"],
              "valuationDate":result["valuationDate"],"runId":result["runId"],"trades":compact_trades(trades,portfolio),"values":values,
              "sensitivities":sens,"stress":stress,"factors":factors,"diagnostics":errors,"stressSpec":STRESS if engine=="ORE" else "Equities -10%, vol +5 points, HKD rates +50bp, issuer spread +50bp",
@@ -211,7 +212,7 @@ def register_control_routes(app,runner,run_lock):
                 from market_governance import fcn_inputs
                 trades=fcn_inputs(trades,p["fcnInputs"])
             edits=normalize_edits(p.get("marketEdits",{})) if mode_for(trades)=="ORE" else {}
-            capture,market=calculate(trades,b,scope,currency,edits,runner,name,bool(p.get("fullRisk")),bool(p.get("stress",True)))
+            capture,market=calculate(trades,b,scope,currency,edits,runner,name,bool(p.get("fullRisk")),bool(p.get("stress",True)),market_date(p.get("asOf",DATE)))
             capture["monitoring"]=bool(p.get("monitoring",True))
             capture["advancedReferences"]={k:v for k,v in saved.items() if k.startswith("advanced_") and capture["engine"]=="ORE" and v.get("revision")==b["revision"] and (v.get("portfolio") or "")==scope and v.get("currency")==currency and v.get("date")==capture["valuationDate"] and v.get("marketSignature")==signature(edits)}
             with database(app.config["BLOTTER_DB"]) as book_conn:
@@ -274,9 +275,10 @@ def register_control_routes(app,runner,run_lock):
             candidate={"tradeId":tid,"sampleId":sid,"portfolio":scope,"fields":fields,"assetClass":sample["assetClass"],"tradeType":sample["tradeType"],"label":sample["label"],"counterparty":"","nettingSet":"","contractCurrencies":[]}
             after=trades+[candidate];mode=mode_for(after);edits=normalize_edits(p.get("marketEdits",{})) if mode=="ORE" else {}
             full=bool(p.get("fullRisk"));run_stress=bool(p.get("stress",True))
-            a,_=calculate(after,b,scope,currency,edits,runner,"Hypothetical after trade",full,run_stress)
+            as_of=market_date(p.get("asOf",DATE))
+            a,_=calculate(after,b,scope,currency,edits,runner,"Hypothetical after trade",full,run_stress,as_of)
             if trades:
-                before,_=calculate(trades,b,scope,currency,edits,runner,"Before trade",full,run_stress)
+                before,_=calculate(trades,b,scope,currency,edits,runner,"Before trade",full,run_stress,as_of)
                 if before["valuationDate"]!=a["valuationDate"]:raise ValueError("Preview as-of mismatch.")
                 bm=measures(before)
                 bnpv=strict([before["values"].get(t["tradeId"],{}).get("npvBase") for t in trades])

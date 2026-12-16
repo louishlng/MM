@@ -227,7 +227,7 @@ def register_institution_routes(app,runner,run_lock):
                         try:
                             with db() as c:schema(c);a=capture_read(c,cid);market=market_read(c,a["marketId"])
                             replay_guard(a);edits=current_edits_from_market(market) if a["engine"]=="ORE" else {}
-                            r,v=get_values(portfolio_xml(a),a["trades"],a["currency"],edits,runner,"MM_BATCH_REPLAY")
+                            r,v=get_values(portfolio_xml(a),a["trades"],a["currency"],edits,runner,"MM_BATCH_REPLAY",a["valuationDate"])
                             diff=[]
                             for t in a["trades"]:
                                 i=t["tradeId"];old=finite(a["values"].get(i,{}).get("npvBase"));new=finite(v.get(i,{}).get("npvBase"));diff.append({"tradeId":i,"old":old,"new":new,"difference":new-old if old is not None and new is not None else None})

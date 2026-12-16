@@ -14,7 +14,7 @@ from pathlib import Path
 from flask import Blueprint, jsonify, request
 
 from blotter import build_portfolio, database, get_book, now, number, portfolio_name, revision, valuation_values
-from product_samples import DATE, run_portfolio, snapshot
+from product_samples import DATE, market_date, run_portfolio, snapshot
 
 bp = Blueprint("portfolio_analytics", __name__)
 BUCKETS = ("0-1Y", "1-3Y", "3-5Y", "5-10Y", "10Y+")
@@ -25,12 +25,12 @@ JOBS = {}
 MAX_JOBS = 16
 
 
-def tenor_years(value):
+def tenor_years(value, as_of=DATE):
     m = re.fullmatch(r"(\d+(?:\.\d+)?)([DWMY])", value.upper())
     if m:
         return float(m[1]) / {"D": 365.25, "W": 52.1775, "M": 12, "Y": 1}[m[2]]
     try:
-        return (date.fromisoformat(value) - date.fromisoformat(DATE)).days / 365.25
+        return (date.fromisoformat(value) - date.fromisoformat(as_of)).days / 365.25
     except ValueError:
         return None
 
@@ -42,16 +42,16 @@ def band(years):
 
 
 @lru_cache(maxsize=1)
-def quote_info():
+def quote_info(as_of=DATE):
     result = []
-    for _, label, raw in snapshot():
+    for _, label, raw in snapshot(as_of):
         p = label.split("/")
         family = p[0]
         kind = p[1] if len(p) > 1 else ""
         rate_ccy = p[2] if len(p) > 2 and family in RATE_FAMILIES and kind == "RATE" else ""
-        rate_years = tenor_years(p[-1]) if rate_ccy else None
+        rate_years = tenor_years(p[-1], as_of) if rate_ccy else None
         if family == "FRA" and len(p) >= 5:
-            a, b = tenor_years(p[-2]), tenor_years(p[-1])
+            a, b = tenor_years(p[-2], as_of), tenor_years(p[-1], as_of)
             rate_years = a + b if a is not None and b is not None else None
         vol_index = {"SWAPTION": 3, "CAPFLOOR": 3, "FX_OPTION": 4, "EQUITY_OPTION": 4,
                      "COMMODITY_OPTION": 4, "INDEX_CDS_OPTION": 5, "BOND_OPTION": 3,
@@ -85,11 +85,11 @@ def signature(edits):
     return hashlib.sha256(json.dumps(edits, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def apply_shocks(edits, factors):
+def apply_shocks(edits, factors, as_of=DATE):
     """Bump native input quotes. USD strength uses consistent spot/forward-point scaling."""
     result = dict(edits)
     touched = 0
-    for i, q in enumerate(quote_info()):
+    for i, q in enumerate(quote_info(as_of)):
         if q["value"] is None:
             continue
         value = float(edits.get(str(i), q["value"]))
@@ -197,6 +197,7 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
             scope = payload.get("portfolio", "")
             if scope:
                 scope = portfolio_name(scope)
+            as_of = market_date(payload.get("asOf", DATE))
             edits = normalize_edits(payload.get("marketEdits", {}))
             with database(app.config["BLOTTER_DB"]) as conn:
                 book = get_book(conn)
@@ -207,7 +208,7 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
                 raise ValueError("Custom FCN uses separate market inputs. Select a non-FCN portfolio for ORE quote-bump risk; custom FCN portfolio risk is not yet supported.")
             portfolio = build_portfolio(trades)
             update_job(job_id, step="Base portfolio valuation", done=0)
-            base_result = run_portfolio(portfolio, currency, edits, runner, "RISK_BASE", npv_only=True)
+            base_result = run_portfolio(portfolio, currency, edits, runner, "RISK_BASE", npv_only=True, as_of=as_of)
             base_values = valuation_values(base_result, trades)
             base = {r["tradeId"]: base_values.get(r["tradeId"], {}).get("npvBase") for r in trades}
             if not any(number(v) is not None for v in base.values()):
@@ -216,7 +217,7 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
             update_job(job_id, done=1)
             for i, (key, label, specs) in enumerate(steps, 1):
                 update_job(job_id, step=label, done=i)
-                shocked, count = apply_shocks(edits, specs)
+                shocked, count = apply_shocks(edits, specs, as_of)
                 try:
                     if all(s["size"] == 0 for s in specs):
                         vals = base
@@ -226,7 +227,7 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
                         results[key] = vals
                         continue
                     else:
-                        repriced = run_portfolio(portfolio, currency, shocked, runner, "RISK_" + key, npv_only=True)
+                        repriced = run_portfolio(portfolio, currency, shocked, runner, "RISK_" + key, npv_only=True, as_of=as_of)
                         vals = actual_npvs(repriced, trades)
                     diagnostics.append({"step": key, "label": label, "quoteCount": count, "status": "ok",
                                         "valuedTrades": sum(number(v) is not None for v in vals.values())})
@@ -236,7 +237,7 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
                     results[key] = {}
                     diagnostics.append({"step": key, "label": label, "quoteCount": count, "status": "failed", "message": str(exc)[:500]})
             data = {"mode": mode, "runId": job_id, "revision": book["revision"], "portfolio": scope or None,
-                    "baseCurrency": currency, "valuationDate": DATE, "completedAt": now(),
+                    "baseCurrency": currency, "valuationDate": as_of, "completedAt": now(),
                     "marketSignature": signature(edits), "marketOverrideCount": len(edits), "marketEdits": edits,
                     "settings": settings, "diagnostics": diagnostics, "trades": []}
             for trade in trades:
