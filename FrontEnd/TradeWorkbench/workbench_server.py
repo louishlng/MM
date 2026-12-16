@@ -20,6 +20,8 @@ from typing import Any
 
 from flask import Flask, jsonify, render_template, request
 
+from archive_store import archive_ore, archive_sample_markets, protect, register_archive, sync_archive
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INPUT_DIR = ROOT / "Examples" / "ORE-API" / "Input"
 RUN_LOCK = threading.Lock()
@@ -228,6 +230,12 @@ def _run_ore(trade: dict[str, Any], market_data: str, fixing_data: str) -> dict[
 
 
 def _run_ore_application(ORE: Any, input_dir: Path, trade: dict[str, Any], valuation_date: str) -> dict[str, Any]:
+    result = _run_ore_native(ORE, input_dir, trade, valuation_date)
+    protect(app, archive_ore, input_dir, result)
+    return result
+
+
+def _run_ore_native(ORE: Any, input_dir: Path, trade: dict[str, Any], valuation_date: str) -> dict[str, Any]:
     """Run ORE in a nested scope so SWIG objects release file handles before temp cleanup."""
     started = time.perf_counter()
     parameters = ORE.Parameters()
@@ -284,7 +292,7 @@ def health():
         engine = "available"
     except ImportError:
         engine = "not-installed"
-    return jsonify({"status": "ok", "engine": engine})
+    return jsonify({"status": "ok", "engine": engine, "archive": app.config.get("MM_ARCHIVE_STATUS", "pending")})
 
 
 @app.get("/api/market-template")
@@ -323,7 +331,7 @@ from product_samples import register_product_routes
 
 register_product_routes(app, _run_ore_application, RUN_LOCK)
 
-from blotter import register_blotter_routes
+from blotter import database, register_blotter_routes
 
 register_blotter_routes(app, _run_ore_application, RUN_LOCK)
 
@@ -352,6 +360,7 @@ register_ccr_routes(app, _run_ore_application, RUN_LOCK)
 
 from institutional import register_institution_routes
 register_institution_routes(app, _run_ore_application, RUN_LOCK)
+register_archive(app)
 
 
 def main() -> None:
@@ -364,6 +373,11 @@ def main() -> None:
     if args.host not in ("127.0.0.1","localhost","::1"):
         parser.error("MM uses a local development server. Bind only to loopback; deploy an independently secured production host separately.")
     app.config["ORE_INPUT_DIR"] = args.input_dir.resolve()
+    # Seed the normal trade book before backfilling it into the companion archive.
+    with database(app.config["BLOTTER_DB"]):
+        pass
+    sync_archive(app)
+    protect(app, archive_sample_markets)
     app.run(host=args.host, port=args.port, debug=False, threaded=True)
 
 

@@ -88,6 +88,7 @@ window.fetch=(input,init={})=>{let url=new URL(typeof input==="string"?input:inp
 document.querySelectorAll("input[id]").forEach(i=>{if(/(^actor$|reviewer$|operator$|proposer$|confirmActor$)/i.test(i.id)){i.value=user;i.readOnly=true;}});
 })();
 </script>{% endif %}
+<script src="{{ url_for('static', filename='mm-busy.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

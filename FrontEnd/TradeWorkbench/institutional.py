@@ -4,6 +4,7 @@ import os,json,math,threading,secrets,hmac,time,re,sqlite3
 from datetime import timedelta
 from pathlib import Path
 from flask import Blueprint,request,jsonify,render_template,session,redirect,url_for,g
+from archive_store import sync_archive
 from control_core import *
 from access_core import *
 from risk_control import text_field,portfolio_xml,get_values
@@ -236,6 +237,7 @@ def register_institution_routes(app,runner,run_lock):
                         update(done=idx)
                 try:
                     with db() as c:schema(c);r=save(c,"BATCH",{"name":name,"actor":who,"status":"complete_with_exceptions" if state=="complete" and any(x["status"]!="COMPLETE" for x in rows) else state,"runs":rows,"note":"Same-input replay; never changes original marks or book. Failed items preserved."})
+                    sync_archive(app)
                     update(state=state,step="Saved "+state,reportId=r["id"])
                 except Exception as e:update(state="failed",step="Report save failed",error=str(e))
         threading.Thread(target=worker,daemon=True).start();return jsonify(JOBS[jid]),202

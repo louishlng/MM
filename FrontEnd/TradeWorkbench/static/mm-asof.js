@@ -25,19 +25,34 @@
     }
   });
 
-  if (!["/", "/trade-blotter", "/risk-control", "/market-governance", "/portfolio-risk"].includes(location.pathname)
-      && !location.pathname.startsWith("/market-data")) return;
-  const bar = document.createElement("div");
-  bar.className = "mm-asof-toolbar";
-  bar.innerHTML = '<label for="mmMarketDate">Market as of</label> <select id="mmMarketDate">' +
-    '<option value="2025-02-10">10 Feb 2025 · Original</option>' +
-    '<option value="2026-02-16">16 Feb 2026 · Synthetic demo</option></select>';
-  document.getElementById("mainContent").prepend(bar);
+  const header = document.querySelector("#mainContent .topbar");
+  if (!header) return;
+  let actions = header.querySelector(".top-actions");
+  if (!actions) {
+    actions = document.createElement("div");
+    actions.className = "top-actions";
+    header.append(actions);
+  }
+  const prior = actions.querySelector(".date-pill");
+  const pill = prior || document.createElement("div");
+  pill.classList.add("date-pill", "mm-asof");
+  // Keep the module's existing date node for its result-update handlers.
+  const resultDate = prior?.querySelector("strong[id]");
+  pill.innerHTML = '<label for="mmMarketDate">AS OF</label>' +
+    '<select id="mmMarketDate" aria-label="Market as of date">' +
+    '<option value="2025-02-10">2025-02-10</option>' +
+    '<option value="2026-02-16">2026-02-16 · Synthetic</option></select>';
+  if (resultDate) {
+    resultDate.hidden = true;
+    pill.append(resultDate);
+  }
+  if (!prior) actions.prepend(pill);
   const select = document.getElementById("mmMarketDate");
   select.value = selected;
   select.addEventListener("change", () => {
     try { sessionStorage.setItem("mm-market-asof", select.value); } catch (_) {}
     params.set("date", select.value);
+    if (select.value === demo) select.title = "Synthetic demo market";
     if (location.pathname.startsWith("/market-data") && !location.pathname.endsWith("/fixings")) {
       params.delete("record");
       params.delete("asOf");

@@ -15,6 +15,7 @@ from pathlib import Path
 from statistics import NormalDist
 
 from flask import Blueprint, jsonify, request
+from archive_store import sync_archive
 
 from blotter import build_portfolio, database, get_book, now, number, portfolio_name, revision, valuation_values
 from portfolio_analytics import normalize_edits, signature
@@ -543,6 +544,7 @@ def register_advanced_routes(app, runner, run_lock):
                                 raise RuntimeError("Trade book changed during calculation. Run again.")
                             conn.execute("INSERT OR REPLACE INTO metadata VALUES (?, ?)",
                                          ("advanced_" + key, json.dumps(data, allow_nan=False)))
+                        sync_archive(app)
                         with LOCK:
                             JOBS[jid].update(state="complete", step="Completed", result=data)
                 except Exception as exc:
@@ -561,3 +563,4 @@ def register_advanced_routes(app, runner, run_lock):
             return jsonify(dict(item)) if item else (jsonify({"error": "Job not found."}), 404)
 
     app.register_blueprint(bp)
+

@@ -12,6 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from flask import Blueprint, jsonify, request
+from archive_store import sync_archive
 
 from blotter import build_portfolio, database, get_book, now, number, portfolio_name, revision, valuation_values
 from product_samples import DATE, market_date, run_portfolio, snapshot
@@ -267,6 +268,7 @@ def do_risk(app, runner, run_lock, job_id, payload, mode, steps, settings):
                     raise RuntimeError("Trade book changed during risk calculation. Run again.")
                 conn.execute("INSERT OR REPLACE INTO metadata VALUES (?, ?)", ("risk_" + mode, json.dumps(data, allow_nan=False)))
                 conn.commit()
+            sync_archive(app)
             update_job(job_id, state="complete", step="Completed", done=len(steps)+1, result=data)
     except Exception as exc:
         app.logger.exception("Portfolio risk run failed")

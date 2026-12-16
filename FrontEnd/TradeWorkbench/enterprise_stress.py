@@ -2,6 +2,7 @@
 from __future__ import annotations
 import copy, json, math, threading, xml.etree.ElementTree as ET
 from flask import Blueprint,request,jsonify,render_template
+from archive_store import sync_archive
 from control_core import *
 from stress_core import *
 from risk_control import reporting,text_field,portfolio_xml,get_values
@@ -144,6 +145,7 @@ def register_stress_routes(app,runner,run_lock):
             result={"summary":summary,"baseMarks":base,"baselineReplayDifference":replay,"scenarios":rows,"scenarioDefinitions":scenarios,"lossBudget":budget,"reverse":reverse_summary(rows,budget) if reverse and rows else None,"errors":errors,"note":"Actual repricing of saved trade definitions and market snapshot. Illustrative or user-supplied historical shock vectors; not historical return estimation. PFE/margin not repriced; loss budgets are what-if only, never recorded as actual breaches."}
             try:
                 with db() as c:schema(c);c.execute("INSERT INTO stress_runs VALUES (?,?,?)",(jid,summary["created"],packed(result)));append_audit(c,"ENTERPRISE_STRESS_RUN",summary)
+                sync_archive(app)
                 update(state=finish,step="Saved "+finish,runId=jid)
             except Exception as e:update(state="failed",step="Save failed",error=str(e))
         threading.Thread(target=worker,daemon=True).start();return jsonify(JOBS[jid]),202

@@ -472,3 +472,58 @@ CCR report identity when measurement summary previously overwrote it (recover
 legacy headers from matching audit records). Fixture HTTP and 36 core unit tests;
 actual browser/Windows ORE end-to-end testing pending because cloud lacks the
 browser executable and Flask/ORE dependencies. Tests are supplied for local use.
+
+### AS OF and calculation indicator
+
+Use **AS OF** in the screen header to choose the market context. A screen that
+opens an archived run or an FCN contract keeps using that object's own input
+date. The legacy standalone Advanced Risk example cases use their configured
+input dates. Calculations show the Lordicon wand when the animation is reachable
+and a local wand when offline. Reduced-motion and touch users retain the
+standard calculation status without a pointer overlay.
+
+### Local DuckDB archive
+
+Install the archive dependency in the same Python environment that runs MM:
+
+```powershell
+& 'C:\MM\MM-ORE-Workbench\.venv314\Scripts\python.exe' -m pip install -r .\FrontEnd\TradeWorkbench\requirements-archive.txt
+```
+
+MM creates `FrontEnd/TradeWorkbench/.mm_data/mm.duckdb` at startup. Set
+`MM_ARCHIVE_DB` before starting MM to use another local path. Use one workbench
+process per DuckDB file. SQLite remains the source for booking, application
+workflows and authentication. DuckDB is a queryable companion archive and
+does not store the login database.
+
+| Schema | Contents |
+| --- | --- |
+| `inputs` | Observed booked-trade versions and exact ORE portfolio XML |
+| `models` | Content-addressed ORE XML files and configuration manifests |
+| `market` | Dated sample and effective snapshots, quotes and fixings with source and ordinal |
+| `results` | ORE runs linked to inputs, per-run reports and saved MM objects |
+
+At startup and after relevant writes, MM backfills committed records from the
+existing SQLite stores. Completed background runs also trigger a backfill.
+New ORE valuations archive the market and model files used for that run.
+Older reports only contain the detail retained by their original module.
+If the companion archive is unavailable, MM logs the error and preserves its
+operational records. The archive contains trade and market data and should use
+the same local file permissions and backup controls as the trade book.
+
+Run this command from the repository root to backfill independently:
+
+```powershell
+& 'C:\MM\MM-ORE-Workbench\.venv314\Scripts\python.exe' .\FrontEnd\TradeWorkbench\archive_store.py
+```
+
+For example, join native runs to their snapshot and identify the reports saved
+for that run:
+
+```sql
+SELECT r.run_id, r.as_of, m.source, p.report_name, p.row_count
+FROM results.ore_runs AS r
+JOIN market.snapshots AS m USING (snapshot_id)
+JOIN results.ore_reports AS p USING (run_id)
+ORDER BY r.archived_at DESC;
+```
